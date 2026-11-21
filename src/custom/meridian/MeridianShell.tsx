@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BootReadyMarker } from '../../components/BootReadyMarker';
 import { usePlatformLayoutStore } from '../../stores/usePlatformLayoutStore';
 import { useRemoteConfigStore } from '../../stores/useRemoteConfigStore';
 import type { Page } from '../../types/navigation';
@@ -252,6 +253,7 @@ export function MeridianShell({
 
   return (
     <div className="orivanta-meridian" data-theme={resolvedTheme}>
+      <BootReadyMarker />
       <MeridianTopHub
         activeWorkspace={activeWorkspace}
         onSelectWorkspace={handleSelectWorkspace}

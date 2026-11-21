@@ -264,9 +264,11 @@ export function MeridianControlHorizon({
             </div>
           </div>
         </>
-      ) : (
-        <div className="meridian-legacy-embed">{children}</div>
-      )}
+      ) : null}
+
+      <div className="meridian-legacy-embed" hidden={viewMode === 'horizon'}>
+        {children}
+      </div>
     </div>
   );
 }
