@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { RefreshCw, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -8,6 +8,8 @@ import {
   type MeridianExplorerSort,
 } from './accountExplorerModel';
 import { MeridianDataTable } from './MeridianDataTable';
+
+export const MERIDIAN_OPEN_CONTROLLER_SURFACE_EVENT = 'meridian:open-controller-surface';
 
 interface MeridianAccountExplorerProps {
   providerLabel: string;
@@ -30,9 +32,22 @@ export function MeridianAccountExplorer({
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState<MeridianExplorerFilter>('all');
   const [sortBy, setSortBy] = useState<MeridianExplorerSort>('current');
-  const [viewMode, setViewMode] = useState<'split' | 'table' | 'classic'>('split');
+  const [viewMode, setViewMode] = useState<'explorer' | 'controller'>('explorer');
   const [refreshing, setRefreshing] = useState(false);
   const controllerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    const handleOpenController = () => {
+      setViewMode('controller');
+      window.requestAnimationFrame(() => {
+        controllerRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    };
+    window.addEventListener(MERIDIAN_OPEN_CONTROLLER_SURFACE_EVENT, handleOpenController);
+    return () => {
+      window.removeEventListener(MERIDIAN_OPEN_CONTROLLER_SURFACE_EVENT, handleOpenController);
+    };
+  }, []);
 
   const filteredRows = useMemo(
     () => filterAndSortMeridianAccountRows(rows, { query, filter, sortBy }),
@@ -64,32 +79,24 @@ export function MeridianAccountExplorer({
         <div className="meridian-view-segmented" role="group" aria-label={t('nav.accounts')}>
           <button
             type="button"
-            className={`meridian-seg-btn${viewMode === 'split' ? ' is-active' : ''}`}
-            aria-pressed={viewMode === 'split'}
-            onClick={() => setViewMode('split')}
-          >
-            {t('dashboard.summary.label')}
-          </button>
-          <button
-            type="button"
-            className={`meridian-seg-btn${viewMode === 'table' ? ' is-active' : ''}`}
-            aria-pressed={viewMode === 'table'}
-            onClick={() => setViewMode('table')}
+            className={`meridian-seg-btn${viewMode === 'explorer' ? ' is-active' : ''}`}
+            aria-pressed={viewMode === 'explorer'}
+            onClick={() => setViewMode('explorer')}
           >
             {t('codex.proxy.workspace.accounts')}
           </button>
           <button
             type="button"
-            className={`meridian-seg-btn${viewMode === 'classic' ? ' is-active' : ''}`}
-            aria-pressed={viewMode === 'classic'}
-            onClick={() => setViewMode('classic')}
+            className={`meridian-seg-btn${viewMode === 'controller' ? ' is-active' : ''}`}
+            aria-pressed={viewMode === 'controller'}
+            onClick={() => setViewMode('controller')}
           >
             {t('accounts.columns.actions')}
           </button>
         </div>
       </div>
 
-      {viewMode !== 'classic' ? (
+      {viewMode === 'explorer' ? (
         <div className="meridian-panel meridian-explorer-panel">
           <div className="meridian-explorer-toolbar">
             <div className="meridian-search-field">
@@ -160,11 +167,14 @@ export function MeridianAccountExplorer({
         </div>
       ) : null}
 
-      {viewMode !== 'table' ? (
-        <div ref={controllerRef} data-meridian-controller-surface="true" className="meridian-legacy-embed">
-          {children}
-        </div>
-      ) : null}
+      <div
+        ref={controllerRef}
+        data-meridian-controller-surface="true"
+        className="meridian-legacy-embed"
+        hidden={viewMode === 'explorer'}
+      >
+        {children}
+      </div>
     </div>
   );
 }

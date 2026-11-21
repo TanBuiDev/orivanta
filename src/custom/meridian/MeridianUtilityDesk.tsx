@@ -1,7 +1,9 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   AlarmClock,
   BookOpen,
+  ChevronDown,
+  ChevronUp,
   FileText,
   Layers,
   Plug,
@@ -38,6 +40,7 @@ export function MeridianUtilityDesk({
   children,
 }: MeridianUtilityDeskProps) {
   const { t } = useTranslation();
+  const [expanded, setExpanded] = useState(false);
 
   const groups: Array<{ id: string; titleKey: string; tiles: UtilityTileSpec[] }> = [
     {
@@ -125,53 +128,68 @@ export function MeridianUtilityDesk({
     },
   ];
 
+  const allTiles = groups.flatMap((group) => group.tiles);
+  const activeTile = allTiles.find((tile) => tile.page === activePage);
+
   return (
     <div className="meridian-utility-desk">
-      <div className="meridian-horizon-header">
-        <div>
-          <h2 className="meridian-horizon-title">{t('codex.requestDiagnostics.toolsBytes')}</h2>
-          <p className="meridian-horizon-subtitle">{t('codex.apiService.navTitle')}</p>
+      <div className="meridian-utility-compact-bar">
+        <div className="meridian-utility-compact-info">
+          <span className="meridian-utility-compact-title">
+            {activeTile ? t(activeTile.titleKey) : t('codex.requestDiagnostics.toolsBytes')}
+          </span>
         </div>
+        <button
+          type="button"
+          className="meridian-ctx-btn"
+          aria-expanded={expanded}
+          onClick={() => setExpanded((prev) => !prev)}
+        >
+          <span>{t('codex.requestDiagnostics.toolsBytes')}</span>
+          {expanded ? <ChevronUp size={14} aria-hidden="true" /> : <ChevronDown size={14} aria-hidden="true" />}
+        </button>
       </div>
 
-      <div className="meridian-utility-groups">
-        {groups.map((group) => (
-          <section key={group.id} className="meridian-utility-group">
-            <h3 className="meridian-utility-group-title">{t(group.titleKey)}</h3>
-            <div className="meridian-utility-tiles">
-              {group.tiles.map((tile) => {
-                const isActive = tile.page != null && activePage === tile.page;
-                return (
-                  <button
-                    key={tile.id}
-                    type="button"
-                    className={`meridian-utility-tile${isActive ? ' is-active' : ''}`}
-                    disabled={tile.disabled}
-                    onClick={() => {
-                      if (tile.onClick) {
-                        tile.onClick();
-                      } else if (tile.page) {
-                        onNavigate(tile.page);
-                      }
-                    }}
-                  >
-                    <div className="meridian-utility-tile-head">
-                      <span className="meridian-utility-tile-icon">{tile.icon}</span>
-                      <span className="meridian-utility-tile-title">{t(tile.titleKey)}</span>
-                      {isActive ? (
-                        <span className="meridian-current-badge">
-                          {t('accounts.status.current')}
-                        </span>
-                      ) : null}
-                    </div>
-                    <p className="meridian-utility-tile-desc">{t(tile.descKey)}</p>
-                  </button>
-                );
-              })}
-            </div>
-          </section>
-        ))}
-      </div>
+      {expanded ? (
+        <div className="meridian-utility-groups">
+          {groups.map((group) => (
+            <section key={group.id} className="meridian-utility-group">
+              <h3 className="meridian-utility-group-title">{t(group.titleKey)}</h3>
+              <div className="meridian-utility-tiles">
+                {group.tiles.map((tile) => {
+                  const isActive = tile.page != null && activePage === tile.page;
+                  return (
+                    <button
+                      key={tile.id}
+                      type="button"
+                      className={`meridian-utility-tile${isActive ? ' is-active' : ''}`}
+                      disabled={tile.disabled}
+                      onClick={() => {
+                        if (tile.onClick) {
+                          tile.onClick();
+                        } else if (tile.page) {
+                          onNavigate(tile.page);
+                        }
+                      }}
+                    >
+                      <div className="meridian-utility-tile-head">
+                        <span className="meridian-utility-tile-icon">{tile.icon}</span>
+                        <span className="meridian-utility-tile-title">{t(tile.titleKey)}</span>
+                        {isActive ? (
+                          <span className="meridian-current-badge">
+                            {t('accounts.status.current')}
+                          </span>
+                        ) : null}
+                      </div>
+                      <p className="meridian-utility-tile-desc">{t(tile.descKey)}</p>
+                    </button>
+                  );
+                })}
+              </div>
+            </section>
+          ))}
+        </div>
+      ) : null}
 
       <div className="meridian-legacy-embed">{children}</div>
     </div>

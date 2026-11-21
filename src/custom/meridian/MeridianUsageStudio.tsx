@@ -22,59 +22,35 @@ export function MeridianUsageStudio({
 
   return (
     <div className="meridian-usage-studio">
-      <div className="meridian-horizon-header">
-        <div>
-          <h2 className="meridian-horizon-title">{t('common.shared.quota.usage')}</h2>
-          <p className="meridian-horizon-subtitle">{t('antigravityTokenUsage.tab')}</p>
+      {activeSummaries.length > 0 ? (
+        <div
+          className="meridian-usage-strip"
+          role="region"
+          aria-label={t('dashboard.stats.providers')}
+        >
+          {activeSummaries.map((summary) => (
+            <button
+              key={summary.platformId}
+              type="button"
+              className="meridian-usage-strip-chip"
+              onClick={() => onNavigate(summary.targetPage)}
+            >
+              <span className="meridian-provider-health-icon" aria-hidden="true">
+                {renderPlatformIcon(summary.platformId, 15)}
+              </span>
+              <span className="meridian-usage-strip-name">{summary.label}</span>
+              <span className="meridian-usage-strip-quota">
+                {summary.activePrimaryText ?? '—'}
+              </span>
+              <MeridianStatusPill tone={summary.statusTone} compact />
+            </button>
+          ))}
         </div>
-      </div>
-
-      <div className="meridian-usage-grid">
-        <section className="meridian-panel" aria-label={t('dashboard.stats.providers')}>
-          <div className="meridian-panel-header">
-            <h3 className="meridian-panel-title">
-              {t('dashboard.stats.providers')}
-            </h3>
-          </div>
-          {activeSummaries.length === 0 ? (
-            <p className="meridian-panel-empty">{t('dashboard.noAccount')}</p>
-          ) : (
-            <div className="meridian-provider-health-list">
-              {activeSummaries.map((summary) => (
-                <button
-                  key={summary.platformId}
-                  type="button"
-                  className="meridian-provider-health-row"
-                  onClick={() => onNavigate(summary.targetPage)}
-                >
-                  <span className="meridian-provider-health-icon" aria-hidden="true">
-                    {renderPlatformIcon(summary.platformId, 16)}
-                  </span>
-                  <span className="meridian-provider-health-main">
-                    <span className="meridian-provider-health-name">{summary.label}</span>
-                    <span className="meridian-provider-health-meta">
-                      {summary.activeAccountName ?? '—'}
-                    </span>
-                  </span>
-                  <span className="meridian-provider-health-right">
-                    <span className="meridian-provider-health-quota">
-                      {summary.activePrimaryText ?? '—'}
-                    </span>
-                    <MeridianStatusPill tone={summary.statusTone} compact />
-                  </span>
-                </button>
-              ))}
-            </div>
-          )}
-        </section>
-
-        <section className="meridian-panel">
-          <div className="meridian-panel-header">
-            <h3 className="meridian-panel-title">{t('dashboard.noData')}</h3>
-          </div>
-          <p className="meridian-panel-empty">{t('dashboard.panels.emptyDesc')}</p>
-        </section>
-      </div>
+      ) : (
+        <div className="meridian-empty-panel">
+          <p className="meridian-panel-empty">{t('dashboard.noAccount')}</p>
+        </div>
+      )}
 
       <div className="meridian-legacy-embed">{children}</div>
     </div>

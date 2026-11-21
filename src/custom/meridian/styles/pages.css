@@ -485,13 +485,61 @@
 }
 
 /* Usage Studio */
-.meridian-usage-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(240px, 1fr);
-  gap: 16px;
+.meridian-usage-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+}
+
+.meridian-usage-strip-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--meridian-border);
+  border-radius: var(--meridian-radius-control);
+  background: var(--meridian-surface);
+  color: var(--meridian-text);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.meridian-usage-strip-chip:hover {
+  border-color: var(--meridian-brand);
+  background: var(--meridian-surface-2);
+}
+
+.meridian-usage-strip-quota {
+  font-variant-numeric: tabular-nums;
+  color: var(--meridian-text-muted);
 }
 
 /* Utility Desk */
+.meridian-utility-compact-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: var(--meridian-radius-control);
+  border: 1px solid var(--meridian-border);
+  background: var(--meridian-surface);
+}
+
+.meridian-utility-compact-title {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--meridian-text);
+}
+
 .meridian-utility-groups {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -637,6 +685,73 @@
 
 .meridian-legacy-embed {
   min-width: 0;
+}
+
+/* Suppress duplicate legacy top strips & settings tab bar inside Meridian */
+.orivanta-meridian .page-top-strip,
+.orivanta-meridian .settings-page-tabs-row {
+  display: none;
+}
+
+/* Harmonize legacy inner surfaces, cards, toolbars, tabs, and buttons with Meridian tokens */
+.orivanta-meridian .meridian-legacy-embed :is(.main-card, .stat-card, .account-card, .settings-group, .table-container) {
+  background: var(--meridian-surface);
+  border-color: var(--meridian-border);
+  border-radius: var(--meridian-radius-panel);
+  box-shadow: var(--meridian-shadow-sm);
+}
+
+.orivanta-meridian .meridian-legacy-embed :is(.page-tabs-row, .toolbar) {
+  background: var(--meridian-surface);
+  border: 1px solid var(--meridian-border);
+  border-radius: var(--meridian-radius-panel);
+  padding: 10px 14px;
+}
+
+.orivanta-meridian .meridian-legacy-embed .filter-tabs {
+  background: var(--meridian-surface-2);
+  border-radius: var(--meridian-radius-control);
+  padding: 3px;
+}
+
+.orivanta-meridian .meridian-legacy-embed .filter-tab {
+  border-radius: 7px;
+  color: var(--meridian-text-muted);
+}
+
+.orivanta-meridian .meridian-legacy-embed .filter-tab.active {
+  background: var(--meridian-surface);
+  color: var(--meridian-brand);
+  box-shadow: var(--meridian-shadow-sm);
+}
+
+.orivanta-meridian .meridian-legacy-embed :is(.search-box, .settings-input, select) {
+  background: var(--meridian-surface-2);
+  border-color: var(--meridian-border);
+  border-radius: var(--meridian-radius-control);
+  color: var(--meridian-text);
+}
+
+.orivanta-meridian .meridian-legacy-embed .btn-primary {
+  background: var(--meridian-brand);
+  border-color: var(--meridian-brand);
+  border-radius: var(--meridian-radius-control);
+}
+
+.orivanta-meridian .meridian-legacy-embed .btn-primary:hover:not(:disabled) {
+  background: var(--meridian-brand-hover);
+  border-color: var(--meridian-brand-hover);
+}
+
+.orivanta-meridian .meridian-legacy-embed .btn-secondary {
+  background: var(--meridian-surface);
+  border-color: var(--meridian-border);
+  border-radius: var(--meridian-radius-control);
+  color: var(--meridian-text);
+}
+
+.orivanta-meridian .meridian-legacy-embed .btn-secondary:hover:not(:disabled) {
+  background: var(--meridian-surface-2);
 }
 
 @media (max-width: 1099px) {

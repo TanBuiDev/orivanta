@@ -78,8 +78,7 @@ export function MeridianAccountInspector({
     : t('common.none');
 
   const handleScrollToController = () => {
-    const target = document.querySelector<HTMLElement>('[data-meridian-controller-surface="true"]');
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    window.dispatchEvent(new CustomEvent('meridian:open-controller-surface'));
   };
 
   return (
