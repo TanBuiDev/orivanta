@@ -2,7 +2,7 @@
 
 > **Hồ sơ thiết kế giao diện desktop độc lập · Phiên bản 1.0 · 22/11/2026**  
 > **Dự án:** Orivanta — Personal AI Workspace Manager  
-> **Phạm vi hiện tại:** Đã hoàn tất đối chiếu P0 và đang triển khai **P1 (Shell, Tokens, Top Hub, Context Bar, Navigation Adapter, Song ngữ VI/EN, Legacy Rollback)** trên nhánh local `feature/meridian-ui`.  
+> **Phạm vi hiện tại:** Đã hoàn tất triển khai mã nguồn **P0 → P4** trên nhánh local `feature/meridian-ui` (giữ `SideNav.tsx` và rollback toggle cho đến khi hoàn tất kiểm chứng desktop và phê duyệt P5).
 > **Nền tảng chính:** Windows x64, Tauri v2 + React 19 + TypeScript; **local-first**, không GitHub Actions, không push/release tự động.
 
 ---
@@ -107,9 +107,11 @@
 
 ---
 
-## Lộ trình các giai đoạn tiếp theo (chờ duyệt sau P1)
+## Trạng thái hoàn tất (P0–P4) & Kế hoạch P5
 
-- **P2 — Dashboard & Accounts:** Bento overview + Account Explorer (bảng + inspector) cho provider thí điểm.
-- **P3 — Usage, Tools, Settings:** Context panels, section index cho Settings & Tools, chuyển dần các provider còn lại.
-- **P4 — VI/EN, polish & validation:** Audit DPI 100–200%, WCAG contrast, system tray, Floating Card alignment.
-- **P5 — Legacy cleanup (phê duyệt riêng):** Chỉ dọn CSS/layout cũ khi đã đạt parity hoàn toàn và có rollback rõ ràng.
+- **P0 — Reconcile & Route Map:** Đã hoàn tất (`navigationAdapter.ts`, `navigationAdapter.test.ts`).
+- **P1 — Meridian Shell & Tokens:** Đã hoàn tất (`MeridianShell.tsx`, `MeridianTopHub.tsx`, `MeridianContextBar.tsx`, `MeridianProviderSwitcher.tsx`, `MeridianCommandPalette.tsx`, `useMeridianUIState.ts`, `App.tsx`).
+- **P2 — Control Horizon & Account Explorer:** Đã hoàn tất (`MeridianControlHorizon.tsx`, `MeridianAccountExplorer.tsx`, `MeridianDataTable.tsx`, `MeridianAccountInspector.tsx`, `accountExplorerModel.ts`, `useMeridianAccountsSnapshot.ts`, `accountExplorerModel.test.ts`).
+- **P3 — Usage, Tools & Settings:** Đã hoàn tất (`MeridianUsageStudio.tsx`, `MeridianUtilityDesk.tsx`, `MeridianSectionIndex.tsx`).
+- **P4 — Song ngữ VI/EN & Token Alignment:** Đã hoàn tất (`src/i18n/orivanta/{vi,en}.json`, `src/styles/orivanta.css` cho modal và `FloatingCardWindow`).
+- **P5 — Legacy cleanup (chờ phê duyệt riêng):** Sau khi kiểm thử desktop thực tế (`npm.cmd run tauri:dev` với `ORIVANTA_DATA_DIR` cô lập, DPI 100–200%, tray navigation) đạt yêu cầu, có thể xóa nút rollback sang `SideNav.tsx` và dọn CSS sidebar cũ ở một commit riêng.

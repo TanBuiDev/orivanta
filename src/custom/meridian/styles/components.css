@@ -195,6 +195,98 @@
   color: var(--meridian-text-muted);
 }
 
+.meridian-inspector-account-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.meridian-inspector-account-titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.meridian-inspector-account-name {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--meridian-text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meridian-inspector-subline {
+  font-size: 12px;
+  line-height: 17px;
+  color: var(--meridian-text-muted);
+  word-break: break-word;
+}
+
+.meridian-inspector-quotas {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.meridian-inspector-quota-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: var(--meridian-radius-control);
+  border: 1px solid var(--meridian-border);
+  background: var(--meridian-surface-2);
+}
+
+.meridian-inspector-quota-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--meridian-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.meridian-inspector-quota-track {
+  height: 5px;
+  border-radius: var(--meridian-radius-pill);
+  background: var(--meridian-border);
+  overflow: hidden;
+}
+
+.meridian-inspector-quota-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: var(--meridian-brand);
+}
+
+.meridian-inspector-quota-reset {
+  font-size: 11px;
+  color: var(--meridian-text-muted);
+}
+
+.meridian-inspector-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.meridian-inspector-tag {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--meridian-radius-pill);
+  border: 1px solid var(--meridian-border);
+  background: var(--meridian-surface-2);
+  color: var(--meridian-text-muted);
+  font-size: 11px;
+  font-weight: 550;
+}
+
 @media (max-width: 1439px) {
   .meridian-inspector {
     position: absolute;

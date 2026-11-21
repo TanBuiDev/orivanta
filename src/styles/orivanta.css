@@ -1,36 +1,48 @@
 :root {
-  --orivanta-focus: #08796b;
+  --orivanta-focus: #5144d9;
   --orivanta-focus-offset: 3px;
   --orivanta-reading-line-height: 1.5;
 }
 
 :root[data-theme="dark"] {
-  --orivanta-focus: #70e5cd;
+  --orivanta-focus: #b5aaff;
 }
 
 :root:is(:not([data-theme-color]), [data-theme-color="default"]) {
-  --primary: #087467;
-  --primary-hover: #065c52;
-  --primary-light: rgba(8, 116, 103, 0.12);
-  --accent: #168a7c;
-  --gradient-primary: linear-gradient(135deg, #10535f, #08695c);
+  --primary: #5144d9;
+  --primary-hover: #4033bc;
+  --primary-light: rgba(81, 68, 217, 0.12);
+  --accent: #6c61e2;
+  --gradient-primary: linear-gradient(135deg, #4033bc, #6c61e2);
 }
 
 :root:is(:not([data-theme-color]), [data-theme-color="default"])[data-theme="dark"] {
-  --primary: #57cdb7;
-  --primary-hover: #78e5ce;
-  --primary-light: rgba(87, 205, 183, 0.15);
-  --accent: #68d6c0;
-  --gradient-primary: linear-gradient(135deg, #10535f, #0b5148);
+  --primary: #b5aaff;
+  --primary-hover: #cdc5ff;
+  --primary-light: rgba(181, 170, 255, 0.16);
+  --accent: #9b8df8;
+  --gradient-primary: linear-gradient(135deg, #4033bc, #6254d8);
 }
 
 :root:is(:not([data-theme-color]), [data-theme-color="default"])[data-theme="dark"] .app-container .btn-primary {
-  background: #12675c;
+  background: #5144d9;
   color: #fff;
 }
 
 :root:is(:not([data-theme-color]), [data-theme-color="default"])[data-theme="dark"] .app-container .btn-primary:hover:not(:disabled) {
-  background: #18776a;
+  background: #6254d8;
+}
+
+.app-container .modal {
+  border-radius: 16px;
+}
+
+.floating-card-window .floating-card-shell {
+  border-color: rgba(181, 170, 255, 0.24);
+  background:
+    radial-gradient(circle at top left, rgba(81, 68, 217, calc(0.24 * var(--floating-card-background-opacity, 1))), transparent 36%),
+    radial-gradient(circle at top right, rgba(181, 170, 255, calc(0.14 * var(--floating-card-background-opacity, 1))), transparent 28%),
+    linear-gradient(180deg, rgba(14, 18, 32, calc(0.86 * var(--floating-card-background-opacity, 1))), rgba(10, 14, 24, calc(0.82 * var(--floating-card-background-opacity, 1))));
 }
 
 .app-container :is(button, a, input, select, textarea, [tabindex]):focus-visible {

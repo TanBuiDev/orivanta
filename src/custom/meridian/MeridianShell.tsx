@@ -1,13 +1,20 @@
-import { useCallback, useEffect, useMemo, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { usePlatformLayoutStore } from '../../stores/usePlatformLayoutStore';
 import { useRemoteConfigStore } from '../../stores/useRemoteConfigStore';
 import type { Page } from '../../types/navigation';
+import { PLATFORM_PAGE_MAP } from '../../types/platform';
 import { getPlatformLabel } from '../../utils/platformMeta';
+import type { MeridianAccountRow } from './accountExplorerModel';
+import { MeridianAccountExplorer } from './MeridianAccountExplorer';
 import { MeridianAccountInspector } from './MeridianAccountInspector';
 import { MeridianCommandPalette } from './MeridianCommandPalette';
 import { MeridianContextBar } from './MeridianContextBar';
+import { MeridianControlHorizon } from './MeridianControlHorizon';
+import { MeridianSectionIndex } from './MeridianSectionIndex';
 import { MeridianTopHub } from './MeridianTopHub';
+import { MeridianUsageStudio } from './MeridianUsageStudio';
+import { MeridianUtilityDesk } from './MeridianUtilityDesk';
 import {
   buildMeridianProviderEntries,
   normalizeMeridianPage,
@@ -17,6 +24,7 @@ import {
   resolveWorkspaceForPage,
   type MeridianWorkspaceId,
 } from './navigationAdapter';
+import { useMeridianAccountsSnapshot } from './useMeridianAccountsSnapshot';
 import type { MeridianResolvedTheme } from './useMeridianUIState';
 import './styles/tokens.css';
 import './styles/shell.css';
@@ -85,9 +93,26 @@ export function MeridianShell({
   } = usePlatformLayoutStore();
   const remoteHiddenPlatformIds = useRemoteConfigStore((state) => state.hiddenPlatformIds);
 
+  const {
+    rowsByPlatform,
+    providerSummaries,
+    allAttentionRows,
+    refreshPlatform,
+  } = useMeridianAccountsSnapshot();
+
+  const [selectedAccount, setSelectedAccount] = useState<MeridianAccountRow | null>(null);
+
   const normalizedPage = normalizeMeridianPage(page);
   const activeWorkspace = resolveWorkspaceForPage(normalizedPage);
   const activePlatformId = resolvePlatformForPage(normalizedPage);
+
+  // When switching providers, clear stale selection if the account does not belong to the new provider.
+  useEffect(() => {
+    if (selectedAccount && activePlatformId && selectedAccount.platformId !== activePlatformId) {
+      setSelectedAccount(null);
+      setInspectorOpen(false);
+    }
+  }, [activePlatformId, selectedAccount, setInspectorOpen]);
 
   const { allEntries, primaryEntries, overflowEntries } = useMemo(
     () =>
@@ -125,6 +150,18 @@ export function MeridianShell({
     [allEntries, lastPageByWorkspace, setPage],
   );
 
+  const handleInspectAccount = useCallback(
+    (row: MeridianAccountRow) => {
+      const targetPage = PLATFORM_PAGE_MAP[row.platformId];
+      if (targetPage && normalizedPage !== targetPage) {
+        setPage(targetPage);
+      }
+      setSelectedAccount(row);
+      setInspectorOpen(true);
+    },
+    [normalizedPage, setInspectorOpen, setPage],
+  );
+
   useEffect(() => {
     const handleGlobalKeyDown = (event: KeyboardEvent) => {
       const hasMainModifier = event.ctrlKey || event.metaKey;
@@ -142,6 +179,76 @@ export function MeridianShell({
     window.addEventListener('keydown', handleGlobalKeyDown, true);
     return () => window.removeEventListener('keydown', handleGlobalKeyDown, true);
   }, [setCommandPaletteOpen]);
+
+  const activeProviderRows = activePlatformId ? rowsByPlatform[activePlatformId] ?? [] : [];
+  const activeProviderLabel = activePlatformId ? getPlatformLabel(activePlatformId, t) : '';
+  const selectedRowKey = selectedAccount
+    ? `${selectedAccount.platformId}:${selectedAccount.id}`
+    : null;
+
+  const isAccountExplorerPage =
+    activeWorkspace === 'accounts' &&
+    activePlatformId !== null &&
+    normalizedPage !== 'instances';
+
+  const renderWorkspaceContent = () => {
+    if (activeWorkspace === 'overview') {
+      return (
+        <MeridianControlHorizon
+          providerSummaries={providerSummaries}
+          attentionRows={allAttentionRows}
+          onNavigate={setPage}
+          onInspectAccount={handleInspectAccount}
+          onOpenPlatformLayout={onOpenPlatformLayout}
+          onOpenLogViewer={onOpenLogViewer}
+          onRefreshActiveView={onRefreshActiveView}
+        >
+          {children}
+        </MeridianControlHorizon>
+      );
+    }
+
+    if (isAccountExplorerPage && activePlatformId) {
+      return (
+        <MeridianAccountExplorer
+          providerLabel={activeProviderLabel}
+          rows={activeProviderRows}
+          selectedRowKey={selectedRowKey}
+          onSelectAccount={handleInspectAccount}
+          onRefreshProvider={() => refreshPlatform(activePlatformId)}
+        >
+          {children}
+        </MeridianAccountExplorer>
+      );
+    }
+
+    if (activeWorkspace === 'usage') {
+      return (
+        <MeridianUsageStudio providerSummaries={providerSummaries} onNavigate={setPage}>
+          {children}
+        </MeridianUsageStudio>
+      );
+    }
+
+    if (activeWorkspace === 'tools') {
+      return (
+        <MeridianUtilityDesk
+          activePage={normalizedPage}
+          sponsorEntryVisible={sponsorEntryVisible}
+          onNavigate={setPage}
+          onOpenLogViewer={onOpenLogViewer}
+        >
+          {children}
+        </MeridianUtilityDesk>
+      );
+    }
+
+    if (activeWorkspace === 'settings') {
+      return <MeridianSectionIndex>{children}</MeridianSectionIndex>;
+    }
+
+    return children;
+  };
 
   return (
     <div className="orivanta-meridian" data-theme={resolvedTheme}>
@@ -180,7 +287,7 @@ export function MeridianShell({
 
       <div className={`meridian-body${inspectorOpen ? ' has-inspector' : ''}`}>
         <div className="main-wrapper meridian-main-wrapper">
-          {children}
+          {renderWorkspaceContent()}
         </div>
 
         <MeridianAccountInspector
@@ -189,6 +296,8 @@ export function MeridianShell({
           activeWorkspace={activeWorkspace}
           activePage={normalizedPage}
           activePlatformId={activePlatformId}
+          selectedAccount={selectedAccount}
+          onClearSelectedAccount={() => setSelectedAccount(null)}
           subRoutes={subRoutes}
           onSelectPage={setPage}
           onRefreshActiveView={onRefreshActiveView}
