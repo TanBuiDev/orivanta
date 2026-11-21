@@ -13,7 +13,6 @@ import {
   type PlatformLayoutEntryId,
   type PlatformLayoutGroup,
 } from '../../stores/usePlatformLayoutStore';
-import { meridianKey } from './meridianI18n';
 
 export type MeridianWorkspaceId = 'overview' | 'accounts' | 'usage' | 'tools' | 'settings';
 
@@ -26,28 +25,28 @@ export interface MeridianWorkspaceSpec {
 export const MERIDIAN_WORKSPACES: readonly MeridianWorkspaceSpec[] = [
   {
     id: 'overview',
-    labelKey: meridianKey('nav.overview'),
-    subtitleKey: meridianKey('context.overviewSubtitle'),
+    labelKey: 'dashboard.summary.label',
+    subtitleKey: 'dashboard.summary.desc',
   },
   {
     id: 'accounts',
-    labelKey: meridianKey('nav.accounts'),
-    subtitleKey: meridianKey('context.accountsSubtitle'),
+    labelKey: 'codex.proxy.workspace.accounts',
+    subtitleKey: 'dashboard.panels.emptyDesc',
   },
   {
     id: 'usage',
-    labelKey: meridianKey('nav.usage'),
-    subtitleKey: meridianKey('context.usageSubtitle'),
+    labelKey: 'common.shared.quota.usage',
+    subtitleKey: 'antigravityTokenUsage.tab',
   },
   {
     id: 'tools',
-    labelKey: meridianKey('nav.tools'),
-    subtitleKey: meridianKey('context.toolsSubtitle'),
+    labelKey: 'codex.requestDiagnostics.toolsBytes',
+    subtitleKey: 'codex.apiService.navTitle',
   },
   {
     id: 'settings',
-    labelKey: meridianKey('nav.settings'),
-    subtitleKey: meridianKey('context.settingsSubtitle'),
+    labelKey: 'nav.settings',
+    subtitleKey: 'settings.title',
   },
 ] as const;
 
@@ -298,25 +297,25 @@ export function resolveSubRoutesForPage(
 
   if (workspace === 'usage') {
     return [
-      { id: 'usage-antigravity', page: 'antigravity-usage', labelKey: meridianKey('subNav.antigravityUsage') },
-      { id: 'usage-codex-api', page: 'codex-api-service', labelKey: meridianKey('subNav.codexApiService') },
-      { id: 'usage-ag-accounts', page: 'overview', labelKey: meridianKey('subNav.antigravityAccounts') },
-      { id: 'usage-codex-accounts', page: 'codex', labelKey: meridianKey('subNav.codexAccounts') },
+      { id: 'usage-antigravity', page: 'antigravity-usage', labelKey: 'antigravityTokenUsage.tab' },
+      { id: 'usage-codex-api', page: 'codex-api-service', labelKey: 'codex.apiService.navTitle' },
+      { id: 'usage-ag-accounts', page: 'overview', labelKey: 'overview.title' },
+      { id: 'usage-codex-accounts', page: 'codex', labelKey: 'dashboard.sections.codex' },
     ];
   }
 
   if (workspace === 'tools') {
     const routes: MeridianSubRouteSpec[] = [
-      { id: 'tools-2fa', page: '2fa', labelKey: meridianKey('tools.twoFactor') },
-      { id: 'tools-codex-api', page: 'codex-api-service', labelKey: meridianKey('tools.codexApiService') },
-      { id: 'tools-wakeup', page: 'wakeup', labelKey: meridianKey('tools.wakeup') },
-      { id: 'tools-verification', page: 'verification', labelKey: meridianKey('tools.verification') },
-      { id: 'tools-instances', page: 'instances', labelKey: meridianKey('tools.instances') },
+      { id: 'tools-2fa', page: '2fa', labelKey: 'nav.2faManager' },
+      { id: 'tools-codex-api', page: 'codex-api-service', labelKey: 'codex.apiService.navTitle' },
+      { id: 'tools-wakeup', page: 'wakeup', labelKey: 'wakeup.title' },
+      { id: 'tools-verification', page: 'verification', labelKey: 'wakeup.verification.title' },
+      { id: 'tools-instances', page: 'instances', labelKey: 'instances.title' },
     ];
     if (sponsorEntryVisible) {
-      routes.push({ id: 'tools-api-relay', page: 'api-relay', labelKey: meridianKey('tools.apiRelay') });
+      routes.push({ id: 'tools-api-relay', page: 'api-relay', labelKey: 'nav.apiRelay' });
     }
-    routes.push({ id: 'tools-manual', page: 'manual', labelKey: meridianKey('tools.manual') });
+    routes.push({ id: 'tools-manual', page: 'manual', labelKey: 'nav.manual' });
     return routes;
   }
 
@@ -324,23 +323,23 @@ export function resolveSubRoutesForPage(
     const platformId = resolvePlatformForPage(normalized);
     if (platformId === 'antigravity') {
       return [
-        { id: 'ag-overview', page: 'overview', labelKey: meridianKey('subNav.antigravityAccounts') },
-        { id: 'ag-usage', page: 'antigravity-usage', labelKey: meridianKey('subNav.antigravityUsage') },
-        { id: 'ag-instances', page: 'instances', labelKey: meridianKey('subNav.antigravityInstances') },
-        { id: 'ag-wakeup', page: 'wakeup', labelKey: meridianKey('subNav.antigravityWakeup') },
-        { id: 'ag-verification', page: 'verification', labelKey: meridianKey('subNav.antigravityVerification') },
+        { id: 'ag-overview', page: 'overview', labelKey: 'overview.title' },
+        { id: 'ag-usage', page: 'antigravity-usage', labelKey: 'antigravityTokenUsage.tab' },
+        { id: 'ag-instances', page: 'instances', labelKey: 'instances.title' },
+        { id: 'ag-wakeup', page: 'wakeup', labelKey: 'wakeup.title' },
+        { id: 'ag-verification', page: 'verification', labelKey: 'wakeup.verification.title' },
       ];
     }
     if (platformId === 'codex') {
       return [
-        { id: 'codex-accounts', page: 'codex', labelKey: meridianKey('subNav.codexAccounts') },
-        { id: 'codex-api', page: 'codex-api-service', labelKey: meridianKey('subNav.codexApiService') },
+        { id: 'codex-accounts', page: 'codex', labelKey: 'dashboard.sections.codex' },
+        { id: 'codex-api', page: 'codex-api-service', labelKey: 'codex.apiService.navTitle' },
       ];
     }
     if (platformId === 'claude_manager') {
       return [
-        { id: 'claude-desktop', page: 'claude', labelKey: meridianKey('subNav.claudeDesktop') },
-        { id: 'claude-cli', page: 'claude-cli', labelKey: meridianKey('subNav.claudeCli') },
+        { id: 'claude-desktop', page: 'claude', labelKey: 'claude.subPlatform.desktop' },
+        { id: 'claude-cli', page: 'claude-cli', labelKey: 'claude.subPlatform.cli' },
       ];
     }
   }

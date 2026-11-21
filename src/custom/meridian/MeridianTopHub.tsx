@@ -8,7 +8,6 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { ORIVANTA_NAME } from '../brand';
-import { meridianKey } from './meridianI18n';
 import {
   MERIDIAN_WORKSPACES,
   type MeridianWorkspaceId,
@@ -92,8 +91,8 @@ export function MeridianTopHub({
           type="button"
           className={`meridian-brand-btn${hasBreakoutSession ? ' is-breakout-active' : ''}`}
           onClick={onEasterEggTriggerClick}
-          aria-label={hasBreakoutSession ? t('breakout.resumeGameNav', 'Resume game') : APP_DISPLAY_NAME}
-          title={hasBreakoutSession ? t('breakout.resumeGameNav', 'Resume game') : APP_DISPLAY_NAME}
+          aria-label={hasBreakoutSession ? t('breakout.resumeGameNav') : APP_DISPLAY_NAME}
+          title={hasBreakoutSession ? t('breakout.resumeGameNav') : APP_DISPLAY_NAME}
         >
           <span className="meridian-brand-mark-wrap">
             <img className="meridian-brand-mark" src="/orivanta.png" alt="" />
@@ -106,7 +105,7 @@ export function MeridianTopHub({
 
         <nav
           className="meridian-workspace-nav"
-          aria-label={t(meridianKey('nav.ariaLabel'))}
+          aria-label={APP_DISPLAY_NAME}
         >
           {MERIDIAN_WORKSPACES.map((workspace, index) => {
             const active = activeWorkspace === workspace.id;
@@ -141,8 +140,8 @@ export function MeridianTopHub({
               {updateActionState === 'downloading'
                 ? `${Math.max(0, Math.min(100, Math.round(updateProgress)))}%`
                 : updateActionState === 'ready'
-                  ? t(meridianKey('topHub.updateReady'))
-                  : t(meridianKey('topHub.updateAvailable'))}
+                  ? t('nav.quickUpdate.restart')
+                  : t('nav.quickUpdate.update')}
             </span>
           </button>
         ) : null}
@@ -152,17 +151,17 @@ export function MeridianTopHub({
           className="meridian-hub-search-btn"
           data-meridian-command-trigger="true"
           onClick={onOpenCommandPalette}
-          aria-label={t(meridianKey('topHub.search'))}
+          aria-label={t('common.search')}
         >
           <Search size={14} aria-hidden="true" />
-          <span className="meridian-hub-search-label">{t(meridianKey('topHub.search'))}</span>
-          <kbd className="meridian-hub-kbd">{t(meridianKey('topHub.searchShortcut'))}</kbd>
+          <span className="meridian-hub-search-label">{t('common.search')}</span>
+          <kbd className="meridian-hub-kbd">Ctrl+K</kbd>
         </button>
 
         <div
           className="meridian-lang-switch"
           role="group"
-          aria-label={t(meridianKey('topHub.languageLabel'))}
+          aria-label={t('settings.general.language')}
         >
           {!isKnownBilingual ? (
             <span className="meridian-lang-legacy-tag" title={currentLanguage}>
@@ -193,13 +192,13 @@ export function MeridianTopHub({
           onClick={onToggleTheme}
           aria-label={
             resolvedTheme === 'dark'
-              ? t(meridianKey('topHub.themeLight'))
-              : t(meridianKey('topHub.themeDark'))
+              ? t('settings.general.themeLight')
+              : t('settings.general.themeDark')
           }
           title={
             resolvedTheme === 'dark'
-              ? t(meridianKey('topHub.themeLight'))
-              : t(meridianKey('topHub.themeDark'))
+              ? t('settings.general.themeLight')
+              : t('settings.general.themeDark')
           }
         >
           {resolvedTheme === 'dark' ? (
@@ -213,8 +212,8 @@ export function MeridianTopHub({
           type="button"
           className="meridian-hub-icon-btn"
           onClick={onOpenLogViewer}
-          aria-label={t(meridianKey('topHub.logs'))}
-          title={t(meridianKey('topHub.logs'))}
+          aria-label={t('nav.logs')}
+          title={t('nav.logs')}
         >
           <FileText size={16} aria-hidden="true" />
         </button>
@@ -223,8 +222,8 @@ export function MeridianTopHub({
           type="button"
           className="meridian-hub-icon-btn"
           onClick={onSwitchToLegacyShell}
-          aria-label={t(meridianKey('topHub.switchToLegacy'))}
-          title={t(meridianKey('topHub.switchToLegacy'))}
+          aria-label={t('nav.switchClassicLayoutEntry')}
+          title={t('nav.switchClassicLayoutEntry')}
         >
           <PanelLeft size={16} aria-hidden="true" />
         </button>

@@ -1,7 +1,6 @@
 import type { KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { MeridianAccountRow } from './accountExplorerModel';
-import { meridianKey } from './meridianI18n';
 import { MeridianStatusPill } from './MeridianStatusPill';
 
 interface MeridianDataTableProps {
@@ -62,12 +61,12 @@ export function MeridianDataTable({
       <table className="meridian-data-table">
         <thead>
           <tr>
-            <th>{t(meridianKey('explorer.colAccount'))}</th>
-            <th>{t(meridianKey('explorer.colPlan'))}</th>
-            <th>{t(meridianKey('explorer.colPrimaryQuota'))}</th>
-            <th>{t(meridianKey('explorer.colReset'))}</th>
-            <th>{t(meridianKey('explorer.colStatus'))}</th>
-            <th>{t(meridianKey('explorer.colLastUsed'))}</th>
+            <th>{t('accounts.columns.email')}</th>
+            <th>{t('common.shared.columns.plan')}</th>
+            <th>{t('accounts.columns.quota')}</th>
+            <th>{t('codex.quota.reset')}</th>
+            <th>{t('common.status')}</th>
+            <th>{t('accounts.columns.lastUsed')}</th>
           </tr>
         </thead>
         <tbody>
@@ -76,8 +75,8 @@ export function MeridianDataTable({
             const isSelected = selectedRowKey === rowKey;
             const quotaModeLabel = row.primaryMetric
               ? row.primaryMetric.mode === 'used'
-                ? t(meridianKey('explorer.usedLabel'))
-                : t(meridianKey('explorer.remainingLabel'))
+                ? t('apiKeyFun.usage.used')
+                : t('apiKeyFun.usage.remaining')
               : null;
 
             return (
@@ -94,7 +93,7 @@ export function MeridianDataTable({
                     <span className="meridian-cell-name">{row.displayName}</span>
                     {row.isCurrent ? (
                       <span className="meridian-current-badge">
-                        {t(meridianKey('explorer.currentBadge'))}
+                        {t('accounts.status.current')}
                       </span>
                     ) : null}
                   </div>

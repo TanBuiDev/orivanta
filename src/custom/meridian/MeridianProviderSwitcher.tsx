@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next';
 import type { Page } from '../../types/navigation';
 import type { PlatformId } from '../../types/platform';
 import { renderPlatformIcon } from '../../utils/platformMeta';
-import { meridianKey } from './meridianI18n';
 import type { MeridianProviderEntry } from './navigationAdapter';
 
 interface MeridianProviderSwitcherProps {
@@ -66,7 +65,7 @@ export function MeridianProviderSwitcher({
               className={`meridian-provider-chip${active ? ' is-active' : ''}${entry.disabled ? ' is-disabled' : ''}`}
               aria-current={active ? 'true' : undefined}
               onClick={() => onSelectPage(entry.targetPage)}
-              title={entry.disabled ? `${entry.label} (${t(meridianKey('context.disabledBadge'))})` : entry.label}
+              title={entry.disabled ? `${entry.label} (${t('accounts.status.disabled')})` : entry.label}
             >
               <span className="meridian-provider-chip-icon" aria-hidden="true">
                 {renderPlatformIcon(entry.targetPlatformId, 15)}
@@ -85,7 +84,7 @@ export function MeridianProviderSwitcher({
           aria-haspopup="menu"
           onClick={() => setMoreOpen((prev) => !prev)}
         >
-          <span>{t(meridianKey('context.morePlatforms'))}</span>
+          <span>{t('nav.morePlatforms')}</span>
           <ChevronDown size={14} aria-hidden="true" />
         </button>
 
@@ -112,12 +111,12 @@ export function MeridianProviderSwitcher({
                       <span className="meridian-provider-popover-label">{entry.label}</span>
                       {entry.hidden ? (
                         <span className="meridian-provider-popover-badge">
-                          {t(meridianKey('context.hiddenBadge'))}
+                          {t('platformLayout.hiddenBadge')}
                         </span>
                       ) : null}
                       {entry.disabled ? (
                         <span className="meridian-provider-popover-badge">
-                          {t(meridianKey('context.disabledBadge'))}
+                          {t('accounts.status.disabled')}
                         </span>
                       ) : null}
                     </button>
@@ -162,7 +161,7 @@ export function MeridianProviderSwitcher({
                 }}
               >
                 <SlidersHorizontal size={14} aria-hidden="true" />
-                <span>{t(meridianKey('context.managePlatforms'))}</span>
+                <span>{t('platformLayout.openFromMore')}</span>
               </button>
             </div>
           </div>

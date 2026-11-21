@@ -8,7 +8,6 @@ import {
   type MeridianExplorerSort,
 } from './accountExplorerModel';
 import { MeridianDataTable } from './MeridianDataTable';
-import { meridianKey } from './meridianI18n';
 
 interface MeridianAccountExplorerProps {
   providerLabel: string;
@@ -50,30 +49,26 @@ export function MeridianAccountExplorer({
   };
 
   const emptyMessage =
-    rows.length === 0
-      ? t(meridianKey('explorer.noProviderAccounts'))
-      : t(meridianKey('explorer.noMatchingAccounts'));
+    rows.length === 0 ? t('dashboard.noAccount') : t('dashboard.noData');
 
   return (
     <div className="meridian-explorer">
       <div className="meridian-explorer-header">
         <div className="meridian-explorer-title-wrap">
           <h2 className="meridian-explorer-title">
-            {providerLabel} · {t(meridianKey('explorer.title'))}
+            {providerLabel} · {t('nav.accounts')}
           </h2>
-          <span className="meridian-explorer-count">
-            {t(meridianKey('overview.accountsCount'), { count: rows.length })}
-          </span>
+          <span className="meridian-explorer-count">{rows.length}</span>
         </div>
 
-        <div className="meridian-view-segmented" role="group" aria-label={t(meridianKey('usage.switchViewLabel'))}>
+        <div className="meridian-view-segmented" role="group" aria-label={t('nav.accounts')}>
           <button
             type="button"
             className={`meridian-seg-btn${viewMode === 'split' ? ' is-active' : ''}`}
             aria-pressed={viewMode === 'split'}
             onClick={() => setViewMode('split')}
           >
-            {t(meridianKey('explorer.viewExplorerAndFull'))}
+            {t('dashboard.summary.label')}
           </button>
           <button
             type="button"
@@ -81,7 +76,7 @@ export function MeridianAccountExplorer({
             aria-pressed={viewMode === 'table'}
             onClick={() => setViewMode('table')}
           >
-            {t(meridianKey('explorer.viewTableOnly'))}
+            {t('codex.proxy.workspace.accounts')}
           </button>
           <button
             type="button"
@@ -89,7 +84,7 @@ export function MeridianAccountExplorer({
             aria-pressed={viewMode === 'classic'}
             onClick={() => setViewMode('classic')}
           >
-            {t(meridianKey('explorer.viewFullController'))}
+            {t('accounts.columns.actions')}
           </button>
         </div>
       </div>
@@ -104,18 +99,18 @@ export function MeridianAccountExplorer({
                 className="meridian-search-input"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder={t(meridianKey('explorer.searchPlaceholder'))}
-                aria-label={t(meridianKey('explorer.searchPlaceholder'))}
+                placeholder={t('accounts.search')}
+                aria-label={t('accounts.search')}
               />
             </div>
 
             <div className="meridian-filter-chips" role="group">
               {(
                 [
-                  ['all', 'explorer.filterAll'],
-                  ['active', 'explorer.filterActive'],
-                  ['attention', 'explorer.filterAttention'],
-                  ['ready', 'explorer.filterReady'],
+                  ['all', 'accounts.filters.all'],
+                  ['active', 'accounts.status.current'],
+                  ['attention', 'codex.resetHistory.legacyReasonQuota'],
+                  ['ready', 'instances.status.ready'],
                 ] as const
               ).map(([value, key]) => (
                 <button
@@ -125,7 +120,7 @@ export function MeridianAccountExplorer({
                   aria-pressed={filter === value}
                   onClick={() => setFilter(value)}
                 >
-                  {t(meridianKey(key))}
+                  {t(key)}
                 </button>
               ))}
             </div>
@@ -135,12 +130,12 @@ export function MeridianAccountExplorer({
                 className="meridian-sort-select"
                 value={sortBy}
                 onChange={(event) => setSortBy(event.target.value as MeridianExplorerSort)}
-                aria-label={t(meridianKey('explorer.sortCurrent'))}
+                aria-label={t('accounts.status.current')}
               >
-                <option value="current">{t(meridianKey('explorer.sortCurrent'))}</option>
-                <option value="quota">{t(meridianKey('explorer.sortQuota'))}</option>
-                <option value="lastUsed">{t(meridianKey('explorer.sortLastUsed'))}</option>
-                <option value="name">{t(meridianKey('explorer.sortName'))}</option>
+                <option value="current">{t('accounts.status.current')}</option>
+                <option value="quota">{t('accounts.columns.quota')}</option>
+                <option value="lastUsed">{t('accounts.columns.lastUsed')}</option>
+                <option value="name">{t('accounts.columns.email')}</option>
               </select>
 
               <button
@@ -148,10 +143,10 @@ export function MeridianAccountExplorer({
                 className="meridian-ctx-btn"
                 onClick={() => void handleRefreshClick()}
                 disabled={refreshing}
-                title={t(meridianKey('explorer.refreshQuota'))}
+                title={t('common.refresh')}
               >
                 <RefreshCw size={13} className={refreshing ? 'spin' : undefined} aria-hidden="true" />
-                <span>{t(meridianKey('context.refresh'))}</span>
+                <span>{t('common.refresh')}</span>
               </button>
             </div>
           </div>

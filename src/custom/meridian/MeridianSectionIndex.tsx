@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { meridianKey } from './meridianI18n';
 
 interface MeridianSectionIndexProps {
   children: ReactNode;
@@ -16,13 +15,13 @@ interface SectionItem {
 }
 
 const SETTINGS_SECTIONS: readonly SectionItem[] = [
-  { id: 'general', labelKey: meridianKey('settingsIndex.generalLanguage'), tabIndex: 0, scrollFraction: 0 },
-  { id: 'appearance', labelKey: meridianKey('settingsIndex.appearanceA11y'), tabIndex: 0, scrollFraction: 0.16 },
-  { id: 'sync', labelKey: meridianKey('settingsIndex.accountsSync'), tabIndex: 0, scrollFraction: 0.42 },
-  { id: 'providers', labelKey: meridianKey('settingsIndex.aiToolsProviders'), tabIndex: 0, scrollFraction: 0.72 },
-  { id: 'network', labelKey: meridianKey('settingsIndex.networkApi'), tabIndex: 1 },
-  { id: 'data', labelKey: meridianKey('settingsIndex.dataBackup'), tabIndex: 2 },
-  { id: 'about', labelKey: meridianKey('settingsIndex.updatesAbout'), tabIndex: 3 },
+  { id: 'general', labelKey: 'settings.tabs.general', tabIndex: 0, scrollFraction: 0 },
+  { id: 'appearance', labelKey: 'settings.general.appearance', tabIndex: 0, scrollFraction: 0.16 },
+  { id: 'sync', labelKey: 'settings.general.accountManagement', tabIndex: 0, scrollFraction: 0.42 },
+  { id: 'providers', labelKey: 'dashboard.stats.providers', tabIndex: 0, scrollFraction: 0.72 },
+  { id: 'network', labelKey: 'settings.tabs.network', tabIndex: 1 },
+  { id: 'data', labelKey: 'settings.tabs.data', tabIndex: 2 },
+  { id: 'about', labelKey: 'settings.tabs.about', tabIndex: 3 },
 ];
 
 export function MeridianSectionIndex({ children }: MeridianSectionIndexProps) {
@@ -57,10 +56,10 @@ export function MeridianSectionIndex({ children }: MeridianSectionIndexProps) {
     <div className="meridian-settings-layout">
       <nav
         className="meridian-section-index"
-        aria-label={t(meridianKey('settingsIndex.title'))}
+        aria-label={t('settings.title')}
       >
         <div className="meridian-section-index-title">
-          {t(meridianKey('settingsIndex.title'))}
+          {t('settings.title')}
         </div>
         <div className="meridian-section-index-list">
           {SETTINGS_SECTIONS.map((section) => {

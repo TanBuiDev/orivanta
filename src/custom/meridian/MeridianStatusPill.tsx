@@ -7,7 +7,6 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { meridianKey } from './meridianI18n';
 
 export type MeridianStatusTone =
   | 'ready'
@@ -23,10 +22,19 @@ interface MeridianStatusPillProps {
   compact?: boolean;
 }
 
+const STATUS_LABEL_KEY: Record<MeridianStatusTone, string> = {
+  ready: 'instances.status.ready',
+  warning: 'codex.resetHistory.legacyReasonQuota',
+  danger: 'codex.proxy.activity.level_error',
+  stale: 'codex.resetHistory.legacyReasonQuota',
+  unknown: 'common.unknown',
+  offline: 'accounts.status.disabled',
+};
+
 export function MeridianStatusPill({ tone, label, compact = false }: MeridianStatusPillProps) {
   const { t } = useTranslation();
 
-  const resolvedLabel = label ?? t(meridianKey(`status.${tone}`));
+  const resolvedLabel = label ?? t(STATUS_LABEL_KEY[tone]);
 
   const renderIcon = () => {
     switch (tone) {

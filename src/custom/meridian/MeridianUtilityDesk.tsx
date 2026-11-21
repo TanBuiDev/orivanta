@@ -11,7 +11,6 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Page } from '../../types/navigation';
-import { meridianKey } from './meridianI18n';
 
 interface MeridianUtilityDeskProps {
   activePage: Page;
@@ -43,62 +42,62 @@ export function MeridianUtilityDesk({
   const groups: Array<{ id: string; titleKey: string; tiles: UtilityTileSpec[] }> = [
     {
       id: 'security',
-      titleKey: meridianKey('utilityDesk.groupSecurity'),
+      titleKey: 'nav.2faManager',
       tiles: [
         {
           id: '2fa',
           page: '2fa',
-          titleKey: meridianKey('tools.twoFactor'),
-          descKey: meridianKey('utilityDesk.twoFactorDesc'),
+          titleKey: 'nav.2faManager',
+          descKey: 'twoFactorAuth.pageTitle',
           icon: <ShieldCheck size={16} aria-hidden="true" />,
         },
         {
           id: 'verification',
           page: 'verification',
-          titleKey: meridianKey('tools.verification'),
-          descKey: meridianKey('utilityDesk.verificationDesc'),
+          titleKey: 'wakeup.verification.title',
+          descKey: 'wakeup.verification.title',
           icon: <Sparkles size={16} aria-hidden="true" />,
         },
       ],
     },
     {
       id: 'automation',
-      titleKey: meridianKey('utilityDesk.groupAutomation'),
+      titleKey: 'nav.wakeup',
       tiles: [
         {
           id: 'wakeup',
           page: 'wakeup',
-          titleKey: meridianKey('tools.wakeup'),
-          descKey: meridianKey('utilityDesk.wakeupDesc'),
+          titleKey: 'wakeup.title',
+          descKey: 'nav.wakeup',
           icon: <AlarmClock size={16} aria-hidden="true" />,
         },
         {
           id: 'instances',
           page: 'instances',
-          titleKey: meridianKey('tools.instances'),
-          descKey: meridianKey('utilityDesk.instancesDesc'),
+          titleKey: 'instances.title',
+          descKey: 'nav.instances',
           icon: <Layers size={16} aria-hidden="true" />,
         },
       ],
     },
     {
       id: 'api',
-      titleKey: meridianKey('utilityDesk.groupApi'),
+      titleKey: 'codex.apiService.navTitle',
       tiles: [
         {
           id: 'codex-api',
           page: 'codex-api-service',
-          titleKey: meridianKey('tools.codexApiService'),
-          descKey: meridianKey('utilityDesk.codexApiDesc'),
+          titleKey: 'codex.apiService.navTitle',
+          descKey: 'codex.apiService.navTitle',
           icon: <Server size={16} aria-hidden="true" />,
         },
         {
           id: 'api-relay',
           page: 'api-relay',
-          titleKey: meridianKey('tools.apiRelay'),
+          titleKey: 'nav.apiRelay',
           descKey: sponsorEntryVisible
-            ? meridianKey('utilityDesk.apiRelayDesc')
-            : meridianKey('utilityDesk.apiRelayDisabledDesc'),
+            ? 'dashboard.apiRelay.localConfigDesc'
+            : 'platformLayout.apiRelayTrayDisabled',
           icon: <Plug size={16} aria-hidden="true" />,
           disabled: !sponsorEntryVisible,
         },
@@ -106,20 +105,20 @@ export function MeridianUtilityDesk({
     },
     {
       id: 'docs',
-      titleKey: meridianKey('utilityDesk.groupDocs'),
+      titleKey: 'nav.manual',
       tiles: [
         {
           id: 'manual',
           page: 'manual',
-          titleKey: meridianKey('tools.manual'),
-          descKey: meridianKey('utilityDesk.manualDesc'),
+          titleKey: 'nav.manual',
+          descKey: 'nav.manual',
           icon: <BookOpen size={16} aria-hidden="true" />,
         },
         {
           id: 'logs',
           onClick: onOpenLogViewer,
-          titleKey: meridianKey('topHub.logs'),
-          descKey: meridianKey('utilityDesk.logsDesc'),
+          titleKey: 'nav.logs',
+          descKey: 'nav.logs',
           icon: <FileText size={16} aria-hidden="true" />,
         },
       ],
@@ -130,8 +129,8 @@ export function MeridianUtilityDesk({
     <div className="meridian-utility-desk">
       <div className="meridian-horizon-header">
         <div>
-          <h2 className="meridian-horizon-title">{t(meridianKey('utilityDesk.title'))}</h2>
-          <p className="meridian-horizon-subtitle">{t(meridianKey('utilityDesk.subtitle'))}</p>
+          <h2 className="meridian-horizon-title">{t('codex.requestDiagnostics.toolsBytes')}</h2>
+          <p className="meridian-horizon-subtitle">{t('codex.apiService.navTitle')}</p>
         </div>
       </div>
 
@@ -161,7 +160,7 @@ export function MeridianUtilityDesk({
                       <span className="meridian-utility-tile-title">{t(tile.titleKey)}</span>
                       {isActive ? (
                         <span className="meridian-current-badge">
-                          {t(meridianKey('utilityDesk.activeToolBadge'))}
+                          {t('accounts.status.current')}
                         </span>
                       ) : null}
                     </div>

@@ -2,7 +2,6 @@ import { PanelRight, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Page } from '../../types/navigation';
 import type { PlatformId } from '../../types/platform';
-import { meridianKey } from './meridianI18n';
 import { MeridianProviderSwitcher } from './MeridianProviderSwitcher';
 import {
   MERIDIAN_WORKSPACES,
@@ -71,21 +70,21 @@ export function MeridianContextBar({
             type="button"
             className="meridian-ctx-btn"
             onClick={onRefreshActiveView}
-            title={t(meridianKey('context.refresh'))}
+            title={t('common.refresh')}
           >
             <RefreshCw size={14} aria-hidden="true" />
-            <span>{t(meridianKey('context.refresh'))}</span>
+            <span>{t('common.refresh')}</span>
           </button>
 
           <button
             type="button"
             className="meridian-ctx-btn"
             onClick={onOpenPlatformLayout}
-            title={t(meridianKey('topHub.platformLayout'))}
+            title={t('platformLayout.title')}
           >
             <SlidersHorizontal size={14} aria-hidden="true" />
             <span className="meridian-ctx-btn-label">
-              {t(meridianKey('topHub.platformLayout'))}
+              {t('platformLayout.title')}
             </span>
           </button>
 
@@ -96,7 +95,7 @@ export function MeridianContextBar({
             onClick={onToggleInspector}
           >
             <PanelRight size={14} aria-hidden="true" />
-            <span>{t(meridianKey('context.inspectorToggle'))}</span>
+            <span>{t('common.detail')}</span>
           </button>
         </div>
       </div>

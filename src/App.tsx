@@ -30,7 +30,6 @@ import { FileText, FolderOpen, Layers, RefreshCw, X } from 'lucide-react';
 import { SideNav } from './components/layout/SideNav';
 import { MeridianShell } from './custom/meridian/MeridianShell';
 import { useMeridianUIState } from './custom/meridian/useMeridianUIState';
-import { meridianKey } from './custom/meridian/meridianI18n';
 import { BootReadyMarker, VisibleBootPage } from './components/BootReadyMarker';
 import { GlobalModal } from './components/GlobalModal';
 import { WindowsOperationDialog } from './components/WindowsOperationDialog';
@@ -3920,7 +3919,7 @@ function MainApp() {
             onClick={() => meridianUI.setShellMode('meridian')}
           >
             <Layers size={14} aria-hidden="true" />
-            <span>{t(meridianKey('topHub.switchToMeridian'))}</span>
+            <span>{t('nav.expandSidebar')}</span>
           </button>
 
           <div className="main-wrapper">

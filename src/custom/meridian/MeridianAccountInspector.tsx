@@ -5,7 +5,6 @@ import type { Page } from '../../types/navigation';
 import type { PlatformId } from '../../types/platform';
 import { getPlatformLabel, renderPlatformIcon } from '../../utils/platformMeta';
 import type { MeridianAccountRow } from './accountExplorerModel';
-import { meridianKey } from './meridianI18n';
 import { MeridianStatusPill } from './MeridianStatusPill';
 import {
   MERIDIAN_WORKSPACES,
@@ -76,7 +75,7 @@ export function MeridianAccountInspector({
   const workspaceSpec = MERIDIAN_WORKSPACES.find((item) => item.id === activeWorkspace);
   const providerLabel = activePlatformId
     ? getPlatformLabel(activePlatformId, t)
-    : t('common.none', 'None');
+    : t('common.none');
 
   const handleScrollToController = () => {
     const target = document.querySelector<HTMLElement>('[data-meridian-controller-surface="true"]');
@@ -86,19 +85,17 @@ export function MeridianAccountInspector({
   return (
     <aside
       className="meridian-inspector"
-      aria-label={t(meridianKey('inspector.title'))}
+      aria-label={t('common.detail')}
     >
       <div className="meridian-inspector-header">
         <h2 className="meridian-inspector-title">
-          {selectedAccount
-            ? t(meridianKey('inspector.selectedAccountTitle'))
-            : t(meridianKey('inspector.title'))}
+          {t('common.detail')}
         </h2>
         <button
           type="button"
           className="meridian-inspector-close"
           onClick={onClose}
-          aria-label={t(meridianKey('inspector.close'))}
+          aria-label={t('common.close')}
         >
           <X size={16} aria-hidden="true" />
         </button>
@@ -125,14 +122,14 @@ export function MeridianAccountInspector({
 
               <div className="meridian-inspector-row">
                 <span className="meridian-inspector-label">
-                  {t(meridianKey('inspector.planLabel'))}
+                  {t('common.shared.columns.plan')}
                 </span>
                 <strong className="meridian-inspector-value">{selectedAccount.planLabel}</strong>
               </div>
 
               <div className="meridian-inspector-row">
                 <span className="meridian-inspector-label">
-                  {t(meridianKey('inspector.lastUsedLabel'))}
+                  {t('accounts.columns.lastUsed')}
                 </span>
                 <span className="meridian-inspector-value">
                   {formatInspectorDate(selectedAccount.lastUsedAt)}
@@ -146,11 +143,11 @@ export function MeridianAccountInspector({
 
             <div className="meridian-inspector-section">
               <h3 className="meridian-inspector-section-title">
-                {t(meridianKey('inspector.quotaWindowsTitle'))}
+                {t('accounts.columns.quota')}
               </h3>
               {selectedAccount.quotaItems.length === 0 ? (
                 <p className="meridian-inspector-hint">
-                  {t(meridianKey('status.unknown'))}
+                  {t('common.unknown')}
                 </p>
               ) : (
                 <div className="meridian-inspector-quotas">
@@ -179,11 +176,11 @@ export function MeridianAccountInspector({
 
             <div className="meridian-inspector-section">
               <h3 className="meridian-inspector-section-title">
-                {t(meridianKey('inspector.tagsLabel'))}
+                {t('codex.filters.chipTags')}
               </h3>
               {selectedAccount.tags.length === 0 ? (
                 <span className="meridian-inspector-hint">
-                  {t(meridianKey('inspector.noTags'))}
+                  {t('common.none')}
                 </span>
               ) : (
                 <div className="meridian-inspector-tags">
@@ -203,7 +200,7 @@ export function MeridianAccountInspector({
                 onClick={handleScrollToController}
               >
                 <ArrowDown size={14} aria-hidden="true" />
-                <span>{t(meridianKey('inspector.scrollToController'))}</span>
+                <span>{t('accounts.columns.actions')}</span>
               </button>
               <button
                 type="button"
@@ -211,7 +208,7 @@ export function MeridianAccountInspector({
                 onClick={onClearSelectedAccount}
               >
                 <X size={14} aria-hidden="true" />
-                <span>{t(meridianKey('inspector.clearSelection'))}</span>
+                <span>{t('common.close')}</span>
               </button>
             </div>
           </>
@@ -219,7 +216,7 @@ export function MeridianAccountInspector({
           <div className="meridian-inspector-card">
             <div className="meridian-inspector-row">
               <span className="meridian-inspector-label">
-                {t(meridianKey('inspector.currentWorkspace'))}
+                {t('dashboard.summary.label')}
               </span>
               <strong className="meridian-inspector-value">
                 {workspaceSpec ? t(workspaceSpec.labelKey) : activeWorkspace}
@@ -227,7 +224,7 @@ export function MeridianAccountInspector({
             </div>
             <div className="meridian-inspector-row">
               <span className="meridian-inspector-label">
-                {t(meridianKey('inspector.currentProvider'))}
+                {t('common.codexUsage.provider')}
               </span>
               <span className="meridian-inspector-provider">
                 {activePlatformId ? (
@@ -240,7 +237,7 @@ export function MeridianAccountInspector({
             </div>
             <div className="meridian-inspector-row">
               <span className="meridian-inspector-label">
-                {t(meridianKey('inspector.statusLabel'))}
+                {t('common.status')}
               </span>
               <MeridianStatusPill tone="ready" compact />
             </div>
@@ -272,7 +269,7 @@ export function MeridianAccountInspector({
 
         <div className="meridian-inspector-section">
           <h3 className="meridian-inspector-section-title">
-            {t(meridianKey('inspector.quickActions'))}
+            {t('accounts.columns.actions')}
           </h3>
           <div className="meridian-inspector-actions">
             <button
@@ -281,7 +278,7 @@ export function MeridianAccountInspector({
               onClick={onRefreshActiveView}
             >
               <RefreshCw size={14} aria-hidden="true" />
-              <span>{t(meridianKey('inspector.refreshView'))}</span>
+              <span>{t('common.refresh')}</span>
             </button>
             <button
               type="button"
@@ -289,7 +286,7 @@ export function MeridianAccountInspector({
               onClick={onOpenPlatformLayout}
             >
               <SlidersHorizontal size={14} aria-hidden="true" />
-              <span>{t(meridianKey('inspector.openPlatformLayout'))}</span>
+              <span>{t('platformLayout.title')}</span>
             </button>
             <button
               type="button"
@@ -297,14 +294,10 @@ export function MeridianAccountInspector({
               onClick={onOpenLogViewer}
             >
               <FileText size={14} aria-hidden="true" />
-              <span>{t(meridianKey('inspector.openLogs'))}</span>
+              <span>{t('nav.logs')}</span>
             </button>
           </div>
         </div>
-
-        {!selectedAccount ? (
-          <p className="meridian-inspector-hint">{t(meridianKey('inspector.hintP1'))}</p>
-        ) : null}
       </div>
     </aside>
   );

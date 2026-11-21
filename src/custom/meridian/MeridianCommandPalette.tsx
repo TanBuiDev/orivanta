@@ -11,7 +11,6 @@ import {
 import { useTranslation } from 'react-i18next';
 import type { Page } from '../../types/navigation';
 import { renderPlatformIcon } from '../../utils/platformMeta';
-import { meridianKey } from './meridianI18n';
 import {
   MERIDIAN_WORKSPACES,
   type MeridianProviderEntry,
@@ -85,10 +84,10 @@ export function MeridianCommandPalette({
   }, [open]);
 
   const items = useMemo<PaletteItem[]>(() => {
-    const groupWorkspaces = t(meridianKey('commandPalette.groupWorkspaces'));
-    const groupProviders = t(meridianKey('commandPalette.groupProviders'));
-    const groupTools = t(meridianKey('commandPalette.groupTools'));
-    const groupActions = t(meridianKey('commandPalette.groupActions'));
+    const groupWorkspaces = t('dashboard.summary.label');
+    const groupProviders = t('dashboard.stats.providers');
+    const groupTools = t('codex.requestDiagnostics.toolsBytes');
+    const groupActions = t('accounts.columns.actions');
 
     const list: PaletteItem[] = [];
 
@@ -115,16 +114,16 @@ export function MeridianCommandPalette({
     }
 
     const toolEntries: Array<{ id: string; page: Page; label: string }> = [
-      { id: 'ag-usage', page: 'antigravity-usage', label: t(meridianKey('subNav.antigravityUsage')) },
-      { id: 'codex-api', page: 'codex-api-service', label: t(meridianKey('tools.codexApiService')) },
-      { id: '2fa', page: '2fa', label: t(meridianKey('tools.twoFactor')) },
-      { id: 'wakeup', page: 'wakeup', label: t(meridianKey('tools.wakeup')) },
-      { id: 'verification', page: 'verification', label: t(meridianKey('tools.verification')) },
-      { id: 'instances', page: 'instances', label: t(meridianKey('tools.instances')) },
+      { id: 'ag-usage', page: 'antigravity-usage', label: t('antigravityTokenUsage.tab') },
+      { id: 'codex-api', page: 'codex-api-service', label: t('codex.apiService.navTitle') },
+      { id: '2fa', page: '2fa', label: t('nav.2faManager') },
+      { id: 'wakeup', page: 'wakeup', label: t('wakeup.title') },
+      { id: 'verification', page: 'verification', label: t('wakeup.verification.title') },
+      { id: 'instances', page: 'instances', label: t('instances.title') },
       ...(sponsorEntryVisible
-        ? [{ id: 'api-relay', page: 'api-relay' as Page, label: t(meridianKey('tools.apiRelay')) }]
+        ? [{ id: 'api-relay', page: 'api-relay' as Page, label: t('nav.apiRelay') }]
         : []),
-      { id: 'manual', page: 'manual', label: t(meridianKey('tools.manual')) },
+      { id: 'manual', page: 'manual', label: t('nav.manual') },
     ];
 
     for (const tool of toolEntries) {
@@ -142,7 +141,7 @@ export function MeridianCommandPalette({
       {
         id: 'action:refresh',
         group: groupActions,
-        label: t(meridianKey('context.refresh')),
+        label: t('common.refresh'),
         keywords: 'refresh reload sync',
         icon: <RefreshCw size={15} aria-hidden="true" />,
         onRun: onRefreshActiveView,
@@ -152,8 +151,8 @@ export function MeridianCommandPalette({
         group: groupActions,
         label:
           resolvedTheme === 'dark'
-            ? t(meridianKey('topHub.themeLight'))
-            : t(meridianKey('topHub.themeDark')),
+            ? t('settings.general.themeLight')
+            : t('settings.general.themeDark'),
         keywords: 'theme light dark appearance',
         icon: resolvedTheme === 'dark' ? <Sun size={15} aria-hidden="true" /> : <Moon size={15} aria-hidden="true" />,
         onRun: onToggleTheme,
@@ -169,7 +168,7 @@ export function MeridianCommandPalette({
       {
         id: 'action:layout',
         group: groupActions,
-        label: t(meridianKey('topHub.platformLayout')),
+        label: t('platformLayout.title'),
         keywords: 'platform layout order group',
         icon: <SlidersHorizontal size={15} aria-hidden="true" />,
         onRun: onOpenPlatformLayout,
@@ -177,7 +176,7 @@ export function MeridianCommandPalette({
       {
         id: 'action:logs',
         group: groupActions,
-        label: t(meridianKey('topHub.logs')),
+        label: t('nav.logs'),
         keywords: 'logs viewer',
         icon: <FileText size={15} aria-hidden="true" />,
         onRun: onOpenLogViewer,
@@ -243,7 +242,7 @@ export function MeridianCommandPalette({
         className="meridian-palette"
         role="dialog"
         aria-modal="true"
-        aria-label={t(meridianKey('topHub.search'))}
+        aria-label={t('common.search')}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {
             event.preventDefault();
@@ -275,14 +274,14 @@ export function MeridianCommandPalette({
             className="meridian-palette-input"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder={t(meridianKey('commandPalette.placeholder'))}
+            placeholder={t('accounts.search')}
           />
         </div>
 
         <div className="meridian-palette-list" role="listbox">
           {filteredItems.length === 0 ? (
             <div className="meridian-palette-empty">
-              {t(meridianKey('commandPalette.empty'))}
+              {t('dashboard.noData')}
             </div>
           ) : (
             filteredItems.map((item, index) => {
@@ -309,8 +308,8 @@ export function MeridianCommandPalette({
         </div>
 
         <div className="meridian-palette-footer">
-          <span>{t(meridianKey('commandPalette.navigateHint'))}</span>
-          <span>{t(meridianKey('commandPalette.closeHint'))}</span>
+          <span>Enter</span>
+          <span>Esc · {t('common.close')}</span>
         </div>
       </div>
     </div>

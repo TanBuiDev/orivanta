@@ -3,7 +3,6 @@ import { useTranslation } from 'react-i18next';
 import type { Page } from '../../types/navigation';
 import { renderPlatformIcon } from '../../utils/platformMeta';
 import type { MeridianProviderSummary } from './accountExplorerModel';
-import { meridianKey } from './meridianI18n';
 import { MeridianStatusPill } from './MeridianStatusPill';
 
 interface MeridianUsageStudioProps {
@@ -25,20 +24,20 @@ export function MeridianUsageStudio({
     <div className="meridian-usage-studio">
       <div className="meridian-horizon-header">
         <div>
-          <h2 className="meridian-horizon-title">{t(meridianKey('usage.studioTitle'))}</h2>
-          <p className="meridian-horizon-subtitle">{t(meridianKey('usage.studioSubtitle'))}</p>
+          <h2 className="meridian-horizon-title">{t('common.shared.quota.usage')}</h2>
+          <p className="meridian-horizon-subtitle">{t('antigravityTokenUsage.tab')}</p>
         </div>
       </div>
 
       <div className="meridian-usage-grid">
-        <section className="meridian-panel" aria-label={t(meridianKey('usage.activeProviderWindows'))}>
+        <section className="meridian-panel" aria-label={t('dashboard.stats.providers')}>
           <div className="meridian-panel-header">
             <h3 className="meridian-panel-title">
-              {t(meridianKey('usage.activeProviderWindows'))}
+              {t('dashboard.stats.providers')}
             </h3>
           </div>
           {activeSummaries.length === 0 ? (
-            <p className="meridian-panel-empty">{t(meridianKey('overview.noAccountsYet'))}</p>
+            <p className="meridian-panel-empty">{t('dashboard.noAccount')}</p>
           ) : (
             <div className="meridian-provider-health-list">
               {activeSummaries.map((summary) => (
@@ -71,9 +70,9 @@ export function MeridianUsageStudio({
 
         <section className="meridian-panel">
           <div className="meridian-panel-header">
-            <h3 className="meridian-panel-title">{t(meridianKey('usage.noHistoryTitle'))}</h3>
+            <h3 className="meridian-panel-title">{t('dashboard.noData')}</h3>
           </div>
-          <p className="meridian-panel-empty">{t(meridianKey('usage.noHistoryDesc'))}</p>
+          <p className="meridian-panel-empty">{t('dashboard.panels.emptyDesc')}</p>
         </section>
       </div>
 

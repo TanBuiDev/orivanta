@@ -18,7 +18,6 @@ import {
   type MeridianAccountRow,
   type MeridianProviderSummary,
 } from './accountExplorerModel';
-import { meridianKey } from './meridianI18n';
 import { MeridianStatusPill } from './MeridianStatusPill';
 
 interface MeridianControlHorizonProps {
@@ -54,18 +53,18 @@ export function MeridianControlHorizon({
     <div className="meridian-horizon">
       <div className="meridian-horizon-header">
         <div>
-          <h2 className="meridian-horizon-title">{t(meridianKey('overview.title'))}</h2>
-          <p className="meridian-horizon-subtitle">{t(meridianKey('overview.welcome'))}</p>
+          <h2 className="meridian-horizon-title">{t('dashboard.title')}</h2>
+          <p className="meridian-horizon-subtitle">{t('dashboard.summary.desc')}</p>
         </div>
 
-        <div className="meridian-view-segmented" role="group" aria-label={t(meridianKey('usage.switchViewLabel'))}>
+        <div className="meridian-view-segmented" role="group" aria-label={t('dashboard.summary.label')}>
           <button
             type="button"
             className={`meridian-seg-btn${viewMode === 'horizon' ? ' is-active' : ''}`}
             aria-pressed={viewMode === 'horizon'}
             onClick={() => setViewMode('horizon')}
           >
-            {t(meridianKey('overview.viewModeHorizon'))}
+            {t('dashboard.summary.label')}
           </button>
           <button
             type="button"
@@ -73,7 +72,7 @@ export function MeridianControlHorizon({
             aria-pressed={viewMode === 'cards'}
             onClick={() => setViewMode('cards')}
           >
-            {t(meridianKey('overview.viewModeCards'))}
+            {t('dashboard.viewAllAccounts')}
           </button>
         </div>
       </div>
@@ -84,7 +83,7 @@ export function MeridianControlHorizon({
             <div className="meridian-kpi-tile">
               <div className="meridian-kpi-head">
                 <span className="meridian-kpi-label">
-                  {t(meridianKey('overview.kpiTotalAccounts'))}
+                  {t('dashboard.totalAccounts')}
                 </span>
                 <Users size={16} aria-hidden="true" />
               </div>
@@ -94,7 +93,7 @@ export function MeridianControlHorizon({
             <div className="meridian-kpi-tile">
               <div className="meridian-kpi-head">
                 <span className="meridian-kpi-label">
-                  {t(meridianKey('overview.kpiNeedsAttention'))}
+                  {t('codex.resetHistory.legacyReasonQuota')}
                 </span>
                 <AlertTriangle size={16} aria-hidden="true" />
               </div>
@@ -104,7 +103,7 @@ export function MeridianControlHorizon({
             <div className="meridian-kpi-tile">
               <div className="meridian-kpi-head">
                 <span className="meridian-kpi-label">
-                  {t(meridianKey('overview.kpiActiveProviders'))}
+                  {t('dashboard.stats.providers')}
                 </span>
                 <Layers size={16} aria-hidden="true" />
               </div>
@@ -116,14 +115,14 @@ export function MeridianControlHorizon({
 
           {metrics.totalAccounts === 0 ? (
             <div className="meridian-empty-panel">
-              <p className="meridian-empty-title">{t(meridianKey('overview.noAccountsYet'))}</p>
+              <p className="meridian-empty-title">{t('dashboard.noAccount')}</p>
               <div className="meridian-empty-actions">
                 <button
                   type="button"
                   className="meridian-btn-primary"
                   onClick={() => onNavigate('overview')}
                 >
-                  {t(meridianKey('overview.addFirstAccount'))}
+                  {t('dashboard.viewAllAccounts')}
                 </button>
                 <button
                   type="button"
@@ -131,17 +130,17 @@ export function MeridianControlHorizon({
                   onClick={() => onNavigate('manual')}
                 >
                   <BookOpen size={14} aria-hidden="true" />
-                  <span>{t(meridianKey('overview.openManual'))}</span>
+                  <span>{t('nav.manual')}</span>
                 </button>
               </div>
             </div>
           ) : null}
 
           <div className="meridian-horizon-split">
-            <section className="meridian-panel" aria-label={t(meridianKey('overview.providersHealthTitle'))}>
+            <section className="meridian-panel" aria-label={t('dashboard.stats.providers')}>
               <div className="meridian-panel-header">
                 <h3 className="meridian-panel-title">
-                  {t(meridianKey('overview.providersHealthTitle'))}
+                  {t('dashboard.stats.providers')}
                 </h3>
                 <button
                   type="button"
@@ -149,7 +148,7 @@ export function MeridianControlHorizon({
                   onClick={onOpenPlatformLayout}
                 >
                   <SlidersHorizontal size={13} aria-hidden="true" />
-                  <span>{t(meridianKey('topHub.platformLayout'))}</span>
+                  <span>{t('platformLayout.title')}</span>
                 </button>
               </div>
 
@@ -167,9 +166,9 @@ export function MeridianControlHorizon({
                     <span className="meridian-provider-health-main">
                       <span className="meridian-provider-health-name">{summary.label}</span>
                       <span className="meridian-provider-health-meta">
-                        {t(meridianKey('overview.accountsCount'), { count: summary.accountCount })}
+                        {summary.accountCount}
                         {summary.activeAccountName
-                          ? ` · ${t(meridianKey('overview.activeAccountLabel'))}: ${summary.activeAccountName}`
+                          ? ` · ${t('accounts.status.current')}: ${summary.activeAccountName}`
                           : ''}
                       </span>
                     </span>
@@ -186,10 +185,10 @@ export function MeridianControlHorizon({
             </section>
 
             <div className="meridian-horizon-side">
-              <section className="meridian-panel" aria-label={t(meridianKey('overview.quickActionsTitle'))}>
+              <section className="meridian-panel" aria-label={t('accounts.columns.actions')}>
                 <div className="meridian-panel-header">
                   <h3 className="meridian-panel-title">
-                    {t(meridianKey('overview.quickActionsTitle'))}
+                    {t('accounts.columns.actions')}
                   </h3>
                 </div>
                 <div className="meridian-quick-actions-list">
@@ -199,7 +198,7 @@ export function MeridianControlHorizon({
                     onClick={() => onNavigate('overview')}
                   >
                     <Users size={14} aria-hidden="true" />
-                    <span>{t(meridianKey('overview.addFirstAccount'))}</span>
+                    <span>{t('dashboard.viewAllAccounts')}</span>
                   </button>
                   <button
                     type="button"
@@ -207,7 +206,7 @@ export function MeridianControlHorizon({
                     onClick={onRefreshActiveView}
                   >
                     <RefreshCw size={14} aria-hidden="true" />
-                    <span>{t(meridianKey('context.refresh'))}</span>
+                    <span>{t('common.refresh')}</span>
                   </button>
                   <button
                     type="button"
@@ -215,7 +214,7 @@ export function MeridianControlHorizon({
                     onClick={() => onNavigate('2fa')}
                   >
                     <ShieldCheck size={14} aria-hidden="true" />
-                    <span>{t(meridianKey('tools.twoFactor'))}</span>
+                    <span>{t('nav.2faManager')}</span>
                   </button>
                   <button
                     type="button"
@@ -223,20 +222,20 @@ export function MeridianControlHorizon({
                     onClick={onOpenLogViewer}
                   >
                     <FileText size={14} aria-hidden="true" />
-                    <span>{t(meridianKey('topHub.logs'))}</span>
+                    <span>{t('nav.logs')}</span>
                   </button>
                 </div>
               </section>
 
-              <section className="meridian-panel" aria-label={t(meridianKey('overview.attentionTitle'))}>
+              <section className="meridian-panel" aria-label={t('codex.resetHistory.legacyReasonQuota')}>
                 <div className="meridian-panel-header">
                   <h3 className="meridian-panel-title">
-                    {t(meridianKey('overview.attentionTitle'))}
+                    {t('codex.resetHistory.legacyReasonQuota')}
                   </h3>
                 </div>
                 {attentionRows.length === 0 ? (
                   <p className="meridian-panel-empty">
-                    {t(meridianKey('overview.attentionEmpty'))}
+                    {t('dashboard.noData')}
                   </p>
                 ) : (
                   <div className="meridian-attention-list">
