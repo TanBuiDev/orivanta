@@ -1,0 +1,276 @@
+/* ============================================================================
+   Orivanta Meridian — Global Modals, Popups, Dropdowns & Form Controls
+   ============================================================================ */
+
+.modal-overlay,
+.qs-overlay {
+  background: rgba(10, 14, 26, 0.58);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.modal,
+.modal-content,
+.qs-modal,
+.tag-edit-modal,
+.account-group-modal,
+.log-viewer-modal,
+.platform-layout-group-editor-modal,
+.close-confirm-modal {
+  background: var(--meridian-surface);
+  color: var(--meridian-text);
+  border: 1px solid var(--meridian-border);
+  border-radius: var(--meridian-radius-dialog);
+  box-shadow: var(--meridian-shadow-md);
+}
+
+.modal.modal-lg,
+.modal-content.modal-lg {
+  max-width: min(820px, calc(100vw - 32px));
+}
+
+.modal:has(.platform-layout-modal-body) {
+  width: min(920px, calc(100vw - 32px));
+  max-width: min(920px, calc(100vw - 32px));
+}
+
+.modal-header,
+.qs-header {
+  padding: 16px 22px;
+  border-bottom: 1px solid var(--meridian-border);
+  background: var(--meridian-surface);
+}
+
+.modal-header h2,
+.qs-title {
+  font-size: 16px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--meridian-text);
+}
+
+.modal-close,
+.qs-close {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--meridian-radius-control);
+  border: 1px solid transparent;
+  color: var(--meridian-text-muted);
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.modal-close:hover,
+.qs-close:hover {
+  background: var(--meridian-surface-2);
+  border-color: var(--meridian-border);
+  color: var(--meridian-text);
+  transform: none;
+}
+
+.modal-body,
+.qs-body {
+  padding: 20px 22px;
+}
+
+.modal-footer {
+  padding: 14px 22px;
+  border-top: 1px solid var(--meridian-border);
+  background: var(--meridian-surface-2);
+}
+
+/* Fix PlatformLayoutModal ("Bố cục nền tảng") overlap in Vietnamese & narrow viewports */
+.platform-layout-bulk-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border: 1px solid var(--meridian-border);
+  border-radius: var(--meridian-radius-panel);
+  background: var(--meridian-surface-2);
+}
+
+.platform-layout-bulk-header-left {
+  flex: 0 0 auto;
+}
+
+.platform-layout-bulk-header-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  margin-left: auto;
+}
+
+.platform-layout-row,
+.platform-layout-child-row {
+  flex-wrap: wrap;
+  row-gap: 10px;
+  border-color: var(--meridian-border);
+  border-radius: var(--meridian-radius-panel);
+  background: var(--meridian-surface-2);
+}
+
+.platform-layout-main,
+.platform-layout-child-main {
+  min-width: 170px;
+}
+
+.platform-layout-controls-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 12px;
+  margin-left: auto;
+}
+
+.platform-layout-controls-grid.is-child-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+}
+
+.platform-layout-group-badge {
+  border-color: color-mix(in srgb, var(--meridian-brand) 32%, transparent);
+  background: var(--meridian-brand-soft);
+  color: var(--meridian-brand);
+}
+
+/* Checkboxes & Switches */
+.platform-layout-toggle input[type="checkbox"]:checked,
+.platform-layout-bulk-toggle input[type="checkbox"]:checked,
+.platform-layout-child-picker-item input[type="checkbox"]:checked {
+  border-color: var(--meridian-brand);
+  background: var(--meridian-brand);
+}
+
+:root[data-theme="dark"] .platform-layout-toggle input[type="checkbox"]:checked::after,
+:root[data-theme="dark"] .platform-layout-bulk-toggle input[type="checkbox"]:checked::after,
+:root[data-theme="dark"] .platform-layout-child-picker-item input[type="checkbox"]:checked::after {
+  border-color: #0E1220;
+}
+
+.switch input:checked + .slider {
+  background: var(--meridian-brand);
+}
+
+/* Form Inputs, Textareas, Selects */
+:is(.modal, .qs-modal, .app-container) :is(
+  input[type="text"],
+  input[type="number"],
+  input[type="password"],
+  input[type="url"],
+  input[type="search"],
+  select,
+  textarea,
+  .form-input,
+  .settings-input,
+  .qs-input,
+  .qs-path-input
+) {
+  border-radius: var(--meridian-radius-control);
+  border: 1px solid var(--meridian-border);
+  background: var(--meridian-surface-2);
+  color: var(--meridian-text);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+:is(.modal, .qs-modal, .app-container) :is(
+  input[type="text"],
+  input[type="number"],
+  input[type="password"],
+  input[type="url"],
+  input[type="search"],
+  select,
+  textarea,
+  .form-input,
+  .settings-input,
+  .qs-input,
+  .qs-path-input
+):focus {
+  border-color: var(--meridian-brand);
+  box-shadow: 0 0 0 3px var(--meridian-brand-soft);
+  outline: none;
+}
+
+/* Dropdowns & Popovers (including body portals) */
+.single-select-dropdown-trigger {
+  min-height: 38px;
+  border-radius: var(--meridian-radius-control);
+  border: 1px solid var(--meridian-border);
+  background: var(--meridian-surface-2);
+  color: var(--meridian-text);
+  box-shadow: none;
+}
+
+.single-select-dropdown-trigger:hover:not(:disabled) {
+  border-color: var(--meridian-brand);
+  box-shadow: none;
+}
+
+.single-select-dropdown-trigger.open {
+  border-color: var(--meridian-brand);
+  background: var(--meridian-surface);
+  box-shadow: 0 0 0 3px var(--meridian-brand-soft);
+}
+
+.single-select-dropdown-menu,
+.single-select-dropdown-portal,
+.platform-group-switcher-dropdown,
+.platform-layout-icon-select-menu {
+  background: var(--meridian-surface);
+  border: 1px solid var(--meridian-border);
+  border-radius: var(--meridian-radius-panel);
+  box-shadow: var(--meridian-shadow-md);
+}
+
+.single-select-dropdown-item.selected,
+.platform-group-switcher-option.is-active {
+  background: var(--meridian-brand-soft);
+  color: var(--meridian-brand);
+}
+
+/* Global Buttons */
+:is(.modal, .qs-modal, .app-container) .btn,
+.qs-btn {
+  border-radius: var(--meridian-radius-control);
+}
+
+:is(.modal, .qs-modal, .app-container) .btn-primary {
+  background: var(--meridian-brand);
+  border-color: var(--meridian-brand);
+  color: #FFFFFF;
+}
+
+:is(.modal, .qs-modal, .app-container) .btn-primary:hover:not(:disabled) {
+  background: var(--meridian-brand-hover);
+  border-color: var(--meridian-brand-hover);
+}
+
+:root[data-theme="dark"] :is(.modal, .qs-modal, .app-container) .btn-primary {
+  color: #0E1220;
+}
+
+:is(.modal, .qs-modal, .app-container) .btn-secondary,
+.qs-btn {
+  background: var(--meridian-surface-2);
+  border: 1px solid var(--meridian-border);
+  color: var(--meridian-text);
+}
+
+:is(.modal, .qs-modal, .app-container) .btn-secondary:hover:not(:disabled),
+.qs-btn:hover:not(:disabled) {
+  background: var(--meridian-surface);
+  border-color: var(--meridian-brand);
+}
+
+/* Dark theme fixes for TagEditModal */
+:root[data-theme="dark"] .tag-edit-modal {
+  background: var(--meridian-surface);
+  border-color: var(--meridian-border);
+  box-shadow: var(--meridian-shadow-md);
+}
