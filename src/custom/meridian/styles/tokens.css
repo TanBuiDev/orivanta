@@ -1,0 +1,71 @@
+.orivanta-meridian {
+  --meridian-canvas: #F5F6FA;
+  --meridian-surface: #FFFFFF;
+  --meridian-surface-2: #EEF1F8;
+  --meridian-border: #DCE2ED;
+  --meridian-text: #172033;
+  --meridian-text-muted: #58667F;
+  --meridian-brand: #5144D9;
+  --meridian-brand-hover: #4033BC;
+  --meridian-brand-soft: #ECEAFF;
+  --meridian-success: #167A57;
+  --meridian-warning: #966115;
+  --meridian-danger: #B53B49;
+
+  --meridian-radius-control: 9px;
+  --meridian-radius-panel: 14px;
+  --meridian-radius-dialog: 16px;
+  --meridian-radius-pill: 999px;
+
+  --meridian-shadow-sm: 0 2px 8px rgba(23, 32, 51, 0.06);
+  --meridian-shadow-md: 0 12px 28px rgba(23, 32, 51, 0.14);
+
+  /* Align semantic aliases inside Meridian shell without mutating base.css globally. */
+  --primary: var(--meridian-brand);
+  --primary-hover: var(--meridian-brand-hover);
+  --primary-light: var(--meridian-brand-soft);
+  --bg-primary: var(--meridian-canvas);
+  --bg-secondary: var(--meridian-surface);
+  --bg-surface: var(--meridian-surface);
+  --bg-tertiary: var(--meridian-surface-2);
+  --text-primary: var(--meridian-text);
+  --text-secondary: var(--meridian-text-muted);
+  --border-color: var(--meridian-border);
+
+  color: var(--meridian-text);
+  background: var(--meridian-canvas);
+  font-family: "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+
+:root[data-theme="dark"] .orivanta-meridian,
+.orivanta-meridian[data-theme="dark"] {
+  --meridian-canvas: #0E1220;
+  --meridian-surface: #171D2C;
+  --meridian-surface-2: #222B3D;
+  --meridian-border: #344057;
+  --meridian-text: #F1F4FC;
+  --meridian-text-muted: #B5C1D6;
+  --meridian-brand: #B5AAFF;
+  --meridian-brand-hover: #CDC5FF;
+  --meridian-brand-soft: #302B55;
+  --meridian-success: #6BE8B4;
+  --meridian-warning: #F1C779;
+  --meridian-danger: #FF98A7;
+
+  --meridian-shadow-sm: 0 2px 10px rgba(4, 8, 18, 0.35);
+  --meridian-shadow-md: 0 16px 34px rgba(4, 8, 18, 0.55);
+}
+
+.orivanta-meridian :is(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 2px solid var(--meridian-brand);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orivanta-meridian *,
+  .orivanta-meridian *::before,
+  .orivanta-meridian *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

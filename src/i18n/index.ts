@@ -64,6 +64,7 @@ const orivantaBrand = {
 
 function applyOrivantaResources(language: string) {
   i18n.addResourceBundle(language, 'translation', orivantaBrand, true, true);
+  i18n.addResourceBundle(language, 'translation', { meridian: orivantaEn.meridian }, true, true);
   if (language === 'en' || language === 'vi') {
     i18n.addResourceBundle(language, 'translation', language === 'vi' ? orivantaVi : orivantaEn, true, true);
   }

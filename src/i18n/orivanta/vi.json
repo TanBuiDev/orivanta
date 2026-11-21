@@ -112,5 +112,92 @@
       "description": "Không thể đọc nội dung tệp {{fileName}} vì tệp bị hỏng.",
       "openFolderFailed": "Không thể mở thư mục: {{error}}"
     }
+  },
+  "meridian": {
+    "nav": {
+      "ariaLabel": "Điều hướng chính",
+      "overview": "Tổng quan",
+      "accounts": "Tài khoản",
+      "usage": "Sử dụng",
+      "tools": "Công cụ",
+      "settings": "Cài đặt"
+    },
+    "topHub": {
+      "search": "Tìm nhanh",
+      "searchShortcut": "Ctrl+K",
+      "languageLabel": "Ngôn ngữ giao diện",
+      "themeLight": "Chuyển sang giao diện sáng",
+      "themeDark": "Chuyển sang giao diện tối",
+      "logs": "Nhật ký",
+      "platformLayout": "Bố cục nền tảng",
+      "switchToLegacy": "Giao diện cổ điển",
+      "switchToMeridian": "Giao diện Meridian",
+      "updateReady": "Khởi động lại để cập nhật",
+      "updateAvailable": "Có bản cập nhật"
+    },
+    "context": {
+      "overviewSubtitle": "Tình trạng tổng thể và lối tắt thao tác",
+      "accountsSubtitle": "Chọn nhà cung cấp và quản lý tài khoản",
+      "usageSubtitle": "Hạn mức, thống kê phiên và nhật ký sử dụng",
+      "toolsSubtitle": "Các tiện ích hỗ trợ và dịch vụ cục bộ",
+      "settingsSubtitle": "Cấu hình ứng dụng và các nền tảng AI",
+      "morePlatforms": "Khác",
+      "managePlatforms": "Quản lý bố cục nền tảng",
+      "hiddenBadge": "Đang ẩn",
+      "disabledBadge": "Đã tắt",
+      "refresh": "Làm mới",
+      "inspectorToggle": "Chi tiết",
+      "allProviders": "Tất cả nhà cung cấp"
+    },
+    "subNav": {
+      "antigravityAccounts": "Tài khoản",
+      "antigravityUsage": "Sử dụng phiên",
+      "antigravityInstances": "Phiên bản chạy",
+      "antigravityWakeup": "Tác vụ kích hoạt",
+      "antigravityVerification": "Xác minh kích hoạt",
+      "codexAccounts": "Tài khoản Codex",
+      "codexApiService": "Dịch vụ Codex API",
+      "claudeDesktop": "Claude Desktop",
+      "claudeCli": "Claude CLI"
+    },
+    "tools": {
+      "twoFactor": "2FA / MFA",
+      "wakeup": "Tác vụ kích hoạt",
+      "verification": "Xác minh kích hoạt",
+      "codexApiService": "Codex API Service",
+      "apiRelay": "Chuyển tiếp API",
+      "instances": "Phiên bản chạy",
+      "manual": "Hướng dẫn"
+    },
+    "inspector": {
+      "title": "Chi tiết ngữ cảnh",
+      "close": "Đóng chi tiết",
+      "currentWorkspace": "Không gian làm việc",
+      "currentProvider": "Nhà cung cấp",
+      "statusLabel": "Trạng thái",
+      "quickActions": "Thao tác nhanh",
+      "openPlatformLayout": "Quản lý nền tảng",
+      "openLogs": "Xem nhật ký",
+      "refreshView": "Làm mới dữ liệu",
+      "hintP1": "Bảng chi tiết tài khoản theo từng dòng sẽ được mở rộng ở giai đoạn P2."
+    },
+    "status": {
+      "ready": "Sẵn sàng",
+      "warning": "Cần chú ý",
+      "danger": "Lỗi",
+      "stale": "Dữ liệu cũ",
+      "unknown": "Chưa rõ",
+      "offline": "Ngoại tuyến"
+    },
+    "commandPalette": {
+      "placeholder": "Tìm không gian làm việc, nhà cung cấp hoặc công cụ…",
+      "empty": "Không tìm thấy mục phù hợp.",
+      "groupWorkspaces": "Không gian làm việc",
+      "groupProviders": "Nhà cung cấp",
+      "groupTools": "Công cụ & Sử dụng",
+      "groupActions": "Thao tác nhanh",
+      "closeHint": "Esc để đóng",
+      "navigateHint": "Enter để mở"
+    }
   }
 }

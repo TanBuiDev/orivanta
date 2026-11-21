@@ -15,5 +15,92 @@
       "viewReleaseHistory": "Cockpit Tools release notes",
       "releaseHistoryTitle": "Cockpit Tools release notes"
     }
+  },
+  "meridian": {
+    "nav": {
+      "ariaLabel": "Primary navigation",
+      "overview": "Overview",
+      "accounts": "Accounts",
+      "usage": "Usage",
+      "tools": "Tools",
+      "settings": "Settings"
+    },
+    "topHub": {
+      "search": "Quick search",
+      "searchShortcut": "Ctrl+K",
+      "languageLabel": "Display language",
+      "themeLight": "Switch to light theme",
+      "themeDark": "Switch to dark theme",
+      "logs": "Logs",
+      "platformLayout": "Platform layout",
+      "switchToLegacy": "Classic shell",
+      "switchToMeridian": "Meridian shell",
+      "updateReady": "Restart to update",
+      "updateAvailable": "Update available"
+    },
+    "context": {
+      "overviewSubtitle": "Workspace summary and quick actions",
+      "accountsSubtitle": "Select a provider and manage accounts",
+      "usageSubtitle": "Quota, session statistics, and usage logs",
+      "toolsSubtitle": "Utilities and local services",
+      "settingsSubtitle": "Application and AI provider settings",
+      "morePlatforms": "More",
+      "managePlatforms": "Manage platform layout",
+      "hiddenBadge": "Hidden",
+      "disabledBadge": "Disabled",
+      "refresh": "Refresh",
+      "inspectorToggle": "Details",
+      "allProviders": "All providers"
+    },
+    "subNav": {
+      "antigravityAccounts": "Accounts",
+      "antigravityUsage": "Session usage",
+      "antigravityInstances": "Instances",
+      "antigravityWakeup": "Wakeup tasks",
+      "antigravityVerification": "Verification",
+      "codexAccounts": "Codex accounts",
+      "codexApiService": "Codex API Service",
+      "claudeDesktop": "Claude Desktop",
+      "claudeCli": "Claude CLI"
+    },
+    "tools": {
+      "twoFactor": "2FA / MFA",
+      "wakeup": "Wakeup tasks",
+      "verification": "Verification",
+      "codexApiService": "Codex API Service",
+      "apiRelay": "API Relay",
+      "instances": "Instances",
+      "manual": "Manual"
+    },
+    "inspector": {
+      "title": "Context details",
+      "close": "Close details",
+      "currentWorkspace": "Workspace",
+      "currentProvider": "Provider",
+      "statusLabel": "Status",
+      "quickActions": "Quick actions",
+      "openPlatformLayout": "Manage platforms",
+      "openLogs": "Open logs",
+      "refreshView": "Refresh data",
+      "hintP1": "Row-level account details will be expanded in Phase P2."
+    },
+    "status": {
+      "ready": "Ready",
+      "warning": "Needs attention",
+      "danger": "Error",
+      "stale": "Stale",
+      "unknown": "Unknown",
+      "offline": "Offline"
+    },
+    "commandPalette": {
+      "placeholder": "Search workspaces, providers, or tools…",
+      "empty": "No matching items found.",
+      "groupWorkspaces": "Workspaces",
+      "groupProviders": "Providers",
+      "groupTools": "Tools & Usage",
+      "groupActions": "Quick actions",
+      "closeHint": "Esc to close",
+      "navigateHint": "Enter to open"
+    }
   }
 }

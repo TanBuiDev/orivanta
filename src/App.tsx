@@ -26,8 +26,11 @@ import { UnlistenFn } from "@tauri-apps/api/event";
 import { invoke } from '@tauri-apps/api/core';
 import { open } from '@tauri-apps/plugin-dialog';
 import { useTranslation } from 'react-i18next';
-import { FileText, FolderOpen, RefreshCw, X } from 'lucide-react';
+import { FileText, FolderOpen, Layers, RefreshCw, X } from 'lucide-react';
 import { SideNav } from './components/layout/SideNav';
+import { MeridianShell } from './custom/meridian/MeridianShell';
+import { useMeridianUIState } from './custom/meridian/useMeridianUIState';
+import { meridianKey } from './custom/meridian/meridianI18n';
 import { BootReadyMarker, VisibleBootPage } from './components/BootReadyMarker';
 import { GlobalModal } from './components/GlobalModal';
 import { WindowsOperationDialog } from './components/WindowsOperationDialog';
@@ -786,7 +789,9 @@ function MainApp() {
     if (preferred !== 'last') setCurrentPage(preferred);
   }, []);
   const setPage = useMainWindowNavigation(setCurrentPage, applyStartupPreference);
-  const isCodexSuitePage = page === 'codex' || page === 'codex-api-service';
+  const meridianUI = useMeridianUIState(page);
+  const isCodexSuitePage =
+    page === 'codex' || page === 'codex-instances' || page === 'codex-api-service';
   const [codexSuiteKeepAlive, setCodexSuiteKeepAlive] = useState(isCodexSuitePage);
   const shouldMountCodexSuite = isCodexSuitePage || codexSuiteKeepAlive;
 
@@ -3445,9 +3450,141 @@ function MainApp() {
   const shouldRenderUpdateNotification = showUpdateNotification
     || (updateRemindersEnabled && updateAction.state !== 'hidden');
 
+  const isMeridianShell = meridianUI.shellMode === 'meridian';
+  const pagesContent = (
+    <>
+      {topRightAdVisible && visibleTopCenterPromoAds.length > 0 ? (
+        <TopCenterPromoBanner ads={visibleTopCenterPromoAds} />
+      ) : null}
+      {/* overview 现在是合并后的账号总览页面 */}
+      <Suspense fallback={suspenseFallback}>
+        <VisibleBootPage when={page === 'dashboard'}>
+          <DashboardPage
+            onNavigate={setPage}
+            onOpenPlatformLayout={openPlatformLayoutModal}
+            onEasterEggTriggerClick={handleBreakoutEntryTriggerClick}
+          />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'api-relay'}>
+          <ApiKeyFunPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'overview' || page === 'accounts'}>
+          <AccountsPage onNavigate={setPage} />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'antigravity-usage'}>
+          <AntigravityTokenUsagePage onNavigate={setPage} />
+        </VisibleBootPage>
+        {/* Codex suite: keep both pages mounted after first visit to avoid empty flash when switching. */}
+        {shouldMountCodexSuite && (
+          <Suspense fallback={page === 'codex' || page === 'codex-instances' ? suspenseFallback : null}>
+            <div
+              className="app-page-keep-alive"
+              hidden={page !== 'codex' && page !== 'codex-instances'}
+              aria-hidden={page !== 'codex' && page !== 'codex-instances'}
+            >
+              <CodexAccountsPage />
+              {page === 'codex' || page === 'codex-instances' ? <BootReadyMarker /> : null}
+            </div>
+          </Suspense>
+        )}
+        {shouldMountCodexSuite && (
+          <Suspense fallback={page === 'codex-api-service' ? suspenseFallback : null}>
+            <div
+              className="app-page-keep-alive"
+              hidden={page !== 'codex-api-service'}
+              aria-hidden={page !== 'codex-api-service'}
+            >
+              <CodexApiServicePage />
+              {page === 'codex-api-service' ? <BootReadyMarker /> : null}
+            </div>
+          </Suspense>
+        )}
+        <VisibleBootPage when={page === 'claude'}>
+          <ClaudeAccountsPage subPlatform="desktop" />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'claude-cli'}>
+          <ClaudeAccountsPage subPlatform="cli" />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'github-copilot'}>
+          <GitHubCopilotAccountsPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'windsurf'}>
+          <WindsurfAccountsPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'kiro'}>
+          <KiroAccountsPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'cursor'}>
+          <CursorAccountsPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'grok'}>
+          <GrokAccountsPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'codebuddy'}>
+          <CodebuddyAccountsPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'codebuddy-cn'}>
+          <CodebuddyCnAccountsPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'qoder'}>
+          <QoderAccountsPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'zcode'}>
+          <ZcodeAccountsPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'trae'}>
+          <TraeAccountsPage platformId="trae" />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'trae-solo'}>
+          <TraeAccountsPage platformId="trae_solo" />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'trae-cn'}>
+          <TraeAccountsPage platformId="trae_cn" />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'trae-solo-cn'}>
+          <TraeAccountsPage platformId="trae_solo_cn" />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'workbuddy_ai'}>
+          <WorkbuddyAiAccountsPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'workbuddy'}>
+          <WorkbuddyAccountsPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'minimaxcode'}>
+          <MinimaxCodeAccountsPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'zed'}>
+          <ZedAccountsPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'instances'}>
+          <InstancesPage onNavigate={setPage} />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'wakeup'}>
+          <WakeupTasksPage onNavigate={setPage} />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'verification'}>
+          <WakeupVerificationPage onNavigate={setPage} />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === '2fa'}>
+          <TwoFactorAuthPage />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'manual'}>
+          <ManualPage
+            onNavigate={setPage}
+            onOpenPlatformLayout={openPlatformLayoutModal}
+          />
+        </VisibleBootPage>
+        <VisibleBootPage when={page === 'settings'}>
+          <SettingsPage />
+        </VisibleBootPage>
+      </Suspense>
+      <CodexAccountServiceHost activePage={page === 'codex' || page === 'codex-instances' || page === 'codex-api-service'} />
+    </>
+  );
+
   return (
     <div
-      className={`app-container${isWindowsPlatform() ? ' app-container-windows' : ''}${isLinux ? ' app-container-linux' : ''}${sideNavLayoutMode === 'classic' ? ' app-container-side-nav-classic' : ''}${sideNavLayoutMode === 'classic' && sideNavClassicCollapsed ? ' app-container-side-nav-classic-collapsed' : ''}`}
+      className={`app-container${isWindowsPlatform() ? ' app-container-windows' : ''}${isLinux ? ' app-container-linux' : ''}${!isMeridianShell && sideNavLayoutMode === 'classic' ? ' app-container-side-nav-classic' : ''}${!isMeridianShell && sideNavLayoutMode === 'classic' && sideNavClassicCollapsed ? ' app-container-side-nav-classic-collapsed' : ''}`}
     >
       <AppBackground />
       {/* 更新通知：活跃状态时保持挂载，关闭后继续保留当前更新状态 */}
@@ -3701,34 +3838,7 @@ function MainApp() {
         <div className="drag-region" data-tauri-drag-region onMouseDown={handleDragStart} />
       )}
 
-      {/* 左侧悬浮导航 */}
-      <SideNav
-        page={page}
-        setPage={setPage}
-        onOpenPlatformLayout={openPlatformLayoutModal}
-        easterEggClickCount={easterEggClickCount}
-        onEasterEggTriggerClick={handleBreakoutEntryTriggerClick}
-        hasBreakoutSession={hasBreakoutSession}
-        updateActionState={updateAction.state}
-        updateProgress={updateAction.progress}
-        onUpdateActionClick={handleQuickUpdateActionClick}
-        updateRemindersEnabled={updateRemindersEnabled}
-        sponsorEntryVisible={sponsorEntryVisible}
-        onOpenLogViewer={() => setShowLogViewer(true)}
-      />
-
       <AnnouncementHost onNavigate={setPage} />
-
-      {sideNavLayoutMode !== 'classic' && (
-        <button
-          className="log-entry-fab"
-          onClick={() => setShowLogViewer(true)}
-          title={t('manual.dataPrivacy.keywords.5', '日志')}
-          aria-label={t('manual.dataPrivacy.keywords.5', '日志')}
-        >
-          <FileText size={18} />
-        </button>
-      )}
 
       <Suspense fallback={null}>
         <PlatformLayoutModal
@@ -3745,134 +3855,79 @@ function MainApp() {
         />
       </Suspense>
 
-      <div className="main-wrapper">
-        {topRightAdVisible && visibleTopCenterPromoAds.length > 0 ? (
-          <TopCenterPromoBanner ads={visibleTopCenterPromoAds} />
-        ) : null}
-        {/* overview 现在是合并后的账号总览页面 */}
-        <Suspense fallback={suspenseFallback}>
-          <VisibleBootPage when={page === 'dashboard'}>
-            <DashboardPage
-              onNavigate={setPage}
-              onOpenPlatformLayout={openPlatformLayoutModal}
-              onEasterEggTriggerClick={handleBreakoutEntryTriggerClick}
-            />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'api-relay'}>
-            <ApiKeyFunPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'overview'}>
-            <AccountsPage onNavigate={setPage} />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'antigravity-usage'}>
-            <AntigravityTokenUsagePage onNavigate={setPage} />
-          </VisibleBootPage>
-          {/* Codex suite: keep both pages mounted after first visit to avoid empty flash when switching. */}
-          {shouldMountCodexSuite && (
-            <Suspense fallback={page === 'codex' ? suspenseFallback : null}>
-              <div
-                className="app-page-keep-alive"
-                hidden={page !== 'codex'}
-                aria-hidden={page !== 'codex'}
-              >
-                <CodexAccountsPage />
-                {page === 'codex' ? <BootReadyMarker /> : null}
-              </div>
-            </Suspense>
+      {isMeridianShell ? (
+        <MeridianShell
+          page={page}
+          setPage={setPage}
+          inspectorOpen={meridianUI.inspectorOpen}
+          setInspectorOpen={meridianUI.setInspectorOpen}
+          commandPaletteOpen={meridianUI.commandPaletteOpen}
+          setCommandPaletteOpen={meridianUI.setCommandPaletteOpen}
+          resolvedTheme={meridianUI.resolvedTheme}
+          onToggleTheme={meridianUI.toggleTheme}
+          currentLanguage={meridianUI.currentLanguage}
+          onSelectLanguage={meridianUI.selectLanguage}
+          lastPageByWorkspace={meridianUI.lastPageByWorkspace}
+          onSwitchToLegacyShell={() => meridianUI.setShellMode('legacy')}
+          onOpenPlatformLayout={openPlatformLayoutModal}
+          onOpenLogViewer={() => setShowLogViewer(true)}
+          onRefreshActiveView={() => {
+            triggerPageRefreshButton();
+          }}
+          easterEggClickCount={easterEggClickCount}
+          onEasterEggTriggerClick={handleBreakoutEntryTriggerClick}
+          hasBreakoutSession={hasBreakoutSession}
+          updateActionState={updateAction.state}
+          updateProgress={updateAction.progress}
+          onUpdateActionClick={handleQuickUpdateActionClick}
+          updateRemindersEnabled={updateRemindersEnabled}
+          sponsorEntryVisible={sponsorEntryVisible}
+        >
+          {pagesContent}
+        </MeridianShell>
+      ) : (
+        <>
+          {/* 左侧悬浮导航 */}
+          <SideNav
+            page={page}
+            setPage={setPage}
+            onOpenPlatformLayout={openPlatformLayoutModal}
+            easterEggClickCount={easterEggClickCount}
+            onEasterEggTriggerClick={handleBreakoutEntryTriggerClick}
+            hasBreakoutSession={hasBreakoutSession}
+            updateActionState={updateAction.state}
+            updateProgress={updateAction.progress}
+            onUpdateActionClick={handleQuickUpdateActionClick}
+            updateRemindersEnabled={updateRemindersEnabled}
+            sponsorEntryVisible={sponsorEntryVisible}
+            onOpenLogViewer={() => setShowLogViewer(true)}
+          />
+
+          {sideNavLayoutMode !== 'classic' && (
+            <button
+              className="log-entry-fab"
+              onClick={() => setShowLogViewer(true)}
+              title={t('manual.dataPrivacy.keywords.5', '日志')}
+              aria-label={t('manual.dataPrivacy.keywords.5', '日志')}
+            >
+              <FileText size={18} />
+            </button>
           )}
-          {shouldMountCodexSuite && (
-            <Suspense fallback={page === 'codex-api-service' ? suspenseFallback : null}>
-              <div
-                className="app-page-keep-alive"
-                hidden={page !== 'codex-api-service'}
-                aria-hidden={page !== 'codex-api-service'}
-              >
-                <CodexApiServicePage />
-                {page === 'codex-api-service' ? <BootReadyMarker /> : null}
-              </div>
-            </Suspense>
-          )}
-          <VisibleBootPage when={page === 'claude'}>
-            <ClaudeAccountsPage subPlatform="desktop" />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'claude-cli'}>
-            <ClaudeAccountsPage subPlatform="cli" />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'github-copilot'}>
-            <GitHubCopilotAccountsPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'windsurf'}>
-            <WindsurfAccountsPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'kiro'}>
-            <KiroAccountsPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'cursor'}>
-            <CursorAccountsPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'grok'}>
-            <GrokAccountsPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'codebuddy'}>
-            <CodebuddyAccountsPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'codebuddy-cn'}>
-            <CodebuddyCnAccountsPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'qoder'}>
-            <QoderAccountsPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'zcode'}>
-            <ZcodeAccountsPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'trae'}>
-            <TraeAccountsPage platformId="trae" />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'trae-solo'}>
-            <TraeAccountsPage platformId="trae_solo" />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'trae-cn'}>
-            <TraeAccountsPage platformId="trae_cn" />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'trae-solo-cn'}>
-            <TraeAccountsPage platformId="trae_solo_cn" />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'workbuddy_ai'}>
-            <WorkbuddyAiAccountsPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'workbuddy'}>
-            <WorkbuddyAccountsPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'minimaxcode'}>
-            <MinimaxCodeAccountsPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'zed'}>
-            <ZedAccountsPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'instances'}>
-            <InstancesPage onNavigate={setPage} />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'wakeup'}>
-            <WakeupTasksPage onNavigate={setPage} />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'verification'}>
-            <WakeupVerificationPage onNavigate={setPage} />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === '2fa'}>
-            <TwoFactorAuthPage />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'manual'}>
-            <ManualPage
-              onNavigate={setPage}
-              onOpenPlatformLayout={openPlatformLayoutModal}
-            />
-          </VisibleBootPage>
-          <VisibleBootPage when={page === 'settings'}>
-            <SettingsPage />
-          </VisibleBootPage>
-        </Suspense>
-        <CodexAccountServiceHost activePage={page === 'codex' || page === 'codex-api-service'} />
-      </div>
+
+          <button
+            type="button"
+            className="meridian-legacy-restore-fab"
+            onClick={() => meridianUI.setShellMode('meridian')}
+          >
+            <Layers size={14} aria-hidden="true" />
+            <span>{t(meridianKey('topHub.switchToMeridian'))}</span>
+          </button>
+
+          <div className="main-wrapper">
+            {pagesContent}
+          </div>
+        </>
+      )}
     </div>
   );
 }

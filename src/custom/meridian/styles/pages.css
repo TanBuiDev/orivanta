@@ -1,0 +1,13 @@
+/* P1 legacy page surface integration inside MeridianShell */
+.orivanta-meridian .meridian-main-wrapper > .app-page-keep-alive,
+.orivanta-meridian .meridian-main-wrapper > .dashboard-page,
+.orivanta-meridian .meridian-main-wrapper > .settings-page,
+.orivanta-meridian .meridian-main-wrapper > div {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.orivanta-meridian .meridian-main-wrapper table,
+.orivanta-meridian .meridian-main-wrapper .dashboard-page {
+  font-variant-numeric: tabular-nums;
+}
