@@ -48,6 +48,7 @@ export function MeridianControlHorizon({
     () => computeControlHorizonMetrics(providerSummaries),
     [providerSummaries],
   );
+  const defaultAccountsPage: Page = providerSummaries[0]?.targetPage ?? 'overview';
 
   return (
     <div className="meridian-horizon">
@@ -120,7 +121,7 @@ export function MeridianControlHorizon({
                 <button
                   type="button"
                   className="meridian-btn-primary"
-                  onClick={() => onNavigate('overview')}
+                  onClick={() => onNavigate(defaultAccountsPage)}
                 >
                   {t('dashboard.viewAllAccounts')}
                 </button>
@@ -153,34 +154,38 @@ export function MeridianControlHorizon({
               </div>
 
               <div className="meridian-provider-health-list">
-                {providerSummaries.map((summary) => (
-                  <button
-                    key={summary.platformId}
-                    type="button"
-                    className="meridian-provider-health-row"
-                    onClick={() => onNavigate(summary.targetPage)}
-                  >
-                    <span className="meridian-provider-health-icon" aria-hidden="true">
-                      {renderPlatformIcon(summary.platformId, 18)}
-                    </span>
-                    <span className="meridian-provider-health-main">
-                      <span className="meridian-provider-health-name">{summary.label}</span>
-                      <span className="meridian-provider-health-meta">
-                        {summary.accountCount}
-                        {summary.activeAccountName
-                          ? ` · ${t('accounts.status.current')}: ${summary.activeAccountName}`
-                          : ''}
+                {providerSummaries.length === 0 ? (
+                  <p className="meridian-panel-empty">{t('dashboard.noData')}</p>
+                ) : (
+                  providerSummaries.map((summary) => (
+                    <button
+                      key={summary.platformId}
+                      type="button"
+                      className="meridian-provider-health-row"
+                      onClick={() => onNavigate(summary.targetPage)}
+                    >
+                      <span className="meridian-provider-health-icon" aria-hidden="true">
+                        {renderPlatformIcon(summary.platformId, 18)}
                       </span>
-                    </span>
-                    <span className="meridian-provider-health-right">
-                      <span className="meridian-provider-health-quota">
-                        {summary.activePrimaryText ?? '—'}
+                      <span className="meridian-provider-health-main">
+                        <span className="meridian-provider-health-name">{summary.label}</span>
+                        <span className="meridian-provider-health-meta">
+                          {summary.accountCount}
+                          {summary.activeAccountName
+                            ? ` · ${t('accounts.status.current')}: ${summary.activeAccountName}`
+                            : ''}
+                        </span>
                       </span>
-                      <MeridianStatusPill tone={summary.statusTone} compact />
-                      <ArrowRight size={14} aria-hidden="true" />
-                    </span>
-                  </button>
-                ))}
+                      <span className="meridian-provider-health-right">
+                        <span className="meridian-provider-health-quota">
+                          {summary.activePrimaryText ?? '—'}
+                        </span>
+                        <MeridianStatusPill tone={summary.statusTone} compact />
+                        <ArrowRight size={14} aria-hidden="true" />
+                      </span>
+                    </button>
+                  ))
+                )}
               </div>
             </section>
 
@@ -195,7 +200,7 @@ export function MeridianControlHorizon({
                   <button
                     type="button"
                     className="meridian-inspector-action-btn"
-                    onClick={() => onNavigate('overview')}
+                    onClick={() => onNavigate(defaultAccountsPage)}
                   >
                     <Users size={14} aria-hidden="true" />
                     <span>{t('dashboard.viewAllAccounts')}</span>

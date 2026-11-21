@@ -89,6 +89,7 @@ export function MeridianShell({
   const {
     orderedEntryIds,
     hiddenEntryIds,
+    sidebarEntryIds,
     disabledPlatformIds,
     platformGroups,
   } = usePlatformLayoutStore();
@@ -120,6 +121,7 @@ export function MeridianShell({
       buildMeridianProviderEntries({
         orderedEntryIds,
         hiddenEntryIds,
+        sidebarEntryIds,
         disabledPlatformIds,
         platformGroups,
         remoteHiddenPlatformIds,
@@ -128,6 +130,7 @@ export function MeridianShell({
     [
       orderedEntryIds,
       hiddenEntryIds,
+      sidebarEntryIds,
       disabledPlatformIds,
       platformGroups,
       remoteHiddenPlatformIds,

@@ -155,6 +155,39 @@ test('buildMeridianProviderEntries respects groups, hidden, disabled, and remote
   }
 });
 
+test('buildMeridianProviderEntries respects sidebarEntryIds and excludes disabled entries from primaryEntries', () => {
+  const orderedEntryIds = [
+    makePlatformEntryId('claude_manager'),
+    makePlatformEntryId('codex'),
+    makePlatformEntryId('antigravity'),
+  ];
+
+  const result = buildMeridianProviderEntries({
+    orderedEntryIds,
+    hiddenEntryIds: [makePlatformEntryId('claude_manager'), makePlatformEntryId('codex')],
+    sidebarEntryIds: [makePlatformEntryId('claude_manager'), makePlatformEntryId('antigravity')],
+    disabledPlatformIds: ['claude_manager', 'codex'],
+    platformGroups: [],
+    remoteHiddenPlatformIds: [],
+    getPlatformLabel: (id) => id,
+  });
+
+  assert.deepEqual(
+    result.primaryEntries.map((entry) => entry.targetPlatformId),
+    ['antigravity'],
+  );
+  assert.ok(result.overflowEntries.some((entry) => entry.targetPlatformId === 'claude_manager'));
+  assert.ok(result.overflowEntries.some((entry) => entry.targetPlatformId === 'codex'));
+
+  assert.equal(
+    resolveTargetPageForWorkspace('accounts', {
+      lastPageByWorkspace: { accounts: 'codex' },
+      providerEntries: result.allEntries,
+    }),
+    'overview',
+  );
+});
+
 test('resolveTargetPageForWorkspace prefers last visited page in that workspace or defaults cleanly', () => {
   assert.equal(resolveTargetPageForWorkspace('overview'), 'dashboard');
   assert.equal(resolveTargetPageForWorkspace('usage'), 'antigravity-usage');

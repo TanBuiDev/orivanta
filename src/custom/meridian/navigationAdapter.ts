@@ -155,6 +155,7 @@ export function resolvePlatformForPage(page: Page): PlatformId | null {
 export interface BuildProviderEntriesOptions {
   orderedEntryIds: PlatformLayoutEntryId[];
   hiddenEntryIds: PlatformLayoutEntryId[];
+  sidebarEntryIds?: PlatformLayoutEntryId[];
   disabledPlatformIds: PlatformId[];
   platformGroups: PlatformLayoutGroup[];
   remoteHiddenPlatformIds: PlatformId[];
@@ -165,6 +166,7 @@ export interface BuildProviderEntriesOptions {
 export function buildMeridianProviderEntries({
   orderedEntryIds,
   hiddenEntryIds,
+  sidebarEntryIds,
   disabledPlatformIds,
   platformGroups,
   remoteHiddenPlatformIds,
@@ -172,6 +174,8 @@ export function buildMeridianProviderEntries({
   maxPrimaryCount = 6,
 }: BuildProviderEntriesOptions): MeridianProviderEntriesResult {
   const hiddenSet = new Set<PlatformLayoutEntryId>(hiddenEntryIds);
+  const hasSidebarFilter = Array.isArray(sidebarEntryIds);
+  const sidebarSet = new Set<PlatformLayoutEntryId>(sidebarEntryIds ?? []);
   const disabledSet = new Set<PlatformId>(disabledPlatformIds);
   const remoteHiddenSet = new Set<PlatformId>(remoteHiddenPlatformIds);
 
@@ -245,10 +249,12 @@ export function buildMeridianProviderEntries({
     });
   }
 
-  const visibleEntries = allEntries.filter((entry) => !entry.hidden);
-  const hiddenEntries = allEntries.filter((entry) => entry.hidden);
-  const primaryEntries = visibleEntries.slice(0, Math.max(1, maxPrimaryCount));
-  const overflowEntries = [...visibleEntries.slice(Math.max(1, maxPrimaryCount)), ...hiddenEntries];
+  const primaryCandidateEntries = hasSidebarFilter
+    ? allEntries.filter((entry) => !entry.disabled && sidebarSet.has(entry.id))
+    : allEntries.filter((entry) => !entry.hidden && !entry.disabled);
+  const primaryEntries = primaryCandidateEntries.slice(0, Math.max(1, maxPrimaryCount));
+  const primaryIdSet = new Set(primaryEntries.map((entry) => entry.id));
+  const overflowEntries = allEntries.filter((entry) => !primaryIdSet.has(entry.id));
 
   return {
     allEntries,
@@ -268,7 +274,18 @@ export function resolveTargetPageForWorkspace(
 ): Page {
   const last = options.lastPageByWorkspace?.[workspace];
   if (last && resolveWorkspaceForPage(last) === workspace) {
-    return normalizeMeridianPage(last);
+    const normalizedLast = normalizeMeridianPage(last);
+    if (workspace === 'accounts' && options.providerEntries?.length) {
+      const lastPlatformId = resolvePlatformForPage(normalizedLast);
+      const matchingEntry = lastPlatformId
+        ? options.providerEntries.find((entry) => entry.platformIds.includes(lastPlatformId))
+        : undefined;
+      if (!matchingEntry || !matchingEntry.disabled) {
+        return normalizedLast;
+      }
+    } else {
+      return normalizedLast;
+    }
   }
 
   switch (workspace) {

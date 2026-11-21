@@ -28,7 +28,7 @@ import { useGitHubCopilotAccountStore } from '../../stores/useGitHubCopilotAccou
 import { useGrokAccountStore } from '../../stores/useGrokAccountStore';
 import { useKiroAccountStore } from '../../stores/useKiroAccountStore';
 import { useMinimaxCodeAccountStore } from '../../stores/useMinimaxCodeAccountStore';
-import { usePlatformLayoutStore } from '../../stores/usePlatformLayoutStore';
+import { resolveEntryIdForPlatform, usePlatformLayoutStore } from '../../stores/usePlatformLayoutStore';
 import { useQoderAccountStore } from '../../stores/useQoderAccountStore';
 import { useRemoteConfigStore } from '../../stores/useRemoteConfigStore';
 import { useTraeAccountStore } from '../../stores/useTraeAccountStore';
@@ -90,6 +90,8 @@ export function useMeridianAccountsSnapshot() {
 
   const orderedPlatformIds = usePlatformLayoutStore((s) => s.orderedPlatformIds);
   const disabledPlatformIds = usePlatformLayoutStore((s) => s.disabledPlatformIds);
+  const hiddenEntryIds = usePlatformLayoutStore((s) => s.hiddenEntryIds);
+  const platformGroups = usePlatformLayoutStore((s) => s.platformGroups);
   const remoteHiddenPlatformIds = useRemoteConfigStore((s) => s.hiddenPlatformIds);
 
   const rowsByPlatform = useMemo<Partial<Record<PlatformId, MeridianAccountRow[]>>>(() => {
@@ -373,11 +375,19 @@ export function useMeridianAccountsSnapshot() {
 
   const providerSummaries = useMemo<MeridianProviderSummary[]>(() => {
     const disabledSet = new Set(disabledPlatformIds);
+    const hiddenEntrySet = new Set(hiddenEntryIds);
     const remoteHiddenSet = new Set(remoteHiddenPlatformIds);
     const result: MeridianProviderSummary[] = [];
 
     for (const platformId of orderedPlatformIds) {
       if (!isMenuVisiblePlatform(platformId) || !isAccountPlatform(platformId) || remoteHiddenSet.has(platformId)) {
+        continue;
+      }
+      if (disabledSet.has(platformId)) {
+        continue;
+      }
+      const entryId = resolveEntryIdForPlatform(platformId, platformGroups);
+      if (hiddenEntrySet.has(entryId)) {
         continue;
       }
       const rows = rowsByPlatform[platformId] ?? [];
@@ -386,9 +396,7 @@ export function useMeridianAccountsSnapshot() {
         (row) => row.statusTone === 'warning' || row.statusTone === 'danger',
       ).length;
       let statusTone: MeridianStatusTone = 'unknown';
-      if (disabledSet.has(platformId)) {
-        statusTone = 'offline';
-      } else if (rows.some((row) => row.statusTone === 'danger')) {
+      if (rows.some((row) => row.statusTone === 'danger')) {
         statusTone = 'danger';
       } else if (needsAttentionCount > 0) {
         statusTone = 'warning';
@@ -405,12 +413,12 @@ export function useMeridianAccountsSnapshot() {
         activePrimaryText: activeRow?.primaryMetric?.valueText ?? null,
         needsAttentionCount,
         statusTone,
-        disabled: disabledSet.has(platformId),
+        disabled: false,
         rows,
       });
     }
     return result;
-  }, [disabledPlatformIds, orderedPlatformIds, remoteHiddenPlatformIds, rowsByPlatform, t]);
+  }, [disabledPlatformIds, hiddenEntryIds, orderedPlatformIds, platformGroups, remoteHiddenPlatformIds, rowsByPlatform, t]);
 
   const allAttentionRows = useMemo(
     () =>
