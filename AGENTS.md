@@ -4,6 +4,8 @@ Các quy tắc này áp dụng cho Codex và mọi coding agent làm việc tron
 
 ## Môi trường phát triển
 
+Dùng [quy trình Windows x64](docs/custom/WINDOWS_LOCAL_DEVELOPMENT.md) và môi trường Windows riêng để kiểm thử ứng dụng native.
+
 - Windows local là môi trường chỉnh sửa, build và kiểm thử React, Rust và Tauri. GitHub dùng để lưu mã nguồn và lịch sử khi người dùng yêu cầu đồng bộ.
 - Đọc `docs/custom/ARCHITECTURE.md`, tài liệu liên quan và mã nguồn đang chạy. Xác định điểm vào React, IPC Tauri hoặc crate Rust và các caller trước khi đổi hợp đồng.
 - Kiểm tra trạng thái Git và giữ các thay đổi có sẵn. Dùng `feature/*`, `fix/*`, `upstream-sync/*` hoặc `security/*` từ `main` local khi cần. Ưu tiên worktree khi cần làm song song.

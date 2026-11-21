@@ -6,6 +6,8 @@ Phát triển và kiểm thử trên Windows local. GitHub lưu mã nguồn và 
 
 ## Khi được yêu cầu kiểm tra Cockpit Tools
 
+Chạy các phép kiểm thử được chọn theo [quy trình Windows local](WINDOWS_LOCAL_DEVELOPMENT.md).
+
 1. Kiểm tra `git status`, `git remote -v` và nhánh mặc định upstream. Chạy `git fetch upstream --prune --tags`, không push tag Cockpit Tools lên origin.
 2. Dùng `git merge-base main upstream/main`, `git log --left-right --cherry-pick main...upstream/main` và `git diff --name-status main...upstream/main`. Thay `upstream/main` nếu nhánh mặc định đổi. Đối chiếu tag và ghi chú phát hành.
 3. Ghi các bản vá bảo mật, bug, tính năng, thay đổi UI, bản địa hóa, phụ thuộc và phá vỡ tương thích. Ưu tiên nêu rõ tác động bảo mật dù diff nhỏ. Kiểm tra xung đột với UI, tiếng Việt, hồ sơ, OAuth, Tauri và updater.

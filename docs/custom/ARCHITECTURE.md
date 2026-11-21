@@ -10,6 +10,8 @@ Orivanta là bản tùy biến phi thương mại của Cockpit Tools. Mốc g�
 
 ## Quy trình local-first
 
+Lệnh dev và build Windows x64 theo phạm vi được ghi trong [hướng dẫn Windows local](WINDOWS_LOCAL_DEVELOPMENT.md).
+
 Windows local là môi trường phát triển React, Rust và Tauri. GitHub lưu mã nguồn theo yêu cầu. GitHub Actions tắt ở cấp repository, còn các mẫu CI được lưu trong `.github/workflow-templates/`. Không có quy trình tự động build, đóng gói, phát hành hay đồng bộ upstream.
 
 Dùng test liên quan trước khi build. Chỉ đóng gói installer khi được yêu cầu hoặc khi cần kiểm chứng tương thích. Với thay đổi Rust, OAuth, dữ liệu, tray, deep link hay tích hợp ứng dụng, kiểm thử bằng Tauri thực tế với hồ sơ giả lập. Báo cáo Chrome, Rust và desktop riêng. Khi thiếu Rust hoặc MSVC, ghi rõ phần kiểm chứng desktop còn chờ.
