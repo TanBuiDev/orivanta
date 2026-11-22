@@ -1,10 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { resolveGroupChildIcon } from '../../stores/usePlatformLayoutStore';
 import type { Page } from '../../types/navigation';
 import type { PlatformId } from '../../types/platform';
 import { renderPlatformIcon } from '../../utils/platformMeta';
 import type { MeridianProviderEntry } from './navigationAdapter';
+
+function renderEntryIcon(entry: MeridianProviderEntry, size: number) {
+  if (entry.group) {
+    if (entry.group.iconKind === 'custom' && entry.group.iconCustomDataUrl) {
+      return (
+        <img
+          src={entry.group.iconCustomDataUrl}
+          alt=""
+          style={{ width: size, height: size, borderRadius: 4, objectFit: 'cover' }}
+        />
+      );
+    }
+    return renderPlatformIcon(entry.group.iconPlatformId ?? entry.targetPlatformId, size);
+  }
+  return renderPlatformIcon(entry.targetPlatformId, size);
+}
 
 interface MeridianProviderSwitcherProps {
   primaryEntries: MeridianProviderEntry[];
@@ -68,7 +85,7 @@ export function MeridianProviderSwitcher({
               title={entry.disabled ? `${entry.label} (${t('accounts.status.disabled')})` : entry.label}
             >
               <span className="meridian-provider-chip-icon" aria-hidden="true">
-                {renderPlatformIcon(entry.targetPlatformId, 15)}
+                {renderEntryIcon(entry, 15)}
               </span>
               <span className="meridian-provider-chip-label">{entry.label}</span>
             </button>
@@ -106,7 +123,7 @@ export function MeridianProviderSwitcher({
                       }}
                     >
                       <span className="meridian-provider-popover-icon" aria-hidden="true">
-                        {renderPlatformIcon(entry.targetPlatformId, 15)}
+                        {renderEntryIcon(entry, 15)}
                       </span>
                       <span className="meridian-provider-popover-label">{entry.label}</span>
                       {entry.hidden ? (
@@ -125,6 +142,9 @@ export function MeridianProviderSwitcher({
                       <div className="meridian-provider-popover-children">
                         {entry.children.map((child) => {
                           const childActive = activePlatformId === child.platformId;
+                          const childIcon = entry.group
+                            ? resolveGroupChildIcon(entry.group, child.platformId)
+                            : null;
                           return (
                             <button
                               key={`${entry.id}:${child.platformId}`}
@@ -137,7 +157,15 @@ export function MeridianProviderSwitcher({
                               }}
                             >
                               <span className="meridian-provider-popover-icon" aria-hidden="true">
-                                {renderPlatformIcon(child.platformId, 14)}
+                                {childIcon && childIcon.iconKind === 'custom' && childIcon.iconCustomDataUrl ? (
+                                  <img
+                                    src={childIcon.iconCustomDataUrl}
+                                    alt=""
+                                    style={{ width: 14, height: 14, borderRadius: 3, objectFit: 'cover' }}
+                                  />
+                                ) : (
+                                  renderPlatformIcon(childIcon?.iconPlatformId ?? child.platformId, 14)
+                                )}
                               </span>
                               <span>{child.label}</span>
                             </button>

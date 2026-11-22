@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Page } from '../../types/navigation';
+import type { PlatformId } from '../../types/platform';
 import { renderPlatformIcon } from '../../utils/platformMeta';
 import {
   MERIDIAN_WORKSPACES,
@@ -22,6 +23,7 @@ interface MeridianCommandPaletteProps {
   open: boolean;
   onClose: () => void;
   providerEntries: MeridianProviderEntry[];
+  disabledPlatformIds?: PlatformId[];
   sponsorEntryVisible: boolean;
   resolvedTheme: MeridianResolvedTheme;
   currentLanguage: string;
@@ -47,6 +49,7 @@ export function MeridianCommandPalette({
   open,
   onClose,
   providerEntries,
+  disabledPlatformIds,
   sponsorEntryVisible,
   resolvedTheme,
   currentLanguage,
@@ -102,7 +105,14 @@ export function MeridianCommandPalette({
       });
     }
 
+    const disabledSet = new Set<PlatformId>(disabledPlatformIds ?? []);
+    const agEnabled = !disabledSet.has('antigravity');
+    const codexApiEnabled = !disabledSet.has('codex') && !disabledSet.has('codex_api_service');
+
     for (const entry of providerEntries) {
+      if (entry.disabled) {
+        continue;
+      }
       list.push({
         id: `provider:${entry.id}`,
         group: groupProviders,
@@ -114,12 +124,20 @@ export function MeridianCommandPalette({
     }
 
     const toolEntries: Array<{ id: string; page: Page; label: string }> = [
-      { id: 'ag-usage', page: 'antigravity-usage', label: t('antigravityTokenUsage.tab') },
-      { id: 'codex-api', page: 'codex-api-service', label: t('codex.apiService.navTitle') },
+      ...(agEnabled
+        ? [{ id: 'ag-usage', page: 'antigravity-usage' as Page, label: t('antigravityTokenUsage.tab') }]
+        : []),
+      ...(codexApiEnabled
+        ? [{ id: 'codex-api', page: 'codex-api-service' as Page, label: t('codex.apiService.navTitle') }]
+        : []),
       { id: '2fa', page: '2fa', label: t('nav.2faManager') },
-      { id: 'wakeup', page: 'wakeup', label: t('wakeup.title') },
-      { id: 'verification', page: 'verification', label: t('wakeup.verification.title') },
-      { id: 'instances', page: 'instances', label: t('instances.title') },
+      ...(agEnabled
+        ? [
+            { id: 'wakeup', page: 'wakeup' as Page, label: t('wakeup.title') },
+            { id: 'verification', page: 'verification' as Page, label: t('wakeup.verification.title') },
+            { id: 'instances', page: 'instances' as Page, label: t('instances.title') },
+          ]
+        : []),
       ...(sponsorEntryVisible
         ? [{ id: 'api-relay', page: 'api-relay' as Page, label: t('nav.apiRelay') }]
         : []),
@@ -186,6 +204,7 @@ export function MeridianCommandPalette({
     return list;
   }, [
     currentLanguage,
+    disabledPlatformIds,
     onOpenLogViewer,
     onOpenPlatformLayout,
     onRefreshActiveView,

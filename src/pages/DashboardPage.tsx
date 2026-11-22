@@ -377,6 +377,7 @@ export function DashboardPage({
   const {
     orderedEntryIds,
     hiddenEntryIds,
+    disabledPlatformIds,
     platformGroups,
     apiRelayDashboardVisible,
     apiRelayEntryOrder,
@@ -386,6 +387,7 @@ export function DashboardPage({
   const remoteHiddenPlatformIds = useRemoteConfigStore((state) => state.hiddenPlatformIds);
   const apiRelayDashboardEnabled = apiRelayEntryEnabled && apiRelayDashboardVisible;
   const hiddenEntrySet = useMemo(() => new Set(hiddenEntryIds), [hiddenEntryIds]);
+  const disabledPlatformSet = useMemo(() => new Set(disabledPlatformIds), [disabledPlatformIds]);
   const remoteHiddenPlatformSet = useMemo(
     () => new Set(remoteHiddenPlatformIds),
     [remoteHiddenPlatformIds],
@@ -397,10 +399,10 @@ export function DashboardPage({
           return false;
         }
         return resolveEntryPlatformIds(entryId, platformGroups).some(
-          (platformId) => !remoteHiddenPlatformSet.has(platformId),
+          (platformId) => !remoteHiddenPlatformSet.has(platformId) && !disabledPlatformSet.has(platformId),
         );
       }),
-    [orderedEntryIds, hiddenEntrySet, platformGroups, remoteHiddenPlatformSet],
+    [orderedEntryIds, hiddenEntrySet, platformGroups, remoteHiddenPlatformSet, disabledPlatformSet],
   );
   const wakeupResults = useCodexAccountWakeupResults(
     showAllAccounts || (!remoteHiddenPlatformSet.has('codex') && visibleEntryOrder.some(
@@ -2812,7 +2814,7 @@ export function DashboardPage({
     const result = new Map<PlatformLayoutEntryId, number>();
     for (const entryId of visibleEntryOrder) {
       const platformIds = resolveEntryPlatformIds(entryId, platformGroups).filter(
-        (platformId) => !remoteHiddenPlatformSet.has(platformId),
+        (platformId) => !remoteHiddenPlatformSet.has(platformId) && !disabledPlatformSet.has(platformId),
       );
       const countedPlatformIds = new Set<PlatformId>();
       const count = platformIds.reduce((sum, platformId) => {
@@ -2839,7 +2841,7 @@ export function DashboardPage({
         continue;
       }
       const entryPlatformIds = resolveEntryPlatformIds(entryId, platformGroups).filter(
-        (candidate) => !remoteHiddenPlatformSet.has(candidate),
+        (candidate) => !remoteHiddenPlatformSet.has(candidate) && !disabledPlatformSet.has(candidate),
       );
       if (entryPlatformIds.length === 0) {
         continue;
@@ -3798,7 +3800,7 @@ export function DashboardPage({
           }
 
           const entryPlatformIds = resolveEntryPlatformIds(entryId, platformGroups).filter(
-            (candidate) => !remoteHiddenPlatformSet.has(candidate),
+            (candidate) => !remoteHiddenPlatformSet.has(candidate) && !disabledPlatformSet.has(candidate),
           );
           if (entryPlatformIds.length === 0) {
             return null;

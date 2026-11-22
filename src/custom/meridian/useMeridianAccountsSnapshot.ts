@@ -373,9 +373,8 @@ export function useMeridianAccountsSnapshot() {
     zedCurrentId,
   ]);
 
-  const providerSummaries = useMemo<MeridianProviderSummary[]>(() => {
+  const enabledProviderSummaries = useMemo<MeridianProviderSummary[]>(() => {
     const disabledSet = new Set(disabledPlatformIds);
-    const hiddenEntrySet = new Set(hiddenEntryIds);
     const remoteHiddenSet = new Set(remoteHiddenPlatformIds);
     const result: MeridianProviderSummary[] = [];
 
@@ -384,10 +383,6 @@ export function useMeridianAccountsSnapshot() {
         continue;
       }
       if (disabledSet.has(platformId)) {
-        continue;
-      }
-      const entryId = resolveEntryIdForPlatform(platformId, platformGroups);
-      if (hiddenEntrySet.has(entryId)) {
         continue;
       }
       const rows = rowsByPlatform[platformId] ?? [];
@@ -418,7 +413,15 @@ export function useMeridianAccountsSnapshot() {
       });
     }
     return result;
-  }, [disabledPlatformIds, hiddenEntryIds, orderedPlatformIds, platformGroups, remoteHiddenPlatformIds, rowsByPlatform, t]);
+  }, [disabledPlatformIds, orderedPlatformIds, remoteHiddenPlatformIds, rowsByPlatform, t]);
+
+  const providerSummaries = useMemo<MeridianProviderSummary[]>(() => {
+    const hiddenEntrySet = new Set(hiddenEntryIds);
+    return enabledProviderSummaries.filter((summary) => {
+      const entryId = resolveEntryIdForPlatform(summary.platformId, platformGroups);
+      return !hiddenEntrySet.has(entryId);
+    });
+  }, [enabledProviderSummaries, hiddenEntryIds, platformGroups]);
 
   const allAttentionRows = useMemo(
     () =>
@@ -493,6 +496,7 @@ export function useMeridianAccountsSnapshot() {
   return {
     rowsByPlatform,
     providerSummaries,
+    enabledProviderSummaries,
     allAttentionRows,
     refreshPlatform,
   };

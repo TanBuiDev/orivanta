@@ -98,6 +98,7 @@ export function MeridianShell({
   const {
     rowsByPlatform,
     providerSummaries,
+    enabledProviderSummaries,
     allAttentionRows,
     refreshPlatform,
   } = useMeridianAccountsSnapshot();
@@ -139,9 +140,24 @@ export function MeridianShell({
   );
 
   const subRoutes = useMemo(
-    () => resolveSubRoutesForPage(normalizedPage, sponsorEntryVisible),
-    [normalizedPage, sponsorEntryVisible],
+    () => resolveSubRoutesForPage(normalizedPage, sponsorEntryVisible, disabledPlatformIds),
+    [disabledPlatformIds, normalizedPage, sponsorEntryVisible],
   );
+
+  useEffect(() => {
+    if (activeWorkspace !== 'accounts' || !activePlatformId) {
+      return;
+    }
+    if (!disabledPlatformIds.includes(activePlatformId)) {
+      return;
+    }
+    const firstEnabled =
+      primaryEntries.find((entry) => !entry.disabled) ??
+      allEntries.find((entry) => !entry.disabled);
+    if (firstEnabled && firstEnabled.targetPage !== normalizedPage) {
+      setPage(firstEnabled.targetPage);
+    }
+  }, [activePlatformId, activeWorkspace, allEntries, disabledPlatformIds, normalizedPage, primaryEntries, setPage]);
 
   const handleSelectWorkspace = useCallback(
     (workspace: MeridianWorkspaceId) => {
@@ -228,7 +244,7 @@ export function MeridianShell({
 
     if (activeWorkspace === 'usage') {
       return (
-        <MeridianUsageStudio providerSummaries={providerSummaries} onNavigate={setPage}>
+        <MeridianUsageStudio providerSummaries={enabledProviderSummaries} onNavigate={setPage}>
           {children}
         </MeridianUsageStudio>
       );
@@ -239,6 +255,7 @@ export function MeridianShell({
         <MeridianUtilityDesk
           activePage={normalizedPage}
           sponsorEntryVisible={sponsorEntryVisible}
+          disabledPlatformIds={disabledPlatformIds}
           onNavigate={setPage}
           onOpenLogViewer={onOpenLogViewer}
         >
@@ -315,6 +332,7 @@ export function MeridianShell({
         open={commandPaletteOpen}
         onClose={() => setCommandPaletteOpen(false)}
         providerEntries={allEntries}
+        disabledPlatformIds={disabledPlatformIds}
         sponsorEntryVisible={sponsorEntryVisible}
         resolvedTheme={resolvedTheme}
         currentLanguage={currentLanguage}

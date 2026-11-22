@@ -13,10 +13,12 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Page } from '../../types/navigation';
+import type { PlatformId } from '../../types/platform';
 
 interface MeridianUtilityDeskProps {
   activePage: Page;
   sponsorEntryVisible: boolean;
+  disabledPlatformIds?: PlatformId[];
   onNavigate: (page: Page) => void;
   onOpenLogViewer: () => void;
   children: ReactNode;
@@ -35,14 +37,18 @@ interface UtilityTileSpec {
 export function MeridianUtilityDesk({
   activePage,
   sponsorEntryVisible,
+  disabledPlatformIds,
   onNavigate,
   onOpenLogViewer,
   children,
 }: MeridianUtilityDeskProps) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
+  const disabledSet = new Set<PlatformId>(disabledPlatformIds ?? []);
+  const agEnabled = !disabledSet.has('antigravity');
+  const codexApiEnabled = !disabledSet.has('codex') && !disabledSet.has('codex_api_service');
 
-  const groups: Array<{ id: string; titleKey: string; tiles: UtilityTileSpec[] }> = [
+  const rawGroups: Array<{ id: string; titleKey: string; tiles: UtilityTileSpec[] }> = [
     {
       id: 'security',
       titleKey: 'nav.2faManager',
@@ -54,46 +60,56 @@ export function MeridianUtilityDesk({
           descKey: 'twoFactorAuth.pageTitle',
           icon: <ShieldCheck size={16} aria-hidden="true" />,
         },
-        {
-          id: 'verification',
-          page: 'verification',
-          titleKey: 'wakeup.verification.title',
-          descKey: 'wakeup.verification.title',
-          icon: <Sparkles size={16} aria-hidden="true" />,
-        },
+        ...(agEnabled
+          ? [
+              {
+                id: 'verification',
+                page: 'verification' as Page,
+                titleKey: 'wakeup.verification.title',
+                descKey: 'wakeup.verification.title',
+                icon: <Sparkles size={16} aria-hidden="true" />,
+              },
+            ]
+          : []),
       ],
     },
     {
       id: 'automation',
       titleKey: 'nav.wakeup',
-      tiles: [
-        {
-          id: 'wakeup',
-          page: 'wakeup',
-          titleKey: 'wakeup.title',
-          descKey: 'nav.wakeup',
-          icon: <AlarmClock size={16} aria-hidden="true" />,
-        },
-        {
-          id: 'instances',
-          page: 'instances',
-          titleKey: 'instances.title',
-          descKey: 'nav.instances',
-          icon: <Layers size={16} aria-hidden="true" />,
-        },
-      ],
+      tiles: agEnabled
+        ? [
+            {
+              id: 'wakeup',
+              page: 'wakeup',
+              titleKey: 'wakeup.title',
+              descKey: 'nav.wakeup',
+              icon: <AlarmClock size={16} aria-hidden="true" />,
+            },
+            {
+              id: 'instances',
+              page: 'instances',
+              titleKey: 'instances.title',
+              descKey: 'nav.instances',
+              icon: <Layers size={16} aria-hidden="true" />,
+            },
+          ]
+        : [],
     },
     {
       id: 'api',
       titleKey: 'codex.apiService.navTitle',
       tiles: [
-        {
-          id: 'codex-api',
-          page: 'codex-api-service',
-          titleKey: 'codex.apiService.navTitle',
-          descKey: 'codex.apiService.navTitle',
-          icon: <Server size={16} aria-hidden="true" />,
-        },
+        ...(codexApiEnabled
+          ? [
+              {
+                id: 'codex-api',
+                page: 'codex-api-service' as Page,
+                titleKey: 'codex.apiService.navTitle',
+                descKey: 'codex.apiService.navTitle',
+                icon: <Server size={16} aria-hidden="true" />,
+              },
+            ]
+          : []),
         {
           id: 'api-relay',
           page: 'api-relay',
@@ -127,6 +143,7 @@ export function MeridianUtilityDesk({
       ],
     },
   ];
+  const groups = rawGroups.filter((group) => group.tiles.length > 0);
 
   const allTiles = groups.flatMap((group) => group.tiles);
   const activeTile = allTiles.find((tile) => tile.page === activePage);

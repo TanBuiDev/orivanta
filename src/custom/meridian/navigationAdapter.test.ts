@@ -141,10 +141,12 @@ test('buildMeridianProviderEntries respects groups, hidden, disabled, and remote
   assert.ok(zedOverflow);
   assert.equal(zedOverflow.hidden, true);
 
-  // Disabled platform keeps its entry with disabled flag so UI can explain it.
+  // Disabled platform keeps its entry in allEntries, and is excluded from primaryEntries and overflowEntries.
   const grokEntry = result.allEntries.find((entry) => entry.targetPlatformId === 'grok');
   assert.ok(grokEntry);
   assert.equal(grokEntry.disabled, true);
+  assert.ok(!result.primaryEntries.some((entry) => entry.targetPlatformId === 'grok'));
+  assert.ok(!result.overflowEntries.some((entry) => entry.targetPlatformId === 'grok'));
 
   // Every visible menu account platform is reachable.
   const reachablePlatforms = new Set(result.allEntries.flatMap((entry) => entry.platformIds));
@@ -176,8 +178,7 @@ test('buildMeridianProviderEntries respects sidebarEntryIds and excludes disable
     result.primaryEntries.map((entry) => entry.targetPlatformId),
     ['antigravity'],
   );
-  assert.ok(result.overflowEntries.some((entry) => entry.targetPlatformId === 'claude_manager'));
-  assert.ok(result.overflowEntries.some((entry) => entry.targetPlatformId === 'codex'));
+  assert.equal(result.overflowEntries.length, 0);
 
   assert.equal(
     resolveTargetPageForWorkspace('accounts', {
@@ -186,6 +187,36 @@ test('buildMeridianProviderEntries respects sidebarEntryIds and excludes disable
     }),
     'overview',
   );
+});
+
+test('buildMeridianProviderEntries promotes individually pinned group children and filters disabled sub-routes', () => {
+  const customGroup: PlatformLayoutGroup = {
+    id: 'my-suite',
+    name: 'My Suite',
+    platformIds: ['zed', 'cursor'],
+    defaultPlatformId: 'zed',
+    iconKind: 'platform',
+    iconPlatformId: 'zed',
+  };
+  const result = buildMeridianProviderEntries({
+    orderedEntryIds: [makeGroupEntryId('my-suite'), makePlatformEntryId('antigravity')],
+    hiddenEntryIds: [],
+    sidebarEntryIds: [makePlatformEntryId('cursor'), makePlatformEntryId('antigravity')],
+    disabledPlatformIds: [],
+    platformGroups: [customGroup],
+    remoteHiddenPlatformIds: [],
+    getPlatformLabel: (id) => id,
+  });
+
+  assert.deepEqual(
+    result.primaryEntries.map((entry) => entry.targetPlatformId),
+    ['cursor', 'antigravity'],
+  );
+
+  const toolsWithoutAgOrCodex = resolveSubRoutesForPage('2fa', false, ['antigravity', 'codex']);
+  assert.ok(!toolsWithoutAgOrCodex.some((item) => item.page === 'wakeup'));
+  assert.ok(!toolsWithoutAgOrCodex.some((item) => item.page === 'codex-api-service'));
+  assert.ok(toolsWithoutAgOrCodex.some((item) => item.page === '2fa'));
 });
 
 test('resolveTargetPageForWorkspace prefers last visited page in that workspace or defaults cleanly', () => {

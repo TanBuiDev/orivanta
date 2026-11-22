@@ -6,6 +6,7 @@ import {
 } from '../../types/platform';
 import type { Page } from '../../types/navigation';
 import {
+  makePlatformEntryId,
   parseGroupEntryId,
   parsePlatformEntryId,
   resolveEntryDefaultPlatformId,
@@ -225,11 +226,16 @@ export function buildMeridianProviderEntries({
     if (visiblePlatformIds.length === 0) {
       continue;
     }
+    const enabledPlatformIds = visiblePlatformIds.filter((id) => !disabledSet.has(id));
+    const activeChildPlatformIds =
+      enabledPlatformIds.length > 0 ? enabledPlatformIds : visiblePlatformIds;
     const defaultId = resolveEntryDefaultPlatformId(entryId, platformGroups);
     const targetPlatformId =
-      defaultId && visiblePlatformIds.includes(defaultId) ? defaultId : visiblePlatformIds[0];
+      defaultId && activeChildPlatformIds.includes(defaultId)
+        ? defaultId
+        : activeChildPlatformIds[0];
 
-    const children: MeridianProviderChildItem[] = visiblePlatformIds.map((platformId) => ({
+    const children: MeridianProviderChildItem[] = activeChildPlatformIds.map((platformId) => ({
       platformId,
       label: resolveGroupChildName(group, platformId, getPlatformLabel(platformId)),
       page: PLATFORM_PAGE_MAP[platformId],
@@ -241,20 +247,68 @@ export function buildMeridianProviderEntries({
       label: group.name,
       targetPlatformId,
       targetPage: PLATFORM_PAGE_MAP[targetPlatformId],
-      platformIds: visiblePlatformIds,
+      platformIds: activeChildPlatformIds,
       group,
       children,
       hidden: hiddenSet.has(entryId),
-      disabled: visiblePlatformIds.every((id) => disabledSet.has(id)),
+      disabled: enabledPlatformIds.length === 0,
     });
   }
 
-  const primaryCandidateEntries = hasSidebarFilter
-    ? allEntries.filter((entry) => !entry.disabled && sidebarSet.has(entry.id))
-    : allEntries.filter((entry) => !entry.hidden && !entry.disabled);
+  let primaryCandidateEntries: MeridianProviderEntry[];
+  if (hasSidebarFilter) {
+    primaryCandidateEntries = [];
+    for (const entry of allEntries) {
+      if (entry.disabled) {
+        continue;
+      }
+      if (sidebarSet.has(entry.id)) {
+        primaryCandidateEntries.push(entry);
+      }
+      if (entry.group && !sidebarSet.has(entry.id)) {
+        for (const platformId of entry.platformIds) {
+          if (disabledSet.has(platformId)) {
+            continue;
+          }
+          const childEntryId = makePlatformEntryId(platformId);
+          if (!sidebarSet.has(childEntryId)) {
+            continue;
+          }
+          const childLabel = resolveGroupChildName(
+            entry.group,
+            platformId,
+            getPlatformLabel(platformId),
+          );
+          primaryCandidateEntries.push({
+            id: childEntryId,
+            label: childLabel,
+            targetPlatformId: platformId,
+            targetPage: PLATFORM_PAGE_MAP[platformId],
+            platformIds: [platformId],
+            group: null,
+            children: [
+              {
+                platformId,
+                label: childLabel,
+                page: PLATFORM_PAGE_MAP[platformId],
+                disabled: false,
+              },
+            ],
+            hidden: entry.hidden,
+            disabled: false,
+          });
+        }
+      }
+    }
+  } else {
+    primaryCandidateEntries = allEntries.filter((entry) => !entry.hidden && !entry.disabled);
+  }
+
   const primaryEntries = primaryCandidateEntries.slice(0, Math.max(1, maxPrimaryCount));
   const primaryIdSet = new Set(primaryEntries.map((entry) => entry.id));
-  const overflowEntries = allEntries.filter((entry) => !primaryIdSet.has(entry.id));
+  const overflowEntries = allEntries.filter(
+    (entry) => !entry.disabled && !primaryIdSet.has(entry.id),
+  );
 
   return {
     allEntries,
@@ -308,27 +362,65 @@ export function resolveTargetPageForWorkspace(
 export function resolveSubRoutesForPage(
   page: Page,
   sponsorEntryVisible: boolean,
+  disabledPlatformIds: readonly PlatformId[] = [],
 ): MeridianSubRouteSpec[] {
   const normalized = normalizeMeridianPage(page);
   const workspace = resolveWorkspaceForPage(normalized);
+  const disabledSet = new Set<PlatformId>(disabledPlatformIds);
+  const agEnabled = !disabledSet.has('antigravity');
+  const codexApiEnabled = !disabledSet.has('codex') && !disabledSet.has('codex_api_service');
 
   if (workspace === 'usage') {
-    return [
-      { id: 'usage-antigravity', page: 'antigravity-usage', labelKey: 'antigravityTokenUsage.tab' },
-      { id: 'usage-codex-api', page: 'codex-api-service', labelKey: 'codex.apiService.navTitle' },
-      { id: 'usage-ag-accounts', page: 'overview', labelKey: 'overview.title' },
-      { id: 'usage-codex-accounts', page: 'codex', labelKey: 'dashboard.sections.codex' },
-    ];
+    const routes: MeridianSubRouteSpec[] = [];
+    if (agEnabled) {
+      routes.push({
+        id: 'usage-antigravity',
+        page: 'antigravity-usage',
+        labelKey: 'antigravityTokenUsage.tab',
+      });
+    }
+    if (codexApiEnabled) {
+      routes.push({
+        id: 'usage-codex-api',
+        page: 'codex-api-service',
+        labelKey: 'codex.apiService.navTitle',
+      });
+    }
+    if (agEnabled) {
+      routes.push({
+        id: 'usage-ag-accounts',
+        page: 'overview',
+        labelKey: 'overview.title',
+      });
+    }
+    if (!disabledSet.has('codex')) {
+      routes.push({
+        id: 'usage-codex-accounts',
+        page: 'codex',
+        labelKey: 'dashboard.sections.codex',
+      });
+    }
+    return routes;
   }
 
   if (workspace === 'tools') {
     const routes: MeridianSubRouteSpec[] = [
       { id: 'tools-2fa', page: '2fa', labelKey: 'nav.2faManager' },
-      { id: 'tools-codex-api', page: 'codex-api-service', labelKey: 'codex.apiService.navTitle' },
-      { id: 'tools-wakeup', page: 'wakeup', labelKey: 'wakeup.title' },
-      { id: 'tools-verification', page: 'verification', labelKey: 'wakeup.verification.title' },
-      { id: 'tools-instances', page: 'instances', labelKey: 'instances.title' },
     ];
+    if (codexApiEnabled) {
+      routes.push({
+        id: 'tools-codex-api',
+        page: 'codex-api-service',
+        labelKey: 'codex.apiService.navTitle',
+      });
+    }
+    if (agEnabled) {
+      routes.push(
+        { id: 'tools-wakeup', page: 'wakeup', labelKey: 'wakeup.title' },
+        { id: 'tools-verification', page: 'verification', labelKey: 'wakeup.verification.title' },
+        { id: 'tools-instances', page: 'instances', labelKey: 'instances.title' },
+      );
+    }
     if (sponsorEntryVisible) {
       routes.push({ id: 'tools-api-relay', page: 'api-relay', labelKey: 'nav.apiRelay' });
     }
