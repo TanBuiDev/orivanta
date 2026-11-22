@@ -1180,25 +1180,15 @@ async fn start_callback_server(
                     continue;
                 }
 
-                let html = r#"<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <title>授权成功</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
-        .container { text-align: center; color: white; }
-        h1 { font-size: 2.5rem; margin-bottom: 1rem; }
-        p { font-size: 1.2rem; opacity: 0.9; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>✅ 授权成功</h1>
-        <p>您可以关闭此窗口并返回应用</p>
-    </div>
-</body>
-</html>"#;
+                let locale = crate::modules::config::get_user_config().language;
+                let html = crate::modules::i18n::render_oauth_callback_html(
+                    &locale,
+                    true,
+                    Some("Codex"),
+                    None,
+                    None,
+                    None,
+                );
 
                 let response = Response::from_string(html).with_header(
                     tiny_http::Header::from_bytes(

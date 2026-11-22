@@ -479,7 +479,7 @@ fn callback_html(locale: &str, received: bool) -> String {
     };
     let text = crate::modules::i18n::translate(locale, key, &[]);
     format!(
-        "<!doctype html><html lang=\"{}\"><meta charset=utf-8><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>Cockpit Tools</title><body><h1>Cockpit Tools</h1><p>{}</p></body></html>",
+        "<!doctype html><html lang=\"{}\"><meta charset=utf-8><meta name=viewport content=\"width=device-width, initial-scale=1\"><title>Orivanta</title><body><h1>Orivanta</h1><p>{}</p></body></html>",
         escape_html(locale),
         escape_html(&text),
     )

@@ -3837,7 +3837,49 @@ include!("tray_menu_rebuild.rs");
 /// 获取本地化文本
 #[cfg(not(target_os = "macos"))]
 fn get_text(key: &str, lang: &str) -> String {
-    match (key, lang) {
+    let normalized = lang.trim().replace('_', "-").to_lowercase();
+    let effective_lang = if normalized == "vi" || normalized.starts_with("vi-") {
+        "vi"
+    } else {
+        normalized.as_str()
+    };
+    match (key, effective_lang) {
+        // Tiếng Việt
+        ("show_window", "vi") => "Hiện cửa sổ chính".to_string(),
+        ("show_floating_card", "vi") => "Hiện thẻ nổi".to_string(),
+        ("refresh_quota", "vi") => "🔄 Làm mới hạn mức".to_string(),
+        ("settings", "vi") => "⚙️ Cài đặt...".to_string(),
+        ("quit", "vi") => "❌ Thoát".to_string(),
+        ("not_logged_in", "vi") => "Chưa đăng nhập".to_string(),
+        ("loading", "vi") => "Đang tải...".to_string(),
+        ("reset", "vi") => "Đặt lại".to_string(),
+        ("reset_done", "vi") => "Đã đặt lại".to_string(),
+        ("reset_unknown", "vi") => "Không rõ thời gian đặt lại".to_string(),
+        ("left", "vi") => "còn lại".to_string(),
+        ("usage_status", "vi") => "Trạng thái sử dụng".to_string(),
+        ("plan", "vi") => "Gói".to_string(),
+        ("claude_current_session", "vi") => "Phiên hiện tại".to_string(),
+        ("claude_current_week_all_models", "vi") => "Tuần này (tất cả model)".to_string(),
+        ("token_spend", "vi") => "Tiêu thụ Token".to_string(),
+        ("edit_predictions", "vi") => "Dự đoán chỉnh sửa".to_string(),
+        ("overdue_field", "vi") => "Quá hạn".to_string(),
+        ("overdue_yes", "vi") => "Có".to_string(),
+        ("overdue_no", "vi") => "Không".to_string(),
+        ("status_normal_short", "vi") => "Bình thường".to_string(),
+        ("included", "vi") => "Đã bao gồm".to_string(),
+        ("ghcp_inline", "vi") => "Inline".to_string(),
+        ("ghcp_chat", "vi") => "Chat".to_string(),
+        ("ghcp_premium", "vi") => "Premium".to_string(),
+        ("windsurf_daily_quota_usage", "vi") => "Mức dùng hằng ngày".to_string(),
+        ("windsurf_weekly_quota_usage", "vi") => "Mức dùng hằng tuần".to_string(),
+        ("windsurf_extra_usage_balance", "vi") => "Số dư dùng thêm".to_string(),
+        ("windsurf_credits_left", "vi") => "Credit còn lại".to_string(),
+        ("windsurf_prompt_credits_left", "vi") => "Prompt Credits còn lại".to_string(),
+        ("windsurf_addon_credits_available", "vi") => "Credit bổ sung".to_string(),
+        ("subscription_reset", "vi") => "Đặt lại gói".to_string(),
+        ("more_platforms", "vi") => "Nền tảng khác".to_string(),
+        ("no_platform_selected", "vi") => "Chưa chọn nền tảng trên khay".to_string(),
+
         // 简体中文
         ("show_window", "zh-cn") => "显示主窗口".to_string(),
         ("show_floating_card", "zh-cn") => "显示悬浮卡片".to_string(),

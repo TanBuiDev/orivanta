@@ -26,27 +26,39 @@ fn get_oauth_flow_state() -> &'static Mutex<Option<OAuthFlowState>> {
     OAUTH_FLOW_STATE.get_or_init(|| Mutex::new(None))
 }
 
-fn oauth_success_html() -> &'static str {
-    "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\r\n\
-    <html>\
-    <body style='font-family: sans-serif; text-align: center; padding: 50px; background: #0d1117; color: #fff;'>\
-        <h1 style='color: #4ade80;'>✅ 授权成功!</h1>\
-        <p>您可以关闭此窗口返回应用。</p>\
-        <script>setTimeout(function() { window.close(); }, 2000);</script>\
-    </body>\
-    </html>"
+fn current_locale() -> String {
+    crate::modules::config::get_user_config().language
+}
+
+fn oauth_success_html() -> String {
+    let locale = current_locale();
+    let body = crate::modules::i18n::render_oauth_callback_html(
+        &locale,
+        true,
+        None,
+        None,
+        None,
+        Some(2000),
+    );
+    format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\r\n{}",
+        body
+    )
 }
 
 fn oauth_fail_html(message: &str) -> String {
+    let locale = current_locale();
+    let body = crate::modules::i18n::render_oauth_callback_html(
+        &locale,
+        false,
+        None,
+        None,
+        Some(message),
+        None,
+    );
     format!(
-        "HTTP/1.1 400 Bad Request\r\nContent-Type: text/html; charset=utf-8\r\n\r\n\
-    <html>\
-    <body style='font-family: sans-serif; text-align: center; padding: 50px; background: #0d1117; color: #fff;'>\
-        <h1 style='color: #f87171;'>❌ 授权失败</h1>\
-        <p>{}</p>\
-    </body>\
-    </html>",
-        message
+        "HTTP/1.1 400 Bad Request\r\nContent-Type: text/html; charset=utf-8\r\n\r\n{}",
+        body
     )
 }
 
@@ -187,7 +199,11 @@ async fn process_callback_request(
     let request = match read_http_request(stream).await {
         Ok(request) => request,
         Err(err) => {
-            let response = oauth_fail_html("回调请求读取失败，请返回应用重试。");
+            let locale = current_locale();
+            let response = oauth_fail_html(crate::modules::i18n::localized_oauth_text(
+                &locale,
+                "err_read_request",
+            ));
             let _ = stream.write_all(response.as_bytes()).await;
             let _ = stream.flush().await;
             return Some(Err(err));
@@ -197,7 +213,11 @@ async fn process_callback_request(
     let (method, target) = match parse_request_target(&request) {
         Ok(parsed) => parsed,
         Err(err) => {
-            let response = oauth_fail_html("回调请求格式无效，请返回应用重试。");
+            let locale = current_locale();
+            let response = oauth_fail_html(crate::modules::i18n::localized_oauth_text(
+                &locale,
+                "err_invalid_request",
+            ));
             let _ = stream.write_all(response.as_bytes()).await;
             let _ = stream.flush().await;
             return Some(Err(err));
@@ -217,7 +237,11 @@ async fn process_callback_request(
     } {
         Ok(url) => url,
         Err(_) => {
-            let response = oauth_fail_html("回调 URL 解析失败，请返回应用重试。");
+            let locale = current_locale();
+            let response = oauth_fail_html(crate::modules::i18n::localized_oauth_text(
+                &locale,
+                "err_invalid_url",
+            ));
             let _ = stream.write_all(response.as_bytes()).await;
             let _ = stream.flush().await;
             return Some(Err("OAuth 回调 URL 解析失败".to_string()));
@@ -235,19 +259,31 @@ async fn process_callback_request(
     let code = match extract_code_from_callback_url(&callback_url, expected_state) {
         Ok(code) => code,
         Err(err) if err == "未能在回调中获取 Authorization Code" => {
-            let response = oauth_fail_html("未能获取授权 code，请返回应用重试。");
+            let locale = current_locale();
+            let response = oauth_fail_html(crate::modules::i18n::localized_oauth_text(
+                &locale,
+                "err_missing_code",
+            ));
             let _ = stream.write_all(response.as_bytes()).await;
             let _ = stream.flush().await;
             return Some(Err(err));
         }
         Err(err) if err == "未能在回调中获取 OAuth state" => {
-            let response = oauth_fail_html("未能获取授权状态 state，请返回应用重试。");
+            let locale = current_locale();
+            let response = oauth_fail_html(crate::modules::i18n::localized_oauth_text(
+                &locale,
+                "err_missing_state",
+            ));
             let _ = stream.write_all(response.as_bytes()).await;
             let _ = stream.flush().await;
             return Some(Err(err));
         }
         Err(err) => {
-            let response = oauth_fail_html("授权状态校验失败，请返回应用重新发起授权。");
+            let locale = current_locale();
+            let response = oauth_fail_html(crate::modules::i18n::localized_oauth_text(
+                &locale,
+                "err_state_mismatch",
+            ));
             let _ = stream.write_all(response.as_bytes()).await;
             let _ = stream.flush().await;
             return Some(Err(err));

@@ -1306,13 +1306,16 @@ fn callback_page_html(
     message: &str,
     script: Option<&str>,
 ) -> String {
+    let locale = crate::modules::config::get_user_config().language;
+    let footer_hint = crate::modules::i18n::localized_oauth_text(&locale, "success_hint");
+    let html_lang = if locale.trim().is_empty() { "en" } else { locale.trim() };
     format!(
         r#"<!doctype html>
-<html lang="zh-CN">
+<html lang="{html_lang}">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Trae OAuth - Cockpit Tools</title>
+  <title>Trae OAuth - Orivanta</title>
   <style>
     :root {{
       color-scheme: dark;
@@ -1405,47 +1408,61 @@ fn callback_page_html(
 </head>
 <body>
   <main class="card">
-    <div class="brand"><span class="mark">✓</span><span>Cockpit Tools</span></div>
+    <div class="brand"><span class="mark">✓</span><span>Orivanta</span></div>
     <div class="status {tone}">{badge}</div>
     <h1>{title}</h1>
     <p id="hint">{message}</p>
-    <div class="foot">完成后可以关闭此页面，回到 Cockpit Tools 继续操作。</div>
+    <div class="foot">{footer_hint}</div>
   </main>
   {script}
 </body>
 </html>"#,
+        html_lang = escape_html(html_lang),
         tone = tone,
         badge = escape_html(badge),
         title = escape_html(title),
         message = escape_html(message),
+        footer_hint = escape_html(footer_hint),
         script = script.unwrap_or("")
     )
 }
 
 fn callback_success_html() -> String {
+    let locale = crate::modules::config::get_user_config().language;
     callback_page_html(
         "success",
-        "授权成功",
-        "Trae 登录回调已完成",
-        "授权结果已经传回本机服务。",
+        crate::modules::i18n::localized_oauth_text(&locale, "success_title"),
+        crate::modules::i18n::localized_oauth_text(&locale, "trae_callback_done"),
+        crate::modules::i18n::localized_oauth_text(&locale, "success_hint"),
         None,
     )
 }
 
 fn callback_pending_html() -> String {
+    let locale = crate::modules::config::get_user_config().language;
+    let missing_hint = crate::modules::i18n::localized_oauth_text(&locale, "missing_params_hint")
+        .replace('\'', "\\'");
+    let script = format!(
+        r#"<script>(function(){{if(window.location.hash&&window.location.hash.length>1){{var hash=window.location.hash.slice(1);var target=window.location.origin+window.location.pathname+'?'+hash;window.location.replace(target);return;}}document.getElementById('hint').textContent='{missing_hint}';}})();</script>"#,
+    );
     callback_page_html(
         "pending",
-        "正在处理",
-        "正在解析授权结果",
-        "请稍候，页面将自动完成回调。",
-        Some(
-            r#"<script>(function(){if(window.location.hash&&window.location.hash.length>1){var hash=window.location.hash.slice(1);var target=window.location.origin+window.location.pathname+'?'+hash;window.location.replace(target);return;}document.getElementById('hint').textContent='未检测到授权参数，请完成登录后重试。';})();</script>"#,
-        ),
+        crate::modules::i18n::localized_oauth_text(&locale, "pending_title"),
+        crate::modules::i18n::localized_oauth_text(&locale, "pending_heading"),
+        crate::modules::i18n::localized_oauth_text(&locale, "pending_hint"),
+        Some(&script),
     )
 }
 
 fn callback_failure_html(message: &str) -> String {
-    callback_page_html("failure", "授权失败", "Trae 登录回调失败", message, None)
+    let locale = crate::modules::config::get_user_config().language;
+    callback_page_html(
+        "failure",
+        crate::modules::i18n::localized_oauth_text(&locale, "fail_title"),
+        crate::modules::i18n::localized_oauth_text(&locale, "trae_callback_failed"),
+        message,
+        None,
+    )
 }
 
 fn callback_html_response(body: String, status: StatusCode) -> Response<std::io::Cursor<Vec<u8>>> {
