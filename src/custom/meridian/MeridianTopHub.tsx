@@ -46,7 +46,7 @@ export function MeridianTopHub({
   onToggleTheme,
   onOpenLogViewer,
   onSwitchToLegacyShell,
-  easterEggClickCount,
+  easterEggClickCount: _easterEggClickCount,
   onEasterEggTriggerClick,
   hasBreakoutSession,
   updateActionState,
@@ -90,7 +90,13 @@ export function MeridianTopHub({
         <button
           type="button"
           className={`meridian-brand-btn${hasBreakoutSession ? ' is-breakout-active' : ''}`}
-          onClick={onEasterEggTriggerClick}
+          onClick={() => {
+            if (hasBreakoutSession) {
+              onEasterEggTriggerClick();
+              return;
+            }
+            onSelectWorkspace('overview');
+          }}
           aria-label={hasBreakoutSession ? t('breakout.resumeGameNav') : APP_DISPLAY_NAME}
           title={hasBreakoutSession ? t('breakout.resumeGameNav') : APP_DISPLAY_NAME}
         >
@@ -98,9 +104,6 @@ export function MeridianTopHub({
             <img className="meridian-brand-mark" src="/orivanta.png" alt="" />
           </span>
           <span className="meridian-brand-name">{APP_DISPLAY_NAME}</span>
-          {!hasBreakoutSession && easterEggClickCount > 0 ? (
-            <span className="meridian-brand-badge">{easterEggClickCount}</span>
-          ) : null}
         </button>
 
         <nav

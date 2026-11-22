@@ -55,7 +55,9 @@ export function MeridianControlHorizon({
       <div className="meridian-horizon-header">
         <div>
           <h2 className="meridian-horizon-title">{t('dashboard.title')}</h2>
-          <p className="meridian-horizon-subtitle">{t('dashboard.summary.desc')}</p>
+          <p className="meridian-horizon-subtitle">
+            {metrics.activeProvidersCount} / {metrics.totalVisibleProviders} · {t('dashboard.stats.providers')}
+          </p>
         </div>
 
         <div className="meridian-view-segmented" role="group" aria-label={t('dashboard.summary.label')}>

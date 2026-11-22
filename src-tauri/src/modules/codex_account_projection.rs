@@ -242,7 +242,10 @@ pub(crate) fn codex_keychain_entry_exists_for_dir(base_dir: &Path) -> bool {
     {
         let _ = base_dir;
     }
-    false
+    #[cfg(not(target_os = "windows"))]
+    {
+        false
+    }
 }
 
 /// 删除指定 profile 目录对应的官方钥匙串条目（macOS）。

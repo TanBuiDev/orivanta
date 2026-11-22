@@ -1,4 +1,4 @@
-use super::{resolve_ws_switch_target, WsMessage, WsSwitchTarget};
+use super::{is_allowed_ws_origin, resolve_ws_switch_target, WsMessage, WsSwitchTarget};
 
 #[test]
 fn legacy_switch_payload_keeps_ide_target_and_omits_new_fields() {
@@ -79,4 +79,16 @@ fn desktop_payload_deserializes_explicit_no_launch() {
             launch_on_switch: false
         }
     );
+}
+
+#[test]
+fn ws_origin_policy_allows_extensions_and_rejects_web_origins() {
+    assert!(is_allowed_ws_origin(None));
+    assert!(is_allowed_ws_origin(Some("vscode-webview://12345")));
+    assert!(is_allowed_ws_origin(Some("vscode-file://vscode-app")));
+    assert!(is_allowed_ws_origin(Some("tauri://localhost")));
+    assert!(is_allowed_ws_origin(Some("https://tauri.localhost")));
+    assert!(!is_allowed_ws_origin(Some("https://evil.example")));
+    assert!(!is_allowed_ws_origin(Some("http://localhost:1470")));
+    assert!(!is_allowed_ws_origin(Some("null")));
 }

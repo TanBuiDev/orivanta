@@ -164,6 +164,18 @@ export function MeridianAccountExplorer({
             onSelectRow={onSelectAccount}
             emptyMessage={emptyMessage}
           />
+
+          {rows.length === 0 ? (
+            <div className="meridian-empty-actions">
+              <button
+                type="button"
+                className="meridian-btn-primary"
+                onClick={() => setViewMode('controller')}
+              >
+                {t('accounts.columns.actions')}
+              </button>
+            </div>
+          ) : null}
         </div>
       ) : null}
 

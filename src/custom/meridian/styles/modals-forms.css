@@ -24,8 +24,7 @@
   box-shadow: var(--meridian-shadow-md);
 }
 
-.modal.modal-lg,
-.modal-content.modal-lg {
+:where(.modal.modal-lg, .modal-content.modal-lg) {
   max-width: min(820px, calc(100vw - 32px));
 }
 

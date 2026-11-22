@@ -9,6 +9,7 @@ impl Drop for KeyConcurrencyGuard {
     }
 }
 
+#[allow(deprecated)]
 fn acquire_key_concurrency(
     key: &CodexLocalAccessApiKey,
 ) -> Result<Arc<dyn Send + Sync>, native_contract::ServiceError> {
