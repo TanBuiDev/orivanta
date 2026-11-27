@@ -1840,7 +1840,12 @@ export function QuickSettingsPopover({
 
   const overlayContent = isOpen ? (
     <div className="qs-overlay">
-      <div className={`qs-modal qs-modal--${type}`} ref={modalRef}>
+      <div
+        className={`qs-modal qs-modal--${type}`}
+        ref={modalRef}
+        // A parent menu's document listener would treat this portal as an outside press.
+        onPointerDown={(event) => event.stopPropagation()}
+      >
         <div className="qs-header">
           <span className="qs-title">{getTitle()}</span>
           <button className="qs-close" onClick={() => setIsOpen(false)} aria-label={t('common.close')}>
