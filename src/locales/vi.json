@@ -467,7 +467,16 @@
         "clearLogs": "Xóa",
         "historyLoadFailed": "Đọc lịch sử điểm danh tự động thất bại: {{message}}",
         "historyLoading": "Đang đọc lịch sử điểm danh tự động...",
-        "noHistory": "Không có lịch sử điểm danh tự động trong 30 ngày gần đây"
+        "noHistory": "Không có lịch sử điểm danh tự động trong 30 ngày gần đây",
+        "durationMs": "{{value}} mili giây",
+        "durationSec": "{{value}} giây",
+        "durationTitle": "Tổng thời gian điểm danh",
+        "statusSuccessCount": "Thành công ({{done}}/{{total}})",
+        "statusPartialCount": "Một phần ({{done}}/{{total}})",
+        "statusIncomplete": "Chưa hoàn tất",
+        "detailSuccess": "Điểm danh thành công",
+        "detailAlreadyChecked": "Đã nhận hôm nay",
+        "detailFailed": "Lỗi điểm danh"
       },
       "addAccount": "Thêm tài khoản",
       "columns": {
@@ -1304,7 +1313,7 @@
       "trayIconStyleDesc": "Chọn biểu tượng đơn sắc của hệ thống hoặc biểu tượng app gốc có màu",
       "trayIconStyleTemplate": "Biểu tượng đơn sắc",
       "trayIconStyleColor": "Biểu tượng màu",
-      "menuBarLeftClick": "Thao tác nhấp chuột trái vào biểu tượng thanh menu",
+      "menuBarLeftClick": "Nhấp trái trên thanh menu",
       "menuBarLeftClickMenu": "Mở menu hạn mức",
       "menuBarLeftClickWindow": "Mở cửa sổ chính",
       "floatingCardStartup": "Hiển thị thẻ nổi khi khởi động",
@@ -1565,7 +1574,6 @@
       "webdavAllowedDomainsDesc": "Cách nhau bằng dấu phẩy; trống = không giới hạn",
       "claudeQuotaDisplayRemaining": "Claude hiển thị % còn lại",
       "claudeQuotaDisplayRemainingDesc": "Mặc định % đã dùng. Bật = % còn lại. Tự chuyển và cảnh báo vẫn theo đã dùng.",
-      "menuBarLeftClick": "Nhấp trái trên thanh menu",
       "menuBarLeftClickDesc": "Nhấp phải luôn mở menu hạn mức.",
       "menuBarLeftClickQuotaMenu": "Menu hạn mức",
       "menuBarLeftClickMainWindow": "Cửa sổ chính",
@@ -1604,11 +1612,7 @@
         "nativePredictionsDesc": "Mặc định bật. Gợi ý sử dụng nhà cung cấp API và mô hình của cuộc trò chuyện hiện tại, làm tăng mức sử dụng API. Sau khi thay đổi cài đặt, hãy khởi động lại các phiên bản Codex bị ảnh hưởng và giữ Cockpit Tools chạy."
       },
       "timeDisplayMode": "Hiển thị thời gian",
-      "timeDisplayModeDesc": "Thời gian trên thẻ và danh sách tài khoản. Mặc định là thời gian chuyển tài khoản",
-      "menuBarLeftClick": "Nhấp trái trên thanh menu",
-      "menuBarLeftClickDesc": "Nhấp phải luôn mở menu hạn mức.",
-      "menuBarLeftClickQuotaMenu": "Menu hạn mức",
-      "menuBarLeftClickMainWindow": "Cửa sổ chính"
+      "timeDisplayModeDesc": "Thời gian trên thẻ và danh sách tài khoản. Mặc định là thời gian chuyển tài khoản"
     },
     "network": {
       "apiTitle": "API Antigravity Cockpit",
@@ -1839,6 +1843,9 @@
         "codexTopLayoutImportFailed": "Các thiết lập khác đã được nhập nhưng không thể lưu bố cục thẻ. Hãy thử nhập lại.",
         "platformLayoutImportFailed": "Một số cài đặt có thể đã được nhập. Không lưu được bố cục nền tảng. Hãy thử nhập lại.",
         "unsupportedVersion": "Phiên bản ứng dụng này không hỗ trợ phiên bản gói đó"
+      },
+      "webdav": {
+        "ancestorsHint": "Gợi ý: Thư mục cha không tồn tại. Nếu dùng dịch vụ WebDAV không cho tạo thư mục trực tiếp ở thư mục gốc, hãy kiểm tra “Thư mục từ xa” trỏ tới thư mục đã có (ví dụ “MyDrive/orivanta”) hoặc tạo sẵn thư mục “orivanta” trên web trước."
       }
     },
     "webdav": {
@@ -2081,7 +2088,8 @@
         "empty": "Thẻ không được để trống",
         "tooLong": "Thẻ không được dài quá {{max}} ký tự",
         "duplicate": "Thẻ đã tồn tại",
-        "tooMany": "Bạn chỉ có thể thêm tối đa {{max}} thẻ"
+        "tooMany": "Bạn chỉ có thể thêm tối đa {{max}} thẻ",
+        "globalRenameFailed": "Đổi tên thẻ toàn cục thất bại"
       },
       "notesLabel": "Ghi chú",
       "notesPlaceholder": "Nhập ghi chú. Để trống để xóa",
@@ -6651,6 +6659,10 @@
       "legacyReasonQuota": "Hạn mức thấp",
       "legacyReasonManual": "Đặt lại thủ công",
       "legacyReasonCheck": "Kiểm tra nền"
+    },
+    "modelRouting": {
+      "providerModelsCount": "{{name}} · {{count}} mô hình",
+      "providerModelsUnfetched": "{{name}} · Chưa lấy danh sách"
     }
   },
   "githubCopilot": {
@@ -7642,6 +7654,14 @@
     },
     "quota": {
       "usedOfTotal": "{{used}} / {{total}}​"
+    },
+    "packages": {
+      "enterprise": "Bản Doanh nghiệp",
+      "extra": "Gói bổ sung",
+      "activity": "Gói quà sự kiện",
+      "trial": "Gói trải nghiệm cơ bản",
+      "pro": "Gói Pro",
+      "basic": "Gói cơ bản"
     }
   },
   "qoder": {
@@ -8075,7 +8095,8 @@
       "until": "{{model}} bị giới hạn ở lần thử trước, đặt lại {{time}}",
       "unavailable": "{{model}} bị giới hạn ở lần thử trước",
       "failed": "Lần thử trước của {{model}} thất bại"
-    }
+    },
+    "growthCenterWindowTitle": "Trung tâm phát triển WorkBuddy - {{email}}"
   },
   "minimaxCode": {
     "credentialRefresh": {
@@ -8408,44 +8429,44 @@
     "lockedPlatform": "Nền tảng đã bị khóa theo instance"
   },
   "twoFactorAuth": {
-    "pageTitle": "2FA Query [vi]",
-    "pageDescNew": "Enter or paste a 2FA Base32 secret to instantly generate a token. The system automatically corrects and removes non-standard characters. [vi]",
-    "panelQuery": "Workspace (Query Panel) [vi]",
-    "inputSecretPlaceholder": "Paste 2FA Secret here (e.g. JBSWY3DPEHPK3PXP) [vi]",
-    "inputRemarkPlaceholder": "[Optional] Set a remark name for this secret [vi]",
-    "btnQuery": "Query [vi]",
-    "btnSaveToFavorites": "Save to List [vi]",
-    "refreshInSeconds": "Refresh in {{time}}s [vi]",
-    "emptyQueryData": "No query data yet [vi]",
-    "invalidSecretFormat": "Invalid secret format detected [vi]",
-    "tabSaved": "★ Saved [vi]",
-    "tabHistory": "Recent Queries [vi]",
-    "btnImport": "Import [vi]",
-    "btnExport": "Export [vi]",
-    "btnClear": "Clear [vi]",
-    "tableRemark": "Remark [vi]",
-    "tableSecret": "Secret [vi]",
-    "tableCode": "Code [vi]",
-    "tableAddedTime": "Added Time [vi]",
-    "tableQueryTime": "Query Time [vi]",
-    "tableActions": "Actions [vi]",
-    "emptyHistory": "No query history [vi]",
-    "emptySaved": "No saved 2FA records yet [vi]",
-    "invalidSecretVal": "Invalid Secret [vi]",
-    "actionCopy": "Copy Code [vi]",
-    "actionReload": "Reload into Query Data [vi]",
-    "actionDelete": "Delete [vi]",
-    "confirmDeleteSavedTitle": "Delete Confirmation [vi]",
-    "confirmDeleteSavedMsg": "Are you sure you want to permanently delete \n{{secret}}\n? [vi]",
-    "confirmDeleteSavedFallback": "Are you sure you want to permanently delete this secret? [vi]",
-    "confirmDeleteHistoryTitle": "Delete History [vi]",
-    "confirmDeleteHistoryMsg": "Are you sure you want to delete the query history for \n{{secret}}\n? [vi]",
-    "confirmDeleteHistoryFallback": "Are you sure you want to delete this query history? [vi]",
-    "confirmClearAllTitle": "Clear History [vi]",
-    "confirmClearAllMsg": "Are you sure you want to clear all recent query history? [vi]",
-    "importErrorMsg": "Import failed. Please ensure the file format is a valid exported JSON array. [vi]",
-    "btnImportTitle": "Import Local JSON Backup [vi]",
-    "btnExportTitle": "Export Saved as JSON [vi]"
+    "pageTitle": "Tra cứu 2FA",
+    "pageDescNew": "Nhập hoặc dán khóa bí mật 2FA Base32 để tạo mã xác thực tức thì. Hệ thống tự động chuẩn hóa và loại bỏ ký tự không hợp lệ.",
+    "panelQuery": "Bảng tra cứu",
+    "inputSecretPlaceholder": "Dán khóa bí mật 2FA tại đây (ví dụ: JBSWY3DPEHPK3PXP)",
+    "inputRemarkPlaceholder": "[Tùy chọn] Đặt tên ghi chú cho khóa bí mật này",
+    "btnQuery": "Tra cứu",
+    "btnSaveToFavorites": "Lưu vào danh sách",
+    "refreshInSeconds": "Làm mới sau {{time}} giây",
+    "emptyQueryData": "Chưa có dữ liệu tra cứu",
+    "invalidSecretFormat": "Định dạng khóa bí mật không hợp lệ",
+    "tabSaved": "★ Đã lưu",
+    "tabHistory": "Tra cứu gần đây",
+    "btnImport": "Nhập",
+    "btnExport": "Xuất",
+    "btnClear": "Xóa lịch sử",
+    "tableRemark": "Ghi chú",
+    "tableSecret": "Khóa bí mật",
+    "tableCode": "Mã động",
+    "tableAddedTime": "Thời gian thêm",
+    "tableQueryTime": "Thời gian tra cứu",
+    "tableActions": "Thao tác",
+    "emptyHistory": "Chưa có lịch sử tra cứu",
+    "emptySaved": "Chưa có bản ghi 2FA nào được lưu",
+    "invalidSecretVal": "Khóa không hợp lệ",
+    "actionCopy": "Sao chép mã",
+    "actionReload": "Nạp lại vào ô tra cứu",
+    "actionDelete": "Xóa",
+    "confirmDeleteSavedTitle": "Xác nhận xóa",
+    "confirmDeleteSavedMsg": "Bạn có chắc muốn xóa vĩnh viễn\n{{secret}}\nkhông?",
+    "confirmDeleteSavedFallback": "Bạn có chắc muốn xóa vĩnh viễn khóa bí mật này không?",
+    "confirmDeleteHistoryTitle": "Xóa lịch sử",
+    "confirmDeleteHistoryMsg": "Bạn có chắc muốn xóa lịch sử tra cứu của\n{{secret}}\nkhông?",
+    "confirmDeleteHistoryFallback": "Bạn có chắc muốn xóa lịch sử tra cứu này không?",
+    "confirmClearAllTitle": "Xóa toàn bộ lịch sử",
+    "confirmClearAllMsg": "Bạn có chắc muốn xóa toàn bộ lịch sử tra cứu gần đây không?",
+    "importErrorMsg": "Nhập thất bại. Vui lòng đảm bảo tệp là mảng JSON hợp lệ đã xuất.",
+    "btnImportTitle": "Nhập bản sao lưu JSON cục bộ",
+    "btnExportTitle": "Xuất danh sách đã lưu ra JSON"
   },
   "mfaVault": {
     "checkpointAvailable": "Không tìm thấy tệp kho 2FA. Bản sao lưu cục bộ sẽ được kiểm tra trước khi khôi phục. Các thay đổi sau lần sao lưu có thể bị thiếu.",
@@ -9554,7 +9575,14 @@
       "sessions": "Phiên",
       "turns": "Lượt",
       "total": "Tổng cộng",
-      "updatedAt": "Cập nhật"
+      "updatedAt": "Cập nhật",
+      "input": "Đầu vào",
+      "thinking": "Suy luận",
+      "output": "Đầu ra",
+      "cache": "Bộ đệm",
+      "clearFilters": "Xóa lọc",
+      "sourceDetails": "Nguồn dữ liệu & Chi tiết quét",
+      "activeFilters": "Đang lọc"
     },
     "pagination": {
       "info": "Trang {{page}} / {{totalPages}} ({{totalItems}} phiên)"
@@ -9573,6 +9601,75 @@
     "errors": {
       "loadFailed": "Không thể tải thống kê token: {{error}}",
       "syncFailed": "Quét dữ liệu token thất bại: {{error}}"
+    }
+  },
+  "oauthCallback": {
+    "successTitle": "Xác thực thành công!",
+    "successHint": "Bạn có thể đóng cửa sổ này và quay lại Orivanta.",
+    "failTitle": "Xác thực thất bại",
+    "pendingTitle": "Đang xử lý",
+    "pendingHeading": "Đang xử lý kết quả xác thực",
+    "pendingHint": "Vui lòng chờ, trang sẽ tự động hoàn tất.",
+    "missingParamsHint": "Không tìm thấy tham số xác thực. Vui lòng đăng nhập lại và thử lại.",
+    "traeCallbackDone": "Đã hoàn tất đăng nhập Trae",
+    "traeCallbackFailed": "Đăng nhập Trae thất bại",
+    "errReadRequest": "Không đọc được yêu cầu phản hồi. Vui lòng quay lại Orivanta và thử lại.",
+    "errInvalidRequest": "Định dạng yêu cầu phản hồi không hợp lệ. Vui lòng quay lại Orivanta và thử lại.",
+    "errInvalidUrl": "Không phân tích được URL phản hồi. Vui lòng quay lại Orivanta và thử lại.",
+    "errMissingCode": "Không nhận được mã xác thực (code). Vui lòng quay lại Orivanta và thử lại.",
+    "errMissingState": "Không nhận được trạng thái xác thực (state). Vui lòng quay lại Orivanta và thử lại.",
+    "errStateMismatch": "Xác minh trạng thái thất bại. Vui lòng quay lại Orivanta và thử lại.",
+    "errTimeout": "Hết thời gian chờ phản hồi OAuth, vui lòng thử lại.",
+    "errMissingRefreshToken": "Không nhận được Refresh Token.\n\nNguyên nhân có thể: Bạn đã cấp quyền cho ứng dụng này trước đây.\n\nCách khắc phục:\n1. Truy cập https://myaccount.google.com/permissions\n2. Thu hồi quyền truy cập của Orivanta / Antigravity Tools\n3. Quay lại và thêm tài khoản lại"
+  },
+  "notifications": {
+    "wakeupConfirm": {
+      "title": "Xác nhận tác vụ đánh thức",
+      "body": "Tác vụ: {{task}}\nTài khoản: {{account}}\nMô hình: {{model}}\nNhấp để xác nhận đánh thức"
+    },
+    "codexGatewayDown": {
+      "title": "Dịch vụ định tuyến Codex cục bộ không khả dụng",
+      "body": "Dịch vụ định tuyến cục bộ khôi phục thất bại liên tiếp và đã khôi phục về cấu hình chính thức. Vui lòng mở Orivanta để kiểm tra. ({{error}})"
+    }
+  },
+  "webReport": {
+    "generatedAt": "Thời điểm tạo",
+    "dataCollectedAt": "Thời điểm thu thập",
+    "service": "Dịch vụ",
+    "account": "Tài khoản",
+    "metric": "Chỉ số",
+    "used": "Đã dùng",
+    "remaining": "Còn lại",
+    "status": "Trạng thái",
+    "note": "Ghi chú"
+  },
+  "meridian": {
+    "overview": {
+      "nearestReset": "Đặt lại gần nhất",
+      "activeSpotlight": "Tài khoản đang hoạt động",
+      "readyStandby": "Tài khoản dự phòng sẵn sàng",
+      "allHealthy": "Mọi tài khoản đều ổn định",
+      "tabHealth": "Hạn mức & Sức khỏe",
+      "tabTokens": "Thống kê Token",
+      "systemSummary": "Tóm tắt hệ thống",
+      "switchNow": "Chuyển ngay"
+    },
+    "accounts": {
+      "compactList": "Danh sách gọn",
+      "fullManager": "Quản lý đầy đủ",
+      "moreTools": "Công cụ khác",
+      "switchAccount": "Đổi tài khoản",
+      "showTokenStrip": "Hiện Token cục bộ",
+      "hideTokenStrip": "Ẩn Token cục bộ"
+    },
+    "tools": {
+      "title": "Công cụ",
+      "subtitle": "2FA, tự động hóa và tiện ích hệ thống"
+    },
+    "settings": {
+      "searchPlaceholder": "Tìm kiếm cài đặt…",
+      "hiddenPlatforms": "Nền tảng đang ẩn",
+      "noMatches": "Không tìm thấy cài đặt phù hợp"
     }
   }
 }

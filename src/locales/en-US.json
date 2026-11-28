@@ -479,7 +479,16 @@
         "clearLogs": "Clear",
         "historyLoadFailed": "Failed to load auto check-in records: {{message}}",
         "historyLoading": "Loading auto check-in records...",
-        "noHistory": "No auto check-in records in the last 30 days"
+        "noHistory": "No auto check-in records in the last 30 days",
+        "durationMs": "{{value}} ms",
+        "durationSec": "{{value}} s",
+        "durationTitle": "Total check-in duration",
+        "statusSuccessCount": "Success ({{done}}/{{total}})",
+        "statusPartialCount": "Partial ({{done}}/{{total}})",
+        "statusIncomplete": "Incomplete",
+        "detailSuccess": "Checked in",
+        "detailAlreadyChecked": "Claimed today",
+        "detailFailed": "Check-in failed"
       },
       "addAccount": "Add Account",
       "columns": {
@@ -1547,7 +1556,7 @@
       "trayIconStyleDesc": "Choose the system template icon or the original color app icon",
       "trayIconStyleTemplate": "Template icon",
       "trayIconStyleColor": "Color icon",
-      "menuBarLeftClick": "Menu bar icon left-click action",
+      "menuBarLeftClick": "Menu bar left click",
       "menuBarLeftClickMenu": "Open quota menu",
       "menuBarLeftClickWindow": "Open main window",
       "floatingCardStartup": "Show floating card on startup",
@@ -1801,7 +1810,6 @@
       "webdavAllowedDomainsDesc": "Comma-separated; empty = no limit. Host must match when set",
       "claudeQuotaDisplayRemaining": "Claude quota as remaining %",
       "claudeQuotaDisplayRemainingDesc": "Default shows used percentage; enable to show remaining. Auto-switch and alerts still use used ratio.",
-      "menuBarLeftClick": "Menu bar left click",
       "menuBarLeftClickDesc": "Right-click always opens the quota menu.",
       "menuBarLeftClickQuotaMenu": "Quota menu",
       "menuBarLeftClickMainWindow": "Main window",
@@ -1840,11 +1848,7 @@
         "nativePredictionsDesc": "On by default. Suggestions use your current conversation’s API provider and model and incur additional API usage. After changing this setting, restart the affected Codex instances and keep Cockpit Tools running."
       },
       "timeDisplayMode": "Time display",
-      "timeDisplayModeDesc": "What to show in the time area of account cards/lists (default: switch time)",
-      "menuBarLeftClick": "Menu bar left click",
-      "menuBarLeftClickDesc": "Right-click always opens the quota menu.",
-      "menuBarLeftClickQuotaMenu": "Quota menu",
-      "menuBarLeftClickMainWindow": "Main window"
+      "timeDisplayModeDesc": "What to show in the time area of account cards/lists (default: switch time)"
     },
     "tabs": {
       "general": "General",
@@ -2009,6 +2013,9 @@
         "codexTopLayoutImportFailed": "Other settings were imported, but the tab layout could not be saved. Retry the import.",
         "platformLayoutImportFailed": "Some settings may have been imported. The platform layout could not be saved. Retry the import.",
         "unsupportedVersion": "This app version does not support that bundle version"
+      },
+      "webdav": {
+        "ancestorsHint": "Hint: Ancestor directory does not exist. For WebDAV services like Jianguoyun that disallow creating folders at root, verify your Remote Directory points to an existing folder (e.g., \"MyDrive/orivanta\"), or create the \"orivanta\" folder on the web first."
       }
     },
     "network": {
@@ -2323,7 +2330,8 @@
         "empty": "Tag cannot be empty",
         "tooLong": "Tag must be no longer than {{max}} characters",
         "duplicate": "Tag already exists",
-        "tooMany": "You can add up to {{max}} tags"
+        "tooMany": "You can add up to {{max}} tags",
+        "globalRenameFailed": "Global tag rename failed"
       },
       "notesLabel": "Notes",
       "notesPlaceholder": "Enter notes. Leave empty to clear",
@@ -6893,6 +6901,10 @@
       "legacyReasonQuota": "Low quota",
       "legacyReasonManual": "Manual reset",
       "legacyReasonCheck": "Background check"
+    },
+    "modelRouting": {
+      "providerModelsCount": "{{name}} · {{count}} models",
+      "providerModelsUnfetched": "{{name}} · Not fetched"
     }
   },
   "codebuddy": {
@@ -7018,7 +7030,15 @@
     "oauthSuccessCloseNowLabel": "Close WebView",
     "oauthSuccessCloseLaterLabel": "Later",
     "oauthSuccessCloseNowStatus": "✅ Account added. Closing window...",
-    "oauthSuccessCloseLaterStatus": "✅ Account added. This WebView stays open."
+    "oauthSuccessCloseLaterStatus": "✅ Account added. This WebView stays open.",
+    "packages": {
+      "enterprise": "Enterprise",
+      "extra": "Extra Pack",
+      "activity": "Promo Bonus Pack",
+      "trial": "Starter Trial Pack",
+      "pro": "Pro Subscription",
+      "basic": "Base Pack"
+    }
   },
   "githubCopilot": {
     "title": "GitHub Copilot Account",
@@ -8445,7 +8465,8 @@
       "until": "{{model}} was limited at last probe, resets {{time}}",
       "unavailable": "{{model}} was limited at last probe",
       "failed": "Last probe of {{model}} failed"
-    }
+    },
+    "growthCenterWindowTitle": "WorkBuddy Growth Center - {{email}}"
   },
   "minimaxCode": {
     "credentialRefresh": {
@@ -9554,7 +9575,14 @@
       "sessions": "Sessions",
       "turns": "Turns",
       "total": "Total",
-      "updatedAt": "Updated"
+      "updatedAt": "Updated",
+      "input": "Input",
+      "thinking": "Thinking",
+      "output": "Output",
+      "cache": "Cache",
+      "clearFilters": "Clear filters",
+      "sourceDetails": "Data Source & Scan Details",
+      "activeFilters": "Active filters"
     },
     "pagination": {
       "info": "Page {{page}} / {{totalPages}} ({{totalItems}} sessions)"
@@ -9573,6 +9601,75 @@
     "errors": {
       "loadFailed": "Failed to load token usage: {{error}}",
       "syncFailed": "Failed to scan token usage: {{error}}"
+    }
+  },
+  "oauthCallback": {
+    "successTitle": "Authorization Successful!",
+    "successHint": "You can close this window and return to Orivanta.",
+    "failTitle": "Authorization Failed",
+    "pendingTitle": "Processing",
+    "pendingHeading": "Processing authorization result",
+    "pendingHint": "Please wait while the callback completes.",
+    "missingParamsHint": "Authorization parameters missing. Please sign in and try again.",
+    "traeCallbackDone": "Trae sign-in callback completed",
+    "traeCallbackFailed": "Trae sign-in callback failed",
+    "errReadRequest": "Failed to read callback request. Please return to Orivanta and try again.",
+    "errInvalidRequest": "Invalid callback request format. Please return to Orivanta and try again.",
+    "errInvalidUrl": "Failed to parse callback URL. Please return to Orivanta and try again.",
+    "errMissingCode": "Missing authorization code. Please return to Orivanta and try again.",
+    "errMissingState": "Missing authorization state. Please return to Orivanta and try again.",
+    "errStateMismatch": "Authorization state verification failed. Please return to Orivanta and try again.",
+    "errTimeout": "OAuth callback timed out. Please try again.",
+    "errMissingRefreshToken": "Refresh Token was not returned.\n\nPossible reason: You previously authorized this app.\n\nHow to fix:\n1. Visit https://myaccount.google.com/permissions\n2. Revoke access for Orivanta / Antigravity Tools\n3. Try adding the account again"
+  },
+  "notifications": {
+    "wakeupConfirm": {
+      "title": "Wakeup Task Confirmation",
+      "body": "Task: {{task}}\nAccount: {{account}}\nModel: {{model}}\nClick to confirm wakeup"
+    },
+    "codexGatewayDown": {
+      "title": "Codex Local Gateway Unavailable",
+      "body": "The local gateway failed to recover after consecutive attempts and was reset to the official config. Please open Orivanta to check. ({{error}})"
+    }
+  },
+  "webReport": {
+    "generatedAt": "Generated at",
+    "dataCollectedAt": "Data collected at",
+    "service": "Service",
+    "account": "Account",
+    "metric": "Metric",
+    "used": "Used",
+    "remaining": "Remaining",
+    "status": "Status",
+    "note": "Note"
+  },
+  "meridian": {
+    "overview": {
+      "nearestReset": "Nearest Reset",
+      "activeSpotlight": "Active Account Quota",
+      "readyStandby": "Ready Standby Accounts",
+      "allHealthy": "All accounts healthy",
+      "tabHealth": "Quota & Health",
+      "tabTokens": "Token Analytics",
+      "systemSummary": "System Summary",
+      "switchNow": "Switch Now"
+    },
+    "accounts": {
+      "compactList": "Compact List",
+      "fullManager": "Full Manager",
+      "moreTools": "More Tools",
+      "switchAccount": "Switch",
+      "showTokenStrip": "Show Local Tokens",
+      "hideTokenStrip": "Hide Local Tokens"
+    },
+    "tools": {
+      "title": "Tools",
+      "subtitle": "2FA, automation, and system utilities"
+    },
+    "settings": {
+      "searchPlaceholder": "Search settings…",
+      "hiddenPlatforms": "Hidden Platforms",
+      "noMatches": "No matching settings found"
     }
   }
 }

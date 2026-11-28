@@ -246,6 +246,12 @@
   color: var(--meridian-text);
 }
 
+.meridian-hub-icon-btn.is-active {
+  background: var(--meridian-brand-soft);
+  border-color: var(--meridian-brand);
+  color: var(--meridian-brand);
+}
+
 .meridian-hub-pill-btn {
   display: inline-flex;
   align-items: center;

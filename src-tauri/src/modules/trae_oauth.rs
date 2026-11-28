@@ -1422,7 +1422,7 @@ fn callback_page_html(
         badge = escape_html(badge),
         title = escape_html(title),
         message = escape_html(message),
-        footer_hint = escape_html(footer_hint),
+        footer_hint = escape_html(&footer_hint),
         script = script.unwrap_or("")
     )
 }
@@ -1431,9 +1431,9 @@ fn callback_success_html() -> String {
     let locale = crate::modules::config::get_user_config().language;
     callback_page_html(
         "success",
-        crate::modules::i18n::localized_oauth_text(&locale, "success_title"),
-        crate::modules::i18n::localized_oauth_text(&locale, "trae_callback_done"),
-        crate::modules::i18n::localized_oauth_text(&locale, "success_hint"),
+        &crate::modules::i18n::localized_oauth_text(&locale, "success_title"),
+        &crate::modules::i18n::localized_oauth_text(&locale, "trae_callback_done"),
+        &crate::modules::i18n::localized_oauth_text(&locale, "success_hint"),
         None,
     )
 }
@@ -1447,9 +1447,9 @@ fn callback_pending_html() -> String {
     );
     callback_page_html(
         "pending",
-        crate::modules::i18n::localized_oauth_text(&locale, "pending_title"),
-        crate::modules::i18n::localized_oauth_text(&locale, "pending_heading"),
-        crate::modules::i18n::localized_oauth_text(&locale, "pending_hint"),
+        &crate::modules::i18n::localized_oauth_text(&locale, "pending_title"),
+        &crate::modules::i18n::localized_oauth_text(&locale, "pending_heading"),
+        &crate::modules::i18n::localized_oauth_text(&locale, "pending_hint"),
         Some(&script),
     )
 }
@@ -1458,8 +1458,8 @@ fn callback_failure_html(message: &str) -> String {
     let locale = crate::modules::config::get_user_config().language;
     callback_page_html(
         "failure",
-        crate::modules::i18n::localized_oauth_text(&locale, "fail_title"),
-        crate::modules::i18n::localized_oauth_text(&locale, "trae_callback_failed"),
+        &crate::modules::i18n::localized_oauth_text(&locale, "fail_title"),
+        &crate::modules::i18n::localized_oauth_text(&locale, "trae_callback_failed"),
         message,
         None,
     )

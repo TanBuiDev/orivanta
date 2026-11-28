@@ -24,7 +24,19 @@
       "externalImport": {
         "checkUpdate": "Xem các bản phát hành Orivanta"
       }
-    }
+    },
+    "apiBudget": {
+      "upgradeRequired": "Cập nhật Orivanta trên máy tính cổng để xem thống kê và lịch sử yêu cầu.",
+      "gatewayName": "Cổng Orivanta",
+      "remote": "Orivanta từ xa"
+    },
+    "codexUsage": {
+      "hostUnavailable": "Orivanta chưa kết nối. Đã tạm dừng làm mới."
+    },
+    "windowsOperation": {
+      "storeLaunchBlockedDescription": "Không thể xác nhận phiên bản cô lập từ cửa hàng đã khởi động thành công. Orivanta không chuyển sang mở tài khoản mặc định. Hãy dò lại đường dẫn ứng dụng rồi thử lại. Nếu vẫn thất bại, hãy sao chép thông tin chẩn đoán hoặc chuyển phiên bản này sang chế độ CLI."
+    },
+    "appName": "Orivanta​"
   },
   "nav": {
     "wakeup": "Tác vụ kích hoạt",
@@ -40,7 +52,7 @@
       "network": "Mạng"
     },
     "about": {
-      "slogan": "Quản lý không gian làm việc AI cá nhân",
+      "slogan": "Từ khởi nguồn đến lợi thế vượt trội.",
       "author": "Tác giả Cockpit Tools",
       "github": "Mã nguồn Cockpit Tools",
       "feedback": "Góp ý về Orivanta",
@@ -51,7 +63,34 @@
       "newVersion": "Đã có phiên bản v{{version}}",
       "viewReleaseHistory": "Ghi chú phát hành Cockpit Tools",
       "releaseHistoryTitle": "Ghi chú phát hành Cockpit Tools",
-      "releaseHistorySectionRemoved": "Đã loại bỏ"
+      "releaseHistorySectionRemoved": "Đã loại bỏ",
+      "appName": "Orivanta​"
+    },
+    "subtitle": "Cá nhân hóa trải nghiệm Orivanta của bạn.",
+    "general": {
+      "dataDirPending": "Sau khi khởi động lại, Orivanta sẽ đọc dữ liệu từ {{path}}.",
+      "dataDirPendingDefault": "Sau khi khởi động lại, Orivanta sẽ dùng thư mục mặc định.",
+      "dataDirEnvironment": "Lần khởi động hiện tại dùng thư mục do COCKPIT_TOOLS_DATA_DIR chỉ định.",
+      "codexAppUiInjectionDesc": "Thanh nhập của Codex liên kết với dịch vụ API hiển thị hạn mức của mô hình đã chọn (hạn mức GPT 5 giờ và theo tuần, số dư DeepSeek hoặc hạn mức Grok), cùng tốc độ đầu ra và tỷ lệ trúng bộ nhớ đệm của hội thoại hiện tại. Hộp thoại có hạn mức, chỉ số hội thoại và thống kê dịch vụ API. Có thể chuyển lịch sử yêu cầu giữa hội thoại hiện tại và toàn dịch vụ, tải thêm hoặc làm mới. Khi không xác định được liên kết hội thoại hoặc thiếu thời gian đo hợp lệ, chỉ số tương ứng hiển thị —. Giữ Orivanta chạy nền; cập nhật hạn mức cần kết nối mạng.",
+      "codexAutomaticSessionRepairDesc": "Chọn có khôi phục chỉ mục phiên và dấu thời gian của tệp lịch sử khi khởi chạy Codex từ Orivanta hoặc đổi nhà cung cấp phiên hay không.",
+      "appAutoLaunch": "Khởi chạy Orivanta khi đăng nhập",
+      "codexAutoRestoreTakeoverOnLaunchDesc": "Khôi phục cấu hình mô hình đang bật và kết nối API còn do Orivanta quản lý khi mở. Giữ kết nối đã sửa thủ công.",
+      "codexEnhancements": {
+        "nativePredictionsDesc": "Mặc định bật. Gợi ý sử dụng nhà cung cấp API và mô hình của cuộc trò chuyện hiện tại, làm tăng mức sử dụng API. Sau khi thay đổi cài đặt, hãy khởi động lại các phiên bản Codex bị ảnh hưởng và giữ Orivanta chạy."
+      }
+    },
+    "network": {
+      "apiTitle": "API Orivanta",
+      "proxyEnabledDesc": "Chèn biến môi trường proxy vào các tiến trình nền tảng được Orivanta quản lý khi khởi chạy."
+    },
+    "transfer": {
+      "backup": {
+        "directoryDesc": "Bản sao lưu theo lịch và ảnh chụp hành vi Orivanta được lưu trong thư mục đã chọn. Bạn có thể chuyển các tệp này sang ổ đĩa khác."
+      }
+    },
+    "webdav": {
+      "remoteDirDesc": "Chỉ các tệp sao lưu Orivanta trong thư mục này mới được quản lý.",
+      "remoteListDesc": "Chỉ hiển thị các tệp JSON và ZIP khớp với tên sao lưu tự động/thủ công của Orivanta."
     }
   },
   "accounts": {
@@ -111,6 +150,152 @@
     "fileCorrupted": {
       "description": "Không thể đọc nội dung tệp {{fileName}} vì tệp bị hỏng.",
       "openFolderFailed": "Không thể mở thư mục: {{error}}"
+    }
+  },
+  "sponsors": {
+    "pageDesc": "Cảm ơn các nhà tài trợ đã hỗ trợ Orivanta.",
+    "defaultDescription": "Cảm ơn bạn đã hỗ trợ Orivanta."
+  },
+  "instances": {
+    "form": {
+      "modelRouting": {
+        "catalogUnavailable": "Orivanta không thể quản lý danh mục mô hình hiển thị của phiên bản này, nên không thể bật định tuyến.",
+        "confirmEnableMessage": "Các yêu cầu mô hình Codex sẽ được định tuyến qua dịch vụ Orivanta cục bộ. Nếu dịch vụ không chạy, cả mô hình đăng ký và bên thứ ba có thể không khả dụng.\n\nBật định tuyến?",
+        "modalTip": "Cả mô hình đăng ký và bên thứ ba đều đi qua dịch vụ định tuyến cục bộ. Vui lòng duy trì Orivanta chạy ngầm. Dịch vụ tự động phục hồi và chuyển về cấu hình chính thức sau nhiều lần thất bại.",
+        "savedForNextLaunch": "Đã lưu. Thay đổi sẽ có hiệu lực vào lần tới khi bạn khởi động Codex qua Orivanta; phiên hiện tại vẫn giữ nguyên."
+      }
+    }
+  },
+  "modals": {
+    "import": {
+      "syncBadge": "Đồng bộ tài khoản plugin Antigravity Orivanta"
+    }
+  },
+  "codex": {
+    "experimentalModelCatalog": {
+      "disabledHint": "Khi tắt, danh mục mô hình do Orivanta quản lý sẽ bị xóa và khả năng hiển thị mô hình chính thức được khôi phục; các mô hình khả dụng phụ thuộc vào quyền của tài khoản chính thức.",
+      "models": {
+        "embeddedFallback": "Không có danh mục mô hình cập nhật. Orivanta đang dùng danh mục tích hợp."
+      }
+    },
+    "launchPreview": {
+      "modelConfigHint": "Cửa sổ ngữ cảnh và ngưỡng nén được ghi theo từng mô hình vào danh mục do Orivanta quản lý."
+    },
+    "oauth": {
+      "reauthEmailChangeHint": "Nếu email đăng nhập đã thay đổi, hãy dùng địa chỉ mới trong trình duyệt. Orivanta cập nhật địa chỉ đã lưu sau khi xác minh đúng người dùng và không gian làm việc."
+    },
+    "exportFormat": {
+      "cockpitTools": "Orivanta​",
+      "agentIdentityCpaUnsupported": "Không thể xuất tài khoản Agent Identity ở định dạng cpa. Hãy dùng Orivanta hoặc sub2api."
+    },
+    "localAccess": {
+      "gatewayErrors": {
+        "authUnavailable": "Hiện không có tài khoản nào có thể định tuyến. Tài khoản có thể đang tạm nghỉ, mất xác thực hoặc bị giới hạn hạn mức. Kiểm tra trạng thái trong dịch vụ API của Orivanta.",
+        "authNotFound": "Chưa cấu hình tài khoản khả dụng trong nhóm tài khoản. Hãy thêm hoặc bật tài khoản trong dịch vụ API của Orivanta."
+      }
+    },
+    "tempLogin": {
+      "desc": "Ứng dụng chính thức mở trình duyệt để đăng nhập và xử lý phản hồi ủy quyền. Orivanta đọc và nhập thông tin xác thực cuối cùng sau khi ứng dụng tạm đóng."
+    },
+    "sessionManager": {
+      "repairModal": {
+        "switchProjectsDeferred": "Thông tin xác thực đã được cập nhật nhưng không thể đồng bộ trạng thái dự án cục bộ hoặc cuộc trò chuyện. Hãy thoát phiên bản Codex liên quan rồi khởi chạy lại từ Orivanta."
+      }
+    },
+    "api": {
+      "modelCatalog": {
+        "launchHint": "Khởi chạy Codex từ Orivanta bằng tài khoản này để áp dụng các thiết lập mô hình đã lưu.",
+        "syncDescription": "Danh sách này được áp dụng khi bạn khởi chạy Codex từ Orivanta bằng tài khoản này. Danh mục mô hình tùy chỉnh hiện có được ưu tiên."
+      },
+      "providers": {
+        "cockpit_api": {
+          "name": "Orivanta Api​"
+        }
+      }
+    },
+    "modelProviders": {
+      "quickConfig": {
+        "modelCatalogDesc": "Mô hình hiển thị và cấu hình ngữ cảnh theo mô hình được ghi vào danh mục mô hình do Orivanta quản lý của Codex hiện tại."
+      }
+    },
+    "cockpitApi": {
+      "panelTitle": "Bảng dịch vụ Orivanta Api"
+    },
+    "speed": {
+      "launchHint": "Lưu khi đổi tài khoản và khởi chạy qua Orivanta. Khởi động lại máy khách đang chạy. Hội thoại mới dùng mặc định; chỉnh tốc độ riêng của hội thoại cũ trong máy khách."
+    },
+    "proxy": {
+      "disabledWarning": "Kết nối trực tiếp có thể không truy cập được dịch vụ. Khởi động lại Codex trên máy tính để kết nối trực tiếp mà không cần bộ chuyển tiếp cục bộ của Orivanta. Trước đó, các máy khách dùng bộ chuyển tiếp chỉ thử truy cập trực tiếp cho kết nối mới; kết nối hiện có có thể giữ tuyến cũ.",
+      "restoreEntryPortBusy": "Không thể liên kết cổng proxy ban đầu; cổng có thể đang được sử dụng hoặc được hệ thống dành riêng. Giải phóng cổng rồi thử lại, hoặc khởi động lại ứng dụng khách qua Orivanta để cấp điểm vào khả dụng.",
+      "restoreEntryNotRunning": "Không tìm thấy ứng dụng máy tính đang chạy sử dụng đầu vào proxy đã ghi thuộc phiên bản Orivanta này."
+    }
+  },
+  "qoder": {
+    "flowNotice": {
+      "permission": "Orivanta đọc bộ nhớ đệm đăng nhập, gói, mức sử dụng và mã thiết bị của Qoder IDE. Khi chuyển tài khoản, dữ liệu được ghi vào hồ sơ đã chọn với cơ chế bảo vệ của hệ điều hành.",
+      "network": "Trình duyệt dùng trang đăng nhập Qoder để cấp quyền. Orivanta gửi tham số cấp quyền, mã thiết bị phù hợp và mã thông báo tới dịch vụ Qoder của phiên để kiểm tra đăng nhập, gia hạn và tra cứu mức sử dụng."
+    }
+  },
+  "zcode": {
+    "flowNotice": {
+      "desc": "Orivanta đọc và ghi lại thông tin đăng nhập ZCode cục bộ đã mã hóa để chuyển tài khoản thực và liên kết phiên bản.",
+      "network": "Phạm vi mạng: API OAuth, người dùng, gói đăng ký và hạn mức. Tài khoản không được tải lên dịch vụ Orivanta."
+    },
+    "oauth": {
+      "desc": "Đóng ZCode rồi đăng nhập trong cửa sổ ủy quyền của Orivanta; Orivanta sẽ nhận callback trực tiếp."
+    },
+    "token": {
+      "desc": "Dán JSON tài khoản ZCode đã xuất từ Orivanta."
+    }
+  },
+  "floatingCard": {
+    "actions": {
+      "openCockpitTools": "Mở Orivanta"
+    }
+  },
+  "relay": {
+    "pageDesc": "Dịch vụ API đối tác dành cho người dùng Orivanta, dùng được với tài khoản Codex API Key."
+  },
+  "apiKeyFun": {
+    "description": "Relay đối tác chính thức của Orivanta cung cấp quyền truy cập API mô hình lớn ổn định, mở và có hiệu quả chi phí cao. Nền tảng hỗ trợ các mô hình phổ biến như Claude, ChatGPT, Grok, Gemini, Zhipu GLM, Kimi và DeepSeek, phù hợp để cấu hình thống nhất trong Codex, Gemini CLI, Claude Code và các công cụ phát triển khác. Đăng ký qua liên kết độc quyền của Orivanta để nhận ưu đãi nạp tiền vĩnh viễn lên tới 5%.",
+    "config": {
+      "unsupportedGroup": "Orivanta chưa có mẫu cấu hình ứng dụng khách cho điểm cuối {{family}} của APIKEY.FUN. Bạn có thể cấu hình thủ công trong ứng dụng khách hỗ trợ điểm cuối này."
+    },
+    "campaign": {
+      "promotionDescription": "Đón 11.11 cùng đối tác trung chuyển API chính thức của Orivanta. Người dùng mới và hiện tại đều được tặng thêm 11,11% khi nạp tiền trong thời gian ưu đãi. Hỗ trợ Claude, ChatGPT, Gemini và các mô hình hàng đầu khác."
+    }
+  },
+  "grok": {
+    "flowNotice": {
+      "network": "Phạm vi mạng: ủy quyền OAuth, làm mới thông tin xác thực và truy vấn mức sử dụng tài khoản. Thông tin xác thực không được tải lên dịch vụ Orivanta."
+    }
+  },
+  "chatgptPlan": {
+    "callbackReceived": "Đã nhận phản hồi ủy quyền. Quay lại Orivanta để xem kết quả.",
+    "callbackFailed": "Phản hồi không hợp lệ hoặc quá trình ủy quyền chưa hoàn tất. Quay lại Orivanta và thử lại.",
+    "consent": "Cho phép Orivanta dùng gói ChatGPT của bạn để gửi yêu cầu đến mô hình. Quản lý mức dùng và giới hạn trong cài đặt ChatGPT.",
+    "officialAuthorizationHint": "Dùng phương thức cấp quyền chính thức Sign in with ChatGPT của OpenAI để sử dụng gói ChatGPT cho các yêu cầu mô hình đủ điều kiện. Orivanta bắt đầu quy trình và bạn hoàn tất trên trang OpenAI.",
+    "oauthSummary": "Cấp quyền chính thức của OpenAI qua Sign in with ChatGPT, bắt đầu từ Orivanta và hoàn tất trên trang OpenAI."
+  },
+  "antigravityTokenUsage": {
+    "rebuildConfirm": {
+      "message": "Xóa bộ nhớ đệm quét cục bộ của Orivanta và đọc lại toàn bộ dữ liệu phiên Antigravity ở chế độ chỉ đọc. Tiếp tục?"
+    }
+  },
+  "platformLayout": {
+    "sidebarSelected": "Ghim trên thanh chuyển {{count}}/{{max}}",
+    "sidebarToggle": "Ghim lên thanh chuyển",
+    "dashboardToggle": "Hiện ở Tổng quan",
+    "trayToggle": "Hiện ở khay hệ thống"
+  },
+  "wakeup": {
+    "form": {
+      "modeScheduled": "Lịch trình",
+      "modeCrontab": "Crontab",
+      "modeQuotaReset": "Đặt lại hạn mức",
+      "transportLanguageServer": "Qua ứng dụng Antigravity",
+      "transportClientless": "Chạy ngầm (API)",
+      "advancedSettings": "Cài đặt nâng cao"
     }
   }
 }

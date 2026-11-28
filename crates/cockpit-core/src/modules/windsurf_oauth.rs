@@ -406,50 +406,27 @@ fn notify_cancel(port: u16) {
     }
 }
 
-fn oauth_success_html() -> &'static str {
-    r#"<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8" />
-  <title>Windsurf 授权成功</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; background:#0f172a; color:#e2e8f0; }
-    .box { text-align:center; max-width:460px; padding:24px; border-radius:12px; background:#111827; border:1px solid #1f2937; }
-    h1 { margin:0 0 10px; color:#22c55e; font-size:24px; }
-    p { margin:0; opacity:.92; }
-  </style>
-</head>
-<body>
-  <div class="box">
-    <h1>授权成功</h1>
-    <p>你可以关闭此页面并返回 Antigravity Cockpit Tools。</p>
-  </div>
-</body>
-</html>"#
+fn oauth_success_html() -> String {
+    let locale = crate::modules::config::get_user_config().language;
+    crate::modules::i18n::render_oauth_callback_html(
+        &locale,
+        true,
+        Some("Windsurf"),
+        None,
+        None,
+        None,
+    )
 }
 
 fn oauth_fail_html(message: &str) -> String {
-    format!(
-        r#"<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8" />
-  <title>Windsurf 授权失败</title>
-  <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, sans-serif; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; background:#0f172a; color:#e2e8f0; }}
-    .box {{ text-align:center; max-width:520px; padding:24px; border-radius:12px; background:#111827; border:1px solid #1f2937; }}
-    h1 {{ margin:0 0 10px; color:#ef4444; font-size:24px; }}
-    p {{ margin:0; opacity:.92; word-break: break-word; }}
-  </style>
-</head>
-<body>
-  <div class="box">
-    <h1>授权失败</h1>
-    <p>{}</p>
-  </div>
-</body>
-</html>"#,
-        message
+    let locale = crate::modules::config::get_user_config().language;
+    crate::modules::i18n::render_oauth_callback_html(
+        &locale,
+        false,
+        Some("Windsurf"),
+        None,
+        Some(message),
+        None,
     )
 }
 

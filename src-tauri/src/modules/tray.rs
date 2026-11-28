@@ -3838,6 +3838,43 @@ include!("tray_menu_rebuild.rs");
 #[cfg(not(target_os = "macos"))]
 fn get_text(key: &str, lang: &str) -> String {
     let normalized = lang.trim().replace('_', "-").to_lowercase();
+    if !matches!(
+        normalized.as_str(),
+        "vi" | "zh-cn" | "zh-tw" | "ja" | "ru" | "en" | "en-us"
+    ) && !normalized.starts_with("vi-")
+        && !normalized.starts_with("zh-")
+    {
+        if let Some(i18n_key) = match key {
+            "show_window" => Some("tray.showWindow"),
+            "show_floating_card" => Some("tray.showFloatingCard"),
+            "refresh_quota" => Some("tray.refreshQuota"),
+            "settings" => Some("nav.settings"),
+            "quit" => Some("tray.quit"),
+            "not_logged_in" => Some("tray.notLoggedIn"),
+            "loading" => Some("common.loading"),
+            "reset" => Some("codex.quota.reset"),
+            "reset_done" => Some("common.shared.quota.resetDone"),
+            "reset_unknown" => Some("common.unknown"),
+            "left" => Some("apiKeyFun.usage.remaining"),
+            "usage_status" => Some("common.shared.quota.usage"),
+            "plan" => Some("common.shared.columns.plan"),
+            "overdue_yes" => Some("common.yes"),
+            "overdue_no" => Some("common.no"),
+            "status_normal_short" => Some("instances.status.ready"),
+            "more_platforms" => Some("nav.morePlatforms"),
+            _ => None,
+        } {
+            let translated = crate::modules::i18n::translate(lang, i18n_key, &[]);
+            if translated != i18n_key {
+                return match key {
+                    "refresh_quota" => format!("🔄 {}", translated),
+                    "settings" => format!("⚙️ {}...", translated),
+                    "quit" => format!("❌ {}", translated),
+                    _ => translated,
+                };
+            }
+        }
+    }
     let effective_lang = if normalized == "vi" || normalized.starts_with("vi-") {
         "vi"
     } else {

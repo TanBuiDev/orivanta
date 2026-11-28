@@ -221,7 +221,7 @@ test('buildMeridianProviderEntries promotes individually pinned group children a
 
 test('resolveTargetPageForWorkspace prefers last visited page in that workspace or defaults cleanly', () => {
   assert.equal(resolveTargetPageForWorkspace('overview'), 'dashboard');
-  assert.equal(resolveTargetPageForWorkspace('usage'), 'antigravity-usage');
+  assert.equal(resolveWorkspaceForPage('antigravity-usage'), 'overview');
   assert.equal(resolveTargetPageForWorkspace('tools'), '2fa');
   assert.equal(resolveTargetPageForWorkspace('settings'), 'settings');
   assert.equal(
@@ -244,8 +244,15 @@ test('resolvePlatformForPage and resolveSubRoutesForPage expose contextual sub-r
   assert.equal(resolvePlatformForPage('dashboard'), null);
 
   const agRoutes = resolveSubRoutesForPage('overview', false);
-  assert.ok(agRoutes.some((item) => item.page === 'antigravity-usage'));
-  assert.ok(agRoutes.some((item) => item.page === 'instances'));
+  assert.equal(agRoutes.length, 0);
+
+  const claudeRoutes = resolveSubRoutesForPage('claude', false);
+  assert.ok(claudeRoutes.some((item) => item.page === 'claude'));
+  assert.ok(claudeRoutes.some((item) => item.page === 'claude-cli'));
+
+  const toolsRoutes = resolveSubRoutesForPage('instances', false);
+  assert.ok(toolsRoutes.some((item) => item.page === 'instances'));
+  assert.ok(toolsRoutes.some((item) => item.page === '2fa'));
 
   const toolsNoSponsor = resolveSubRoutesForPage('2fa', false);
   assert.ok(!toolsNoSponsor.some((item) => item.page === 'api-relay'));

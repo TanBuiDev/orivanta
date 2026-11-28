@@ -3858,8 +3858,6 @@ function MainApp() {
         <MeridianShell
           page={page}
           setPage={setPage}
-          inspectorOpen={meridianUI.inspectorOpen}
-          setInspectorOpen={meridianUI.setInspectorOpen}
           commandPaletteOpen={meridianUI.commandPaletteOpen}
           setCommandPaletteOpen={meridianUI.setCommandPaletteOpen}
           resolvedTheme={meridianUI.resolvedTheme}
@@ -3867,7 +3865,6 @@ function MainApp() {
           currentLanguage={meridianUI.currentLanguage}
           onSelectLanguage={meridianUI.selectLanguage}
           lastPageByWorkspace={meridianUI.lastPageByWorkspace}
-          onSwitchToLegacyShell={() => meridianUI.setShellMode('legacy')}
           onOpenPlatformLayout={openPlatformLayoutModal}
           onOpenLogViewer={() => setShowLogViewer(true)}
           onRefreshActiveView={() => {

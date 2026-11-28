@@ -25,6 +25,7 @@ import {
   Tag,
   FileText,
   ExternalLink,
+  MoreHorizontal,
 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { AccountLastUsed } from '../components/AccountLastUsed'
@@ -47,6 +48,7 @@ import { useMfaCountdown } from '../hooks/useMfaCountdown'
 import { useEnterConfirm } from '../hooks/useEnterConfirm'
 import { AntigravityGcpTosBadge } from '../components/AntigravityGcpTosBadge'
 import { AntigravityQuotaSection } from '../components/AntigravityQuotaSection'
+import { ActionMenu } from '../components/ActionMenu'
 import {
   removeAccountIdsFromAllGroups,
 } from '../services/accountGroupService'
@@ -2725,7 +2727,7 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
   const renderCustomQuotaSection = (account: Account, isList: boolean = false) => (
     <AntigravityQuotaSection
       items={getQuotaDisplayItems(account)}
-      modelItems={isList ? getAntigravityModelQuotaDisplayItems(account) : undefined}
+      modelItems={getAntigravityModelQuotaDisplayItems(account)}
       isList={isList}
       isNeedsReauth={isAccountNeedsReauth(account, verificationStatusMap)}
       t={t}
@@ -2833,70 +2835,78 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
             })()}
           </div>
 
-          <div className="account-sub-line antigravity-account-meta-inline">
-            {renderAccountNoteChip(account)}
-            {isPendingAntigravityAccount(account) && (
-              <button type="button" className="btn btn-sm btn-outline" onClick={() => openPendingOAuthAccount(account)}>
-                {t('codex.pendingAuth.authorizeAction', '授权添加')}
-              </button>
-            )}
-            {!isPendingAntigravityAccount(account) && isAccountNeedsReauth(account, verificationStatusMap) && (() => {
-              const validationUrl = resolveValidationUrl(account)
-              const isCopied = copiedValidationUrlAccountId === account.id
-              return (
-                <div style={{ display: 'inline-flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-                  <button
-                    type="button"
-                    className="btn btn-sm btn-outline validation-warning-btn"
-                    style={{
-                      color: 'var(--color-warning, #f59e0b)',
-                      borderColor: 'var(--color-warning, #f59e0b)',
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      gap: 4,
-                    }}
-                    onClick={async () => {
-                      if (validationUrl) {
-                        try {
-                          await openUrl(validationUrl)
-                        } catch {
-                          window.open(validationUrl, '_blank', 'noopener,noreferrer')
-                        }
-                      } else {
-                        setShowVerificationErrorModal(account.id)
-                      }
-                    }}
-                    title={validationUrl || t('modals.errors.viewVerificationDetail')}
-                  >
-                    <ExternalLink size={12} />
-                    <span>{t('accounts.actions.openValidationUrl', '网页验证')}</span>
+          {(() => {
+            const hasNote = hasAntigravityAccountNoteDetails(account)
+            const isPending = isPendingAntigravityAccount(account)
+            const needsReauth = !isPending && isAccountNeedsReauth(account, verificationStatusMap)
+            if (!hasNote && !isPending && !needsReauth) return null
+            return (
+              <div className="account-sub-line antigravity-account-meta-inline">
+                {hasNote ? renderAccountNoteChip(account) : null}
+                {isPending && (
+                  <button type="button" className="btn btn-sm btn-outline" onClick={() => openPendingOAuthAccount(account)}>
+                    {t('codex.pendingAuth.authorizeAction', '授权添加')}
                   </button>
-                  {validationUrl && (
-                    <button
-                      type="button"
-                      className="btn btn-sm btn-outline copy-validation-btn"
-                      style={{
-                        color: isCopied ? 'var(--color-success, #10b981)' : 'var(--color-warning, #f59e0b)',
-                        borderColor: isCopied ? 'var(--color-success, #10b981)' : 'var(--color-warning, #f59e0b)',
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                      }}
-                      onClick={() => handleCopyValidationUrl(account.id, validationUrl)}
-                      title={t('accounts.actions.copyValidationUrlTooltip', '复制网页验证地址')}
-                    >
-                      {isCopied ? <Check size={12} /> : <Copy size={12} />}
-                      <span>
-                        {isCopied
-                          ? t('common.copied', '已复制')
-                          : t('accounts.actions.copyValidationUrl', '复制验证链接')}
-                      </span>
-                    </button>
-                  )}
-                </div>
-              )
-            })()}
-          </div>
+                )}
+                {needsReauth && (() => {
+                  const validationUrl = resolveValidationUrl(account)
+                  const isCopied = copiedValidationUrlAccountId === account.id
+                  return (
+                    <div style={{ display: 'inline-flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
+                      <button
+                        type="button"
+                        className="btn btn-sm btn-outline validation-warning-btn"
+                        style={{
+                          color: 'var(--color-warning, #f59e0b)',
+                          borderColor: 'var(--color-warning, #f59e0b)',
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          gap: 4,
+                        }}
+                        onClick={async () => {
+                          if (validationUrl) {
+                            try {
+                              await openUrl(validationUrl)
+                            } catch {
+                              window.open(validationUrl, '_blank', 'noopener,noreferrer')
+                            }
+                          } else {
+                            setShowVerificationErrorModal(account.id)
+                          }
+                        }}
+                        title={validationUrl || t('modals.errors.viewVerificationDetail')}
+                      >
+                        <ExternalLink size={12} />
+                        <span>{t('accounts.actions.openValidationUrl', '网页验证')}</span>
+                      </button>
+                      {validationUrl && (
+                        <button
+                          type="button"
+                          className="btn btn-sm btn-outline copy-validation-btn"
+                          style={{
+                            color: isCopied ? 'var(--color-success, #10b981)' : 'var(--color-warning, #f59e0b)',
+                            borderColor: isCopied ? 'var(--color-success, #10b981)' : 'var(--color-warning, #f59e0b)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: 4,
+                          }}
+                          onClick={() => handleCopyValidationUrl(account.id, validationUrl)}
+                          title={t('accounts.actions.copyValidationUrlTooltip', '复制网页验证地址')}
+                        >
+                          {isCopied ? <Check size={12} /> : <Copy size={12} />}
+                          <span>
+                            {isCopied
+                              ? t('common.copied', '已复制')
+                              : t('accounts.actions.copyValidationUrl', '复制验证链接')}
+                          </span>
+                        </button>
+                      )}
+                    </div>
+                  )
+                })()}
+              </div>
+            )
+          })()}
 
           {account.notes && (
             <div className="card-notes">
@@ -2925,7 +2935,6 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
                 {t('common.shared.credits.availableAiCredits', 'Available AI Credits')}: {availableCreditsDisplay}
               </span>
             </div>}
-            <AccountLastUsed accountId={account.id} lastSwitchedAt={account.last_switched_at} refreshAt={account.quota?.last_updated} createdAt={account.created_at} formatDate={formatDate} />
           </div>
 
           {accountTags.length > 0 && (
@@ -2940,99 +2949,150 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
           )}
           <div className="card-footer antigravity-card-footer">
             <AccountLastUsed accountId={account.id} lastSwitchedAt={account.last_switched_at} refreshAt={account.quota?.last_updated} createdAt={account.created_at} formatDate={formatDate} />
-            <div className="card-actions">
-              {isPendingAntigravityAccount(account) && (
+            <div className="card-actions meridian-card-actions-friendly">
+              {!isCurrent ? (
                 <button
-                  type="button"
-                  className="card-action-btn pending-auth-action"
-                  onClick={() => openPendingOAuthAccount(account)}
-                  title={t('common.shared.addModal.oauth', 'OAuth 授权')}
+                  className="btn btn-sm btn-primary"
+                  onClick={() => handleSwitch(account.id)}
+                  disabled={!!switching}
+                  title={t('accounts.actions.switchTo')}
                 >
-                  <Globe size={14} />
+                  {switching === account.id ? (
+                    <RefreshCw size={13} className="loading-spinner" />
+                  ) : (
+                    <Play size={13} />
+                  )}
+                  <span>{t('meridian.accounts.switchAccount', 'Switch')}</span>
                 </button>
-              )}
-              {(hasQuotaError || hasVerificationIssue || isAccountNeedsReauth(account, verificationStatusMap)) && (
-                <button
-                  className="card-action-btn is-danger"
-                  onClick={() =>
-                    (hasVerificationIssue || isAccountNeedsReauth(account, verificationStatusMap))
-                      ? setShowVerificationErrorModal(account.id)
-                      : setShowErrorModal(account.id)
-                  }
-                  title={t('accounts.actions.viewError')}
-                >
-                  <AlertTriangle size={14} />
-                </button>
-              )}
+              ) : null}
               <button
-                className="card-action-btn"
-                onClick={() => setShowQuotaModal(account.id)}
-                title={t('accounts.actions.viewDetails')}
-              >
-                <CircleAlert size={14} />
-              </button>
-              <button
-                className="card-action-btn"
-                onClick={() => openTagModal(account.id)}
-                title={t('accounts.editTags', '编辑标签')}
-              >
-                <Tag size={14} />
-              </button>
-              <button
-                type="button"
-                className={`card-action-btn ${hasAntigravityAccountNoteDetails(account) ? 'active' : ''}`}
-                onClick={() => isPendingAntigravityAccount(account) ? openPendingOAuthAccount(account) : openAccountNoteModal(account)}
-                title={hasAntigravityAccountNoteDetails(account) ? t('accounts.accountNote.short', '账号备注') : t('accounts.accountNote.emptyTitle', '填写账号备注')}
-                aria-label={t('accounts.accountNote.title', '账号备注')}
-              >
-                <FileText size={14} />
-              </button>
-              <button
-                className={`card-action-btn ${!isCurrent ? 'success' : ''}`}
-                onClick={() => handleSwitch(account.id)}
-                disabled={!!switching}
-                title={
-                  isCurrent
-                    ? t('accounts.actions.switch')
-                    : t('accounts.actions.switchTo')
-                }
-              >
-                {switching === account.id ? (
-                  <RefreshCw size={14} className="loading-spinner" />
-                ) : (
-                  <Play size={14} />
-                )}
-              </button>
-              <button
-                className={`card-action-btn${refreshResult[account.id] === 'success' ? ' is-success' : refreshResult[account.id] === 'error' ? ' is-danger' : ''}`}
+                className={`btn btn-sm btn-secondary${refreshResult[account.id] === 'success' ? ' is-success' : refreshResult[account.id] === 'error' ? ' is-danger' : ''}`}
                 onClick={() => handleRefresh(account.id)}
                 disabled={refreshing.has(account.id)}
                 title={t('accounts.refreshQuota')}
               >
                 {refreshing.has(account.id) ? (
-                  <RotateCw size={14} className="loading-spinner" />
+                  <RotateCw size={13} className="loading-spinner" />
                 ) : refreshResult[account.id] === 'success' ? (
-                  <Check size={16} className="text-success" />
+                  <Check size={14} className="text-success" />
                 ) : refreshResult[account.id] === 'error' ? (
-                  <X size={16} className="text-danger" />
+                  <X size={14} className="text-danger" />
                 ) : (
-                  <RotateCw size={14} />
+                  <RotateCw size={13} />
                 )}
+                <span>{t('common.refresh')}</span>
               </button>
-              <button
-                className="card-action-btn export-btn"
-                onClick={() => handleExportSingle(account)}
-                title={t('accounts.export')}
+
+              <ActionMenu
+                className="meridian-card-more-menu"
+                preferredPlacement="top"
+                trigger={<MoreHorizontal size={16} />}
+                triggerClassName="meridian-card-more-trigger"
+                triggerTitle={t('meridian.accounts.moreTools', 'More Tools')}
               >
-                <Upload size={14} />
-              </button>
-              <button
-                className="card-action-btn danger"
-                onClick={() => handleDelete(account.id)}
-                title={t('common.delete')}
-              >
-                <Trash2 size={14} />
-              </button>
+                {(close) => (
+                  <>
+                    {isPendingAntigravityAccount(account) && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="meridian-dropdown-item"
+                        onClick={() => {
+                          close();
+                          openPendingOAuthAccount(account);
+                        }}
+                      >
+                        <Globe size={14} />
+                        <span>{t('common.shared.addModal.oauth', 'OAuth 授权')}</span>
+                      </button>
+                    )}
+                    {(hasQuotaError || hasVerificationIssue || isAccountNeedsReauth(account, verificationStatusMap)) && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        className="meridian-dropdown-item is-danger"
+                        onClick={() => {
+                          close();
+                          if (hasVerificationIssue || isAccountNeedsReauth(account, verificationStatusMap)) {
+                            setShowVerificationErrorModal(account.id);
+                          } else {
+                            setShowErrorModal(account.id);
+                          }
+                        }}
+                      >
+                        <AlertTriangle size={14} />
+                        <span>{t('accounts.actions.viewError')}</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="meridian-dropdown-item"
+                      onClick={() => {
+                        close();
+                        setShowQuotaModal(account.id);
+                      }}
+                    >
+                      <CircleAlert size={14} />
+                      <span>{t('accounts.actions.viewDetails')}</span>
+                    </button>
+                    <div className="meridian-dropdown-divider" role="separator" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="meridian-dropdown-item"
+                      onClick={() => {
+                        close();
+                        openTagModal(account.id);
+                      }}
+                    >
+                      <Tag size={14} />
+                      <span>{t('accounts.editTags', '编辑标签')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="meridian-dropdown-item"
+                      onClick={() => {
+                        close();
+                        if (isPendingAntigravityAccount(account)) {
+                          openPendingOAuthAccount(account);
+                        } else {
+                          openAccountNoteModal(account);
+                        }
+                      }}
+                    >
+                      <FileText size={14} />
+                      <span>{t('accounts.accountNote.short', '账号备注')}</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="meridian-dropdown-item"
+                      onClick={() => {
+                        close();
+                        handleExportSingle(account);
+                      }}
+                    >
+                      <Upload size={14} />
+                      <span>{t('accounts.export')}</span>
+                    </button>
+                    <div className="meridian-dropdown-divider" role="separator" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="meridian-dropdown-item is-danger"
+                      onClick={() => {
+                        close();
+                        handleDelete(account.id);
+                      }}
+                    >
+                      <Trash2 size={14} />
+                      <span>{t('common.delete')}</span>
+                    </button>
+                  </>
+                )}
+              </ActionMenu>
             </div>
           </div>
         </div>

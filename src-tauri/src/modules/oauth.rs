@@ -97,7 +97,7 @@ pub fn get_auth_url(redirect_uri: &str, state: Option<&str>) -> String {
         ("response_type", "code"),
         ("scope", &scopes),
         ("access_type", "offline"),
-        ("prompt", "consent"),
+        ("prompt", "select_account consent"),
         ("include_granted_scopes", "true"),
     ];
 

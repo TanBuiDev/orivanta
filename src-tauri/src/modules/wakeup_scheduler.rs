@@ -1364,18 +1364,25 @@ async fn send_confirmation_notification(
 ) -> u32 {
     let account_emails: Vec<String> = schedule.selected_accounts.clone();
     let models: Vec<String> = schedule.selected_models.clone();
+    let locale = modules::config::get_user_config().language;
+    let accounts_joined = account_emails.join(", ");
+    let models_joined = models.join(", ");
 
-    let body = format!(
-        "任务: {}\n账号: {}\n模型: {}\n点击确认执行唤醒",
-        task_name,
-        account_emails.join(", "),
-        models.join(", ")
+    let title = modules::i18n::translate(&locale, "notifications.wakeupConfirm.title", &[]);
+    let body = modules::i18n::translate(
+        &locale,
+        "notifications.wakeupConfirm.body",
+        &[
+            ("task", task_name),
+            ("account", accounts_joined.as_str()),
+            ("model", models_joined.as_str()),
+        ],
     );
 
     match app
         .notification()
         .builder()
-        .title("唤醒任务待确认")
+        .title(&title)
         .body(&body)
         .show()
     {

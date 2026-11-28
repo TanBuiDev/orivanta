@@ -553,8 +553,15 @@ export function CodexModelRoutingEditor({
           value: account.id,
           label:
             catalogCount > 0
-              ? `${name} · ${catalogCount} 个模型`
-              : `${name} · 未获取列表`,
+              ? t("codex.modelRouting.providerModelsCount", {
+                  name,
+                  count: catalogCount,
+                  defaultValue: "{{name}} · {{count}} models",
+                })
+              : t("codex.modelRouting.providerModelsUnfetched", {
+                  name,
+                  defaultValue: "{{name}} · Not fetched",
+                }),
         };
       }),
     [getAccountDisplayText, providerAccounts, t],

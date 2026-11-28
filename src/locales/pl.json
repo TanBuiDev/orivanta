@@ -467,7 +467,16 @@
         "clearLogs": "Wyczyść",
         "historyLoadFailed": "Nie udało się wczytać historii automatycznych odpraw: {{message}}",
         "historyLoading": "Wczytywanie historii automatycznych odpraw...",
-        "noHistory": "Brak wpisów automatycznego meldowania z ostatnich 30 dni"
+        "noHistory": "Brak wpisów automatycznego meldowania z ostatnich 30 dni",
+        "durationMs": "{{value}} milisekund",
+        "durationSec": "{{value}} sekund",
+        "durationTitle": "Łączny czas",
+        "statusSuccessCount": "Sukces ({{done}}/{{total}})",
+        "statusPartialCount": "Częściowo ({{done}}/{{total}})",
+        "statusIncomplete": "Nieukończone",
+        "detailSuccess": "Zameldowano",
+        "detailAlreadyChecked": "Odebrano dziś",
+        "detailFailed": "Błąd"
       },
       "addAccount": "Dodaj konto",
       "columns": {
@@ -1304,7 +1313,7 @@
       "trayIconStyleDesc": "Wybierz systemową ikonę monochromatyczną albo oryginalną kolorową ikonę aplikacji",
       "trayIconStyleTemplate": "Ikona monochromatyczna",
       "trayIconStyleColor": "Ikona kolorowa",
-      "menuBarLeftClick": "Działanie lewego kliknięcia ikony na pasku menu",
+      "menuBarLeftClick": "Lewy przycisk na pasku menu",
       "menuBarLeftClickMenu": "Otwórz menu limitów",
       "menuBarLeftClickWindow": "Otwórz główne okno",
       "floatingCardStartup": "Pokaż kartę pływającą przy starcie",
@@ -1565,7 +1574,6 @@
       "webdavAllowedDomainsDesc": "Po przecinku; puste = bez limitu",
       "claudeQuotaDisplayRemaining": "Limit Claude jako % pozostały",
       "claudeQuotaDisplayRemainingDesc": "Domyślnie % zużycia. Włącz = % pozostały. Auto-przełączanie i alerty wg zużycia.",
-      "menuBarLeftClick": "Lewy przycisk na pasku menu",
       "menuBarLeftClickDesc": "Kliknięcie prawym przyciskiem zawsze otwiera menu limitów.",
       "menuBarLeftClickQuotaMenu": "Menu limitów",
       "menuBarLeftClickMainWindow": "Okno główne",
@@ -1604,11 +1612,7 @@
         "nativePredictionsDesc": "Domyślnie włączone. Sugestie korzystają z dostawcy API i modelu bieżącej rozmowy oraz zwiększają użycie API. Po zmianie ustawienia uruchom ponownie odpowiednie instancje Codex i pozostaw Cockpit Tools uruchomione."
       },
       "timeDisplayMode": "Wyświetlany czas",
-      "timeDisplayModeDesc": "Czas na kartach i listach kont. Domyślnie czas przełączenia konta",
-      "menuBarLeftClick": "Lewy przycisk na pasku menu",
-      "menuBarLeftClickDesc": "Kliknięcie prawym przyciskiem zawsze otwiera menu limitów.",
-      "menuBarLeftClickQuotaMenu": "Menu limitów",
-      "menuBarLeftClickMainWindow": "Okno główne"
+      "timeDisplayModeDesc": "Czas na kartach i listach kont. Domyślnie czas przełączenia konta"
     },
     "network": {
       "apiTitle": "API kokpitu antygrawitacyjnego",
@@ -1839,6 +1843,9 @@
         "codexTopLayoutImportFailed": "Pozostałe ustawienia zostały zaimportowane, ale układu kart nie udało się zapisać. Ponów import.",
         "platformLayoutImportFailed": "Część ustawień mogła zostać zaimportowana. Nie udało się zapisać układu platform. Ponów import.",
         "unsupportedVersion": "Ta wersja aplikacji nie obsługuje tej wersji pakietu"
+      },
+      "webdav": {
+        "ancestorsHint": "Wskazówka: katalog nadrzędny nie istnieje. Sprawdź ścieżkę WebDAV."
       }
     },
     "webdav": {
@@ -2081,7 +2088,8 @@
         "empty": "Tag nie może być pusty",
         "tooLong": "Tag nie może mieć więcej niż {{max}} znaków",
         "duplicate": "Tag już istnieje",
-        "tooMany": "Możesz dodać maksymalnie {{max}} tagów"
+        "tooMany": "Możesz dodać maksymalnie {{max}} tagów",
+        "globalRenameFailed": "Zmiana nazwy nie powiodła się"
       },
       "notesLabel": "Notatka",
       "notesPlaceholder": "Wpisz notatkę. Pozostaw puste, aby wyczyścić",
@@ -6651,6 +6659,10 @@
       "legacyReasonQuota": "Niski limit",
       "legacyReasonManual": "Reset ręczny",
       "legacyReasonCheck": "Sprawdzenie w tle"
+    },
+    "modelRouting": {
+      "providerModelsCount": "{{name}} · {{count}} modeli",
+      "providerModelsUnfetched": "{{name}} · Nie pobrano"
     }
   },
   "githubCopilot": {
@@ -7642,6 +7654,14 @@
     },
     "quota": {
       "usedOfTotal": "{{used}} / {{total}}​"
+    },
+    "packages": {
+      "enterprise": "Dla firm",
+      "extra": "Pakiet dodatkowy",
+      "activity": "Pakiet promocyjny",
+      "trial": "Pakiet próbny",
+      "pro": "Subskrypcja Pro",
+      "basic": "Pakiet podstawowy"
     }
   },
   "qoder": {
@@ -8075,7 +8095,8 @@
       "until": "{{model}} ograniczony w ostatnim teście, reset {{time}}",
       "unavailable": "{{model}} ograniczony w ostatnim teście",
       "failed": "Ostatni test {{model}} nieudany"
-    }
+    },
+    "growthCenterWindowTitle": "Centrum Rozwoju WorkBuddy - {{email}}"
   },
   "minimaxCode": {
     "credentialRefresh": {
@@ -9554,7 +9575,14 @@
       "sessions": "Sesje",
       "turns": "Tury",
       "total": "Suma",
-      "updatedAt": "Zaktualizowano"
+      "updatedAt": "Zaktualizowano",
+      "input": "Wejście",
+      "thinking": "Myślenie",
+      "output": "Wyjście",
+      "cache": "Pamięć podręczna",
+      "clearFilters": "Wyczyść filtry",
+      "sourceDetails": "Źródło danych i skanowanie",
+      "activeFilters": "Aktywne filtry"
     },
     "pagination": {
       "info": "Strona {{page}} / {{totalPages}} ({{totalItems}} sesji)"
@@ -9573,6 +9601,75 @@
     "errors": {
       "loadFailed": "Nie udało się wczytać zużycia tokenów: {{error}}",
       "syncFailed": "Skanowanie zużycia tokenów nie powiodło się: {{error}}"
+    }
+  },
+  "oauthCallback": {
+    "successTitle": "Autoryzacja udana!",
+    "successHint": "Możesz zamknąć to okno i wrócić do Orivanta.",
+    "failTitle": "Błąd autoryzacji",
+    "pendingTitle": "Przetwarzanie",
+    "pendingHeading": "Przetwarzanie wyniku",
+    "pendingHint": "Proszę czekać.",
+    "missingParamsHint": "Brak parametrów. Zaloguj się ponownie.",
+    "traeCallbackDone": "Logowanie Trae zakończone",
+    "traeCallbackFailed": "Błąd logowania Trae",
+    "errReadRequest": "Nie udało się odczytać żądania.",
+    "errInvalidRequest": "Nieprawidłowy format.",
+    "errInvalidUrl": "Błąd analizy URL.",
+    "errMissingCode": "Brak kodu.",
+    "errMissingState": "Brak stanu.",
+    "errStateMismatch": "Weryfikacja stanu nie powiodła się.",
+    "errTimeout": "Przekroczono czas OAuth.",
+    "errMissingRefreshToken": "Brak Refresh Token. Cofnij dostęp na https://myaccount.google.com/permissions i spróbuj ponownie."
+  },
+  "notifications": {
+    "wakeupConfirm": {
+      "title": "Potwierdzenie wybudzenia",
+      "body": "Zadanie: {{task}}\nKonto: {{account}}\nModel: {{model}}\nKliknij, aby potwierdzić"
+    },
+    "codexGatewayDown": {
+      "title": "Lokalna brama Codex niedostępna",
+      "body": "Nie udało się przywrócić bramy. Otwórz Orivanta. ({{error}})"
+    }
+  },
+  "webReport": {
+    "generatedAt": "Wygenerowano",
+    "dataCollectedAt": "Zebrano",
+    "service": "Usługa",
+    "account": "Konto",
+    "metric": "Metryka",
+    "used": "Użyto",
+    "remaining": "Pozostało",
+    "status": "Stan",
+    "note": "Uwaga"
+  },
+  "meridian": {
+    "overview": {
+      "nearestReset": "Najbliższy reset",
+      "activeSpotlight": "Limit aktywnego konta",
+      "readyStandby": "Gotowe konta zapasowe",
+      "allHealthy": "Wszystkie konta sprawne",
+      "tabHealth": "Limity i stan",
+      "tabTokens": "Statystyki tokenów",
+      "systemSummary": "Podsumowanie systemu",
+      "switchNow": "Przełącz"
+    },
+    "accounts": {
+      "compactList": "Lista skrócona",
+      "fullManager": "Pełne zarządzanie",
+      "moreTools": "Więcej narzędzi",
+      "switchAccount": "Przełącz",
+      "showTokenStrip": "Pokaż lokalne tokeny",
+      "hideTokenStrip": "Ukryj lokalne tokeny"
+    },
+    "tools": {
+      "title": "Narzędzia",
+      "subtitle": "2FA, automatyzacja i narzędzia systemowe"
+    },
+    "settings": {
+      "searchPlaceholder": "Szukaj ustawień…",
+      "hiddenPlatforms": "Ukryte platformy",
+      "noMatches": "Brak pasujących ustawień"
     }
   }
 }

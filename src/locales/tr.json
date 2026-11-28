@@ -467,7 +467,16 @@
         "clearLogs": "Temizle",
         "historyLoadFailed": "Otomatik check-in kayıtları okunamadı: {{message}}",
         "historyLoading": "Otomatik check-in kayıtları okunuyor...",
-        "noHistory": "Son 30 günde otomatik giriş kaydı yok"
+        "noHistory": "Son 30 günde otomatik giriş kaydı yok",
+        "durationMs": "{{value}} milisaniye",
+        "durationSec": "{{value}} sn",
+        "durationTitle": "Toplam süre",
+        "statusSuccessCount": "Başarılı ({{done}}/{{total}})",
+        "statusPartialCount": "Kısmi ({{done}}/{{total}})",
+        "statusIncomplete": "Tamamlanmadı",
+        "detailSuccess": "Giriş yapıldı",
+        "detailAlreadyChecked": "Bugün alındı",
+        "detailFailed": "Hata"
       },
       "addAccount": "Hesap ekle",
       "columns": {
@@ -1304,7 +1313,7 @@
       "trayIconStyleDesc": "Sistem tek renkli simgesini veya özgün renkli uygulama simgesini seçin",
       "trayIconStyleTemplate": "Tek renkli simge",
       "trayIconStyleColor": "Renkli simge",
-      "menuBarLeftClick": "Menü çubuğu simgesine sol tıklama eylemi",
+      "menuBarLeftClick": "Menü çubuğunda sol tıklama",
       "menuBarLeftClickMenu": "Kota menüsünü aç",
       "menuBarLeftClickWindow": "Ana pencereyi aç",
       "floatingCardStartup": "Başlangıçta yüzen kartı göster",
@@ -1565,7 +1574,6 @@
       "webdavAllowedDomainsDesc": "Virgülle ayır; boş = sınır yok",
       "claudeQuotaDisplayRemaining": "Claude kotayı kalan % olarak göster",
       "claudeQuotaDisplayRemainingDesc": "Varsayılan: kullanılan %. Açık = kalan %. Otomatik geçiş ve uyarılar kullanıma göre.",
-      "menuBarLeftClick": "Menü çubuğunda sol tıklama",
       "menuBarLeftClickDesc": "Sağ tıklama her zaman kota menüsünü açar.",
       "menuBarLeftClickQuotaMenu": "Kota menüsü",
       "menuBarLeftClickMainWindow": "Ana pencere",
@@ -1604,11 +1612,7 @@
         "nativePredictionsDesc": "Varsayılan olarak açıktır. Öneriler mevcut konuşmanın API sağlayıcısını ve modelini kullanır ve API kullanımını artırır. Bu ayarı değiştirdikten sonra ilgili Codex örneklerini yeniden başlatın ve Cockpit Tools’u çalışır durumda tutun."
       },
       "timeDisplayMode": "Zaman gösterimi",
-      "timeDisplayModeDesc": "Hesap kartları ve listelerindeki zaman. Varsayılan, hesap değiştirme zamanıdır",
-      "menuBarLeftClick": "Menü çubuğunda sol tıklama",
-      "menuBarLeftClickDesc": "Sağ tıklama her zaman kota menüsünü açar.",
-      "menuBarLeftClickQuotaMenu": "Kota menüsü",
-      "menuBarLeftClickMainWindow": "Ana pencere"
+      "timeDisplayModeDesc": "Hesap kartları ve listelerindeki zaman. Varsayılan, hesap değiştirme zamanıdır"
     },
     "network": {
       "apiTitle": "Yerçekimine Karşı Kokpit API'si",
@@ -1839,6 +1843,9 @@
         "codexTopLayoutImportFailed": "Diğer ayarlar içe aktarıldı ancak sekme düzeni kaydedilemedi. İçe aktarmayı yeniden deneyin.",
         "platformLayoutImportFailed": "Bazı ayarlar içe aktarılmış olabilir. Platform düzeni kaydedilemedi. İçe aktarmayı yeniden deneyin.",
         "unsupportedVersion": "Bu uygulama sürümü bu paket sürümünü desteklemiyor"
+      },
+      "webdav": {
+        "ancestorsHint": "İpucu: Üst dizin mevcut değil. WebDAV yolunu kontrol edin."
       }
     },
     "webdav": {
@@ -2081,7 +2088,8 @@
         "empty": "Etiket boş olamaz",
         "tooLong": "Etiket en fazla {{max}} karakter olabilir",
         "duplicate": "Etiket zaten mevcut",
-        "tooMany": "En fazla {{max}} etiket ekleyebilirsiniz"
+        "tooMany": "En fazla {{max}} etiket ekleyebilirsiniz",
+        "globalRenameFailed": "Genel adlandırma başarısız"
       },
       "notesLabel": "Not",
       "notesPlaceholder": "Not girin. Temizlemek için boş bırakın",
@@ -6651,6 +6659,10 @@
       "legacyReasonQuota": "Düşük kota",
       "legacyReasonManual": "Elle sıfırlama",
       "legacyReasonCheck": "Arka plan kontrolü"
+    },
+    "modelRouting": {
+      "providerModelsCount": "{{name}} · {{count}} model",
+      "providerModelsUnfetched": "{{name}} · Alınamadı"
     }
   },
   "githubCopilot": {
@@ -7642,6 +7654,14 @@
     },
     "quota": {
       "usedOfTotal": "{{used}} / {{total}}​"
+    },
+    "packages": {
+      "enterprise": "Kurumsal",
+      "extra": "Ek Paket",
+      "activity": "Kampanya Paketi",
+      "trial": "Deneme Paketi",
+      "pro": "Pro Abonelik",
+      "basic": "Temel Paket"
     }
   },
   "qoder": {
@@ -8075,7 +8095,8 @@
       "until": "{{model}} son testte sınırlıydı, yenileme {{time}}",
       "unavailable": "{{model}} son testte sınırlıydı",
       "failed": "{{model}} son testi başarısız"
-    }
+    },
+    "growthCenterWindowTitle": "WorkBuddy Gelişim Merkezi - {{email}}"
   },
   "minimaxCode": {
     "credentialRefresh": {
@@ -9554,7 +9575,14 @@
       "sessions": "Oturumlar",
       "turns": "Turlar",
       "total": "Toplam",
-      "updatedAt": "Güncellendi"
+      "updatedAt": "Güncellendi",
+      "input": "Girdi",
+      "thinking": "Düşünme",
+      "output": "Çıktı",
+      "cache": "Önbellek",
+      "clearFilters": "Filtreleri temizle",
+      "sourceDetails": "Veri Kaynağı ve Tarama",
+      "activeFilters": "Etkin filtreler"
     },
     "pagination": {
       "info": "Sayfa {{page}} / {{totalPages}} ({{totalItems}} oturum)"
@@ -9573,6 +9601,75 @@
     "errors": {
       "loadFailed": "Token kullanımı yüklenemedi: {{error}}",
       "syncFailed": "Token kullanımı taranamadı: {{error}}"
+    }
+  },
+  "oauthCallback": {
+    "successTitle": "Yetkilendirme Başarılı!",
+    "successHint": "Bu pencereyi kapatıp Orivanta’ya dönebilirsiniz.",
+    "failTitle": "Yetkilendirme Başarısız",
+    "pendingTitle": "İşleniyor",
+    "pendingHeading": "Yetkilendirme işleniyor",
+    "pendingHint": "Lütfen bekleyin.",
+    "missingParamsHint": "Parametreler eksik. Tekrar giriş yapın.",
+    "traeCallbackDone": "Trae girişi tamamlandı",
+    "traeCallbackFailed": "Trae girişi başarısız",
+    "errReadRequest": "İstek okunamadı. Orivanta’ya dönün.",
+    "errInvalidRequest": "Geçersiz istek biçimi.",
+    "errInvalidUrl": "URL ayrıştırılamadı.",
+    "errMissingCode": "Kod eksik.",
+    "errMissingState": "Durum (state) eksik.",
+    "errStateMismatch": "Durum doğrulaması başarısız.",
+    "errTimeout": "OAuth zaman aşımı. Tekrar deneyin.",
+    "errMissingRefreshToken": "Refresh Token alınamadı. https://myaccount.google.com/permissions adresinden erişimi iptal edip tekrar deneyin."
+  },
+  "notifications": {
+    "wakeupConfirm": {
+      "title": "Uyandırma Görevi Onayı",
+      "body": "Görev: {{task}}\nHesap: {{account}}\nModel: {{model}}\nOnaylamak için tıklayın"
+    },
+    "codexGatewayDown": {
+      "title": "Codex Yerel Ağ Geçidi Kullanılamıyor",
+      "body": "Yerel ağ geçidi kurtarılamadı. Orivanta’yı açın. ({{error}})"
+    }
+  },
+  "webReport": {
+    "generatedAt": "Oluşturulma",
+    "dataCollectedAt": "Toplanma",
+    "service": "Hizmet",
+    "account": "Hesap",
+    "metric": "Ölçüt",
+    "used": "Kullanılan",
+    "remaining": "Kalan",
+    "status": "Durum",
+    "note": "Not"
+  },
+  "meridian": {
+    "overview": {
+      "nearestReset": "En yakın sıfırlama",
+      "activeSpotlight": "Etkin Hesap Kotası",
+      "readyStandby": "Hazır Yedek Hesaplar",
+      "allHealthy": "Tüm hesaplar sağlıklı",
+      "tabHealth": "Kota ve Durum",
+      "tabTokens": "Token Analizi",
+      "systemSummary": "Sistem Özeti",
+      "switchNow": "Şimdi Geç"
+    },
+    "accounts": {
+      "compactList": "Kısa Liste",
+      "fullManager": "Tam Yönetim",
+      "moreTools": "Diğer Araçlar",
+      "switchAccount": "Değiştir",
+      "showTokenStrip": "Yerel Tokenları Göster",
+      "hideTokenStrip": "Yerel Tokenları Gizle"
+    },
+    "tools": {
+      "title": "Araçlar",
+      "subtitle": "2FA, otomasyon ve sistem araçları"
+    },
+    "settings": {
+      "searchPlaceholder": "Ayarlarda ara…",
+      "hiddenPlatforms": "Gizli Platformlar",
+      "noMatches": "Eşleşen ayar bulunamadı"
     }
   }
 }

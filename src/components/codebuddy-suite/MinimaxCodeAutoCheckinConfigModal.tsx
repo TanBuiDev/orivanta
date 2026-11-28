@@ -133,9 +133,15 @@ export function MinimaxCodeAutoCheckinConfigModal({
 
   const formatDuration = (ms: number): string => {
     if (ms < 1000) {
-      return `${ms} 毫秒`;
+      return t('common.shared.checkin.durationMs', {
+        value: ms,
+        defaultValue: '{{value}} ms',
+      });
     }
-    return `${(ms / 1000).toFixed(2)} 秒`;
+    return t('common.shared.checkin.durationSec', {
+      value: (ms / 1000).toFixed(2),
+      defaultValue: '{{value}} s',
+    });
   };
 
   return (
@@ -308,7 +314,10 @@ export function MinimaxCodeAutoCheckinConfigModal({
                         <div className="history-log-header" onClick={() => toggleExpand(log.id)}>
                           <div className="history-log-main-info">
                             <span className="log-timestamp">{log.timestamp}</span>
-                            <span className="log-duration-badge" title="累计签到耗时">
+                            <span
+                              className="log-duration-badge"
+                              title={t('common.shared.checkin.durationTitle', 'Total check-in duration')}
+                            >
                               <Clock size={11} />
                               {formatDuration(log.durationMs)}
                             </span>
@@ -326,10 +335,18 @@ export function MinimaxCodeAutoCheckinConfigModal({
                                 <XCircle size={12} />
                               )}
                               {isSuccess
-                                ? `成功 (${log.successCount + log.alreadyCheckedCount}/${log.totalAccounts})`
+                                ? t('common.shared.checkin.statusSuccessCount', {
+                                    done: log.successCount + log.alreadyCheckedCount,
+                                    total: log.totalAccounts,
+                                    defaultValue: 'Success ({{done}}/{{total}})',
+                                  })
                                 : isPartial
-                                  ? `部分成功 (${log.successCount + log.alreadyCheckedCount}/${log.totalAccounts})`
-                                  : `未完成`}
+                                  ? t('common.shared.checkin.statusPartialCount', {
+                                      done: log.successCount + log.alreadyCheckedCount,
+                                      total: log.totalAccounts,
+                                      defaultValue: 'Partial ({{done}}/{{total}})',
+                                    })
+                                  : t('common.shared.checkin.statusIncomplete', 'Incomplete')}
                             </span>
                             {log.details && log.details.length > 0 && (
                               <button className="btn-icon-toggle">
@@ -357,10 +374,10 @@ export function MinimaxCodeAutoCheckinConfigModal({
                                   }`}
                                 >
                                   {item.status === 'success'
-                                    ? `签到成功 ${item.credit ? `(+${item.credit})` : ''}`
+                                    ? `${t('common.shared.checkin.detailSuccess', 'Checked in')}${item.credit ? ` (+${item.credit})` : ''}`
                                     : item.status === 'already_checked'
-                                      ? '今日已领'
-                                      : item.message || '签到异常'}
+                                      ? t('common.shared.checkin.detailAlreadyChecked', 'Claimed today')
+                                      : item.message || t('common.shared.checkin.detailFailed', 'Check-in failed')}
                                 </span>
                               </div>
                             ))}

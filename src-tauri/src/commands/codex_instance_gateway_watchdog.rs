@@ -321,16 +321,27 @@ async fn check_profile(lease: Lease, target: Target, app: AppHandle) -> Result<(
                             "rollbackError": rollback_error, "fallback": "official",
                         }),
                     );
-                    let body = if rollback_failed {
-                        "本地分流服务连续恢复失败，且自动恢复官方配置未完全成功。请打开 Cockpit Tools 检查。"
+                    let locale = crate::modules::config::get_user_config().language;
+                    let title = crate::modules::i18n::translate(
+                        &locale,
+                        "notifications.codexGatewayDown.title",
+                        &[],
+                    );
+                    let err_detail = if rollback_failed {
+                        rollback_error.as_deref().unwrap_or(&error)
                     } else {
-                        "本地分流服务连续恢复失败，已回退官方配置。请重新启动 Codex 后继续使用。"
+                        &error
                     };
+                    let body = crate::modules::i18n::translate(
+                        &locale,
+                        "notifications.codexGatewayDown.body",
+                        &[("error", err_detail)],
+                    );
                     if let Err(error) = app
                         .notification()
                         .builder()
-                        .title("Codex 本地分流服务不可用")
-                        .body(body)
+                        .title(&title)
+                        .body(&body)
                         .show()
                     {
                         modules::logger::log_warn(&format!(

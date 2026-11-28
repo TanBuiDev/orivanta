@@ -472,7 +472,16 @@
         "clearLogs": "Effacer",
         "historyLoadFailed": "Échec du chargement de l'historique de pointage automatique : {{message}}",
         "historyLoading": "Chargement de l'historique de pointage automatique...",
-        "noHistory": "Aucun enregistrement de pointage automatique au cours des 30 derniers jours"
+        "noHistory": "Aucun enregistrement de pointage automatique au cours des 30 derniers jours",
+        "durationMs": "{{value}} millisecondes",
+        "durationSec": "{{value}} secondes",
+        "durationTitle": "Durée totale",
+        "statusSuccessCount": "Réussi ({{done}}/{{total}})",
+        "statusPartialCount": "Partiel ({{done}}/{{total}})",
+        "statusIncomplete": "Incomplet",
+        "detailSuccess": "Enregistré",
+        "detailAlreadyChecked": "Déjà réclamé",
+        "detailFailed": "Échec"
       },
       "addAccount": "Ajouter un compte",
       "columns": {
@@ -1300,7 +1309,7 @@
       "trayIconStyleDesc": "Choisissez l’icône système monochrome ou l’icône d’app originale en couleur",
       "trayIconStyleTemplate": "Icône monochrome",
       "trayIconStyleColor": "Icône couleur",
-      "menuBarLeftClick": "Clic gauche sur l’icône de la barre des menus",
+      "menuBarLeftClick": "Clic gauche dans la barre des menus",
       "menuBarLeftClickMenu": "Ouvrir le menu des quotas",
       "menuBarLeftClickWindow": "Ouvrir la fenêtre principale",
       "floatingCardStartup": "Afficher la carte flottante au démarrage",
@@ -1565,7 +1574,6 @@
       "webdavAllowedDomainsDesc": "Séparés par des virgules ; vide = sans limite",
       "claudeQuotaDisplayRemaining": "Quota Claude en % restant",
       "claudeQuotaDisplayRemainingDesc": "Par défaut : % utilisé. Activer = % restant. Bascules/alertes restent sur l’usage.",
-      "menuBarLeftClick": "Clic gauche dans la barre des menus",
       "menuBarLeftClickDesc": "Le clic droit ouvre toujours le menu des quotas.",
       "menuBarLeftClickQuotaMenu": "Menu des quotas",
       "menuBarLeftClickMainWindow": "Fenêtre principale",
@@ -1604,11 +1612,7 @@
         "nativePredictionsDesc": "Activé par défaut. Les suggestions utilisent le fournisseur d’API et le modèle de la conversation en cours et entraînent une consommation supplémentaire de l’API. Après avoir modifié ce réglage, redémarrez les instances Codex concernées et laissez Cockpit Tools en cours d’exécution."
       },
       "timeDisplayMode": "Heure affichée",
-      "timeDisplayModeDesc": "Heure affichée sur les comptes. Par défaut, heure du changement de compte",
-      "menuBarLeftClick": "Clic gauche dans la barre des menus",
-      "menuBarLeftClickDesc": "Le clic droit ouvre toujours le menu des quotas.",
-      "menuBarLeftClickQuotaMenu": "Menu des quotas",
-      "menuBarLeftClickMainWindow": "Fenêtre principale"
+      "timeDisplayModeDesc": "Heure affichée sur les comptes. Par défaut, heure du changement de compte"
     },
     "network": {
       "apiTitle": "API du cockpit antigravité",
@@ -1839,6 +1843,9 @@
         "codexTopLayoutImportFailed": "Les autres réglages ont été importés, mais la disposition des onglets n’a pas pu être enregistrée. Réessayez l’importation.",
         "platformLayoutImportFailed": "Certains réglages ont peut-être été importés. La disposition des plateformes n’a pas pu être enregistrée. Relancez l’importation.",
         "unsupportedVersion": "Cette version de l'application ne prend pas en charge cette version du bundle"
+      },
+      "webdav": {
+        "ancestorsHint": "Astuce : le dossier parent est introuvable. Vérifiez le répertoire distant WebDAV."
       }
     },
     "webdav": {
@@ -2081,7 +2088,8 @@
         "empty": "Le tag ne peut pas être vide",
         "tooLong": "Le tag ne peut pas dépasser {{max}} caractères",
         "duplicate": "Le tag existe déjà",
-        "tooMany": "Vous pouvez ajouter jusqu'à {{max}} tags"
+        "tooMany": "Vous pouvez ajouter jusqu'à {{max}} tags",
+        "globalRenameFailed": "Échec du renommage global"
       },
       "notesLabel": "Notes​",
       "notesPlaceholder": "Saisissez une note. Laissez vide pour effacer",
@@ -6651,6 +6659,10 @@
       "legacyReasonQuota": "Quota faible",
       "legacyReasonManual": "Réinitialisation manuelle",
       "legacyReasonCheck": "Vérification en arrière-plan"
+    },
+    "modelRouting": {
+      "providerModelsCount": "{{name}} · {{count}} modèles",
+      "providerModelsUnfetched": "{{name}} · Non récupéré"
     }
   },
   "githubCopilot": {
@@ -7642,6 +7654,14 @@
     },
     "quota": {
       "usedOfTotal": "{{used}} / {{total}}​"
+    },
+    "packages": {
+      "enterprise": "Entreprise",
+      "extra": "Pack Extra",
+      "activity": "Pack Promo",
+      "trial": "Pack Essai",
+      "pro": "Abonnement Pro",
+      "basic": "Pack de base"
     }
   },
   "qoder": {
@@ -8075,7 +8095,8 @@
       "until": "{{model}} limité au dernier test, réinitialisation {{time}}",
       "unavailable": "{{model}} limité au dernier test",
       "failed": "Dernier test de {{model}} échoué"
-    }
+    },
+    "growthCenterWindowTitle": "Centre de croissance WorkBuddy - {{email}}"
   },
   "minimaxCode": {
     "credentialRefresh": {
@@ -9554,7 +9575,14 @@
       "sessions": "Discussions",
       "turns": "Tours",
       "total": "Cumul",
-      "updatedAt": "Mis à jour"
+      "updatedAt": "Mis à jour",
+      "input": "Entrée",
+      "thinking": "Réflexion",
+      "output": "Sortie",
+      "cache": "Mémoire cache",
+      "clearFilters": "Effacer les filtres",
+      "sourceDetails": "Source de données et analyse",
+      "activeFilters": "Filtres actifs"
     },
     "pagination": {
       "info": "Page {{page}} / {{totalPages}} ({{totalItems}} discussions)"
@@ -9573,6 +9601,75 @@
     "errors": {
       "loadFailed": "Impossible de charger la consommation : {{error}}",
       "syncFailed": "Échec de l’analyse des jetons : {{error}}"
+    }
+  },
+  "oauthCallback": {
+    "successTitle": "Autorisation réussie !",
+    "successHint": "Vous pouvez fermer cette fenêtre et revenir à Orivanta.",
+    "failTitle": "Échec de l’autorisation",
+    "pendingTitle": "Traitement",
+    "pendingHeading": "Traitement du résultat",
+    "pendingHint": "Veuillez patienter.",
+    "missingParamsHint": "Paramètres manquants. Veuillez vous reconnecter.",
+    "traeCallbackDone": "Connexion Trae terminée",
+    "traeCallbackFailed": "Échec de connexion Trae",
+    "errReadRequest": "Impossible de lire la requête. Revenez à Orivanta.",
+    "errInvalidRequest": "Format invalide. Revenez à Orivanta.",
+    "errInvalidUrl": "URL invalide. Revenez à Orivanta.",
+    "errMissingCode": "Code manquant. Revenez à Orivanta.",
+    "errMissingState": "État manquant. Revenez à Orivanta.",
+    "errStateMismatch": "Vérification d’état échouée.",
+    "errTimeout": "Délai OAuth expiré. Veuillez réessayer.",
+    "errMissingRefreshToken": "Refresh Token manquant. Révoquez l’accès sur https://myaccount.google.com/permissions puis réessayez."
+  },
+  "notifications": {
+    "wakeupConfirm": {
+      "title": "Confirmation de réveil",
+      "body": "Tâche: {{task}}\nCompte: {{account}}\nModèle: {{model}}\nCliquez pour confirmer"
+    },
+    "codexGatewayDown": {
+      "title": "Passerelle Codex locale indisponible",
+      "body": "Échec de récupération de la passerelle locale. Ouvrez Orivanta. ({{error}})"
+    }
+  },
+  "webReport": {
+    "generatedAt": "Généré le",
+    "dataCollectedAt": "Collecté le",
+    "service": "Service",
+    "account": "Compte",
+    "metric": "Métrique",
+    "used": "Utilisé",
+    "remaining": "Restant",
+    "status": "Statut",
+    "note": "Note"
+  },
+  "meridian": {
+    "overview": {
+      "nearestReset": "Prochaine réinitialisation",
+      "activeSpotlight": "Quota du compte actif",
+      "readyStandby": "Comptes de secours prêts",
+      "allHealthy": "Tous les comptes sont sains",
+      "tabHealth": "Quotas et santé",
+      "tabTokens": "Analyse des jetons",
+      "systemSummary": "Résumé système",
+      "switchNow": "Basculer"
+    },
+    "accounts": {
+      "compactList": "Liste compacte",
+      "fullManager": "Gestion complète",
+      "moreTools": "Plus d’outils",
+      "switchAccount": "Changer",
+      "showTokenStrip": "Afficher les jetons locaux",
+      "hideTokenStrip": "Masquer les jetons locaux"
+    },
+    "tools": {
+      "title": "Outils",
+      "subtitle": "2FA, automatisation et utilitaires"
+    },
+    "settings": {
+      "searchPlaceholder": "Rechercher dans les paramètres…",
+      "hiddenPlatforms": "Plateformes masquées",
+      "noMatches": "Aucun paramètre correspondant"
     }
   }
 }

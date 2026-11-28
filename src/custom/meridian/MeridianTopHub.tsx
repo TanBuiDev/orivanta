@@ -2,8 +2,9 @@ import { useRef, type KeyboardEvent } from 'react';
 import {
   FileText,
   Moon,
-  PanelLeft,
+  RefreshCw,
   Search,
+  SlidersHorizontal,
   Sun,
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -21,12 +22,13 @@ interface MeridianTopHubProps {
   activeWorkspace: MeridianWorkspaceId;
   onSelectWorkspace: (workspace: MeridianWorkspaceId) => void;
   onOpenCommandPalette: () => void;
-  currentLanguage: string;
-  onSelectLanguage: (language: 'vi' | 'en') => void;
+  currentLanguage?: string;
+  onSelectLanguage?: (language: 'vi' | 'en') => void;
   resolvedTheme: MeridianResolvedTheme;
   onToggleTheme: () => void;
   onOpenLogViewer: () => void;
-  onSwitchToLegacyShell: () => void;
+  onOpenPlatformLayout: () => void;
+  onRefreshActiveView: () => void;
   easterEggClickCount: number;
   onEasterEggTriggerClick: () => void;
   hasBreakoutSession: boolean;
@@ -40,12 +42,11 @@ export function MeridianTopHub({
   activeWorkspace,
   onSelectWorkspace,
   onOpenCommandPalette,
-  currentLanguage,
-  onSelectLanguage,
   resolvedTheme,
   onToggleTheme,
   onOpenLogViewer,
-  onSwitchToLegacyShell,
+  onOpenPlatformLayout,
+  onRefreshActiveView,
   easterEggClickCount: _easterEggClickCount,
   onEasterEggTriggerClick,
   hasBreakoutSession,
@@ -63,8 +64,6 @@ export function MeridianTopHub({
       updateActionState === 'downloading' ||
       updateActionState === 'installing' ||
       updateActionState === 'ready');
-
-  const isKnownBilingual = currentLanguage === 'vi' || currentLanguage === 'en';
 
   const handleNavKeyDown = (index: number, event: KeyboardEvent<HTMLButtonElement>) => {
     const count = MERIDIAN_WORKSPACES.length;
@@ -161,33 +160,25 @@ export function MeridianTopHub({
           <kbd className="meridian-hub-kbd">Ctrl+K</kbd>
         </button>
 
-        <div
-          className="meridian-lang-switch"
-          role="group"
-          aria-label={t('settings.general.language')}
+        <button
+          type="button"
+          className="meridian-hub-icon-btn"
+          onClick={onRefreshActiveView}
+          aria-label={t('common.refresh')}
+          title={t('common.refresh')}
         >
-          {!isKnownBilingual ? (
-            <span className="meridian-lang-legacy-tag" title={currentLanguage}>
-              {currentLanguage.toUpperCase()}
-            </span>
-          ) : null}
-          <button
-            type="button"
-            className={`meridian-lang-btn${currentLanguage === 'vi' ? ' is-active' : ''}`}
-            aria-pressed={currentLanguage === 'vi'}
-            onClick={() => onSelectLanguage('vi')}
-          >
-            VI
-          </button>
-          <button
-            type="button"
-            className={`meridian-lang-btn${currentLanguage === 'en' ? ' is-active' : ''}`}
-            aria-pressed={currentLanguage === 'en'}
-            onClick={() => onSelectLanguage('en')}
-          >
-            EN
-          </button>
-        </div>
+          <RefreshCw size={16} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          className="meridian-hub-icon-btn"
+          onClick={onOpenPlatformLayout}
+          aria-label={t('platformLayout.title')}
+          title={t('platformLayout.title')}
+        >
+          <SlidersHorizontal size={16} aria-hidden="true" />
+        </button>
 
         <button
           type="button"
@@ -219,16 +210,6 @@ export function MeridianTopHub({
           title={t('nav.logs')}
         >
           <FileText size={16} aria-hidden="true" />
-        </button>
-
-        <button
-          type="button"
-          className="meridian-hub-icon-btn"
-          onClick={onSwitchToLegacyShell}
-          aria-label={t('nav.switchClassicLayoutEntry')}
-          title={t('nav.switchClassicLayoutEntry')}
-        >
-          <PanelLeft size={16} aria-hidden="true" />
         </button>
       </div>
     </header>

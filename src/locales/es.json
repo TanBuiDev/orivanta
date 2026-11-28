@@ -472,7 +472,16 @@
         "clearLogs": "Vaciar",
         "historyLoadFailed": "Error al cargar los registros de check-in automático: {{message}}",
         "historyLoading": "Cargando registros de check-in automático...",
-        "noHistory": "No hay registros de los últimos 30 días"
+        "noHistory": "No hay registros de los últimos 30 días",
+        "durationMs": "{{value}} milisegundos",
+        "durationSec": "{{value}} segundos",
+        "durationTitle": "Duración total",
+        "statusSuccessCount": "Éxito ({{done}}/{{total}})",
+        "statusPartialCount": "Parcial ({{done}}/{{total}})",
+        "statusIncomplete": "Incompleto",
+        "detailSuccess": "Registrado",
+        "detailAlreadyChecked": "Reclamado hoy",
+        "detailFailed": "Error"
       },
       "addAccount": "Agregar cuenta",
       "columns": {
@@ -1300,7 +1309,7 @@
       "trayIconStyleDesc": "Elige el icono monocromo del sistema o el icono original a color de la app",
       "trayIconStyleTemplate": "Icono monocromo",
       "trayIconStyleColor": "Icono a color",
-      "menuBarLeftClick": "Acción del clic izquierdo en el icono de la barra de menús",
+      "menuBarLeftClick": "Clic izquierdo en la barra de menús",
       "menuBarLeftClickMenu": "Abrir el menú de cuotas",
       "menuBarLeftClickWindow": "Abrir la ventana principal",
       "floatingCardStartup": "Mostrar la tarjeta flotante al iniciar",
@@ -1565,7 +1574,6 @@
       "webdavAllowedDomainsDesc": "Separado por comas; vacío = sin límite",
       "claudeQuotaDisplayRemaining": "Cuota Claude como % restante",
       "claudeQuotaDisplayRemainingDesc": "Por defecto: % usado. Activar = % restante. Cambio automático y alertas siguen el uso.",
-      "menuBarLeftClick": "Clic izquierdo en la barra de menús",
       "menuBarLeftClickDesc": "El clic derecho siempre abre el menú de cuotas.",
       "menuBarLeftClickQuotaMenu": "Menú de cuotas",
       "menuBarLeftClickMainWindow": "Ventana principal",
@@ -1604,11 +1612,7 @@
         "nativePredictionsDesc": "Activado de forma predeterminada. Las sugerencias usan el proveedor de API y el modelo de la conversación actual y generan consumo adicional de API. Tras cambiar este ajuste, reinicia las instancias de Codex afectadas y mantén Cockpit Tools en ejecución."
       },
       "timeDisplayMode": "Hora mostrada",
-      "timeDisplayModeDesc": "Hora en las tarjetas y listas de cuentas. Por defecto, la del cambio de cuenta",
-      "menuBarLeftClick": "Clic izquierdo en la barra de menús",
-      "menuBarLeftClickDesc": "El clic derecho siempre abre el menú de cuotas.",
-      "menuBarLeftClickQuotaMenu": "Menú de cuotas",
-      "menuBarLeftClickMainWindow": "Ventana principal"
+      "timeDisplayModeDesc": "Hora en las tarjetas y listas de cuentas. Por defecto, la del cambio de cuenta"
     },
     "network": {
       "apiTitle": "API de cabina antigravedad",
@@ -1839,6 +1843,9 @@
         "codexTopLayoutImportFailed": "Se importaron los demás ajustes, pero no se pudo guardar la disposición de las pestañas. Reintenta la importación.",
         "platformLayoutImportFailed": "Es posible que se hayan importado algunos ajustes. No se pudo guardar la disposición de las plataformas. Vuelve a importar.",
         "unsupportedVersion": "Esta versión de la app no admite esa versión del paquete"
+      },
+      "webdav": {
+        "ancestorsHint": "Sugerencia: el directorio superior no existe. Verifique su ruta WebDAV."
       }
     },
     "webdav": {
@@ -2081,7 +2088,8 @@
         "empty": "La etiqueta no puede estar vacía",
         "tooLong": "La etiqueta no puede tener más de {{max}} caracteres",
         "duplicate": "La etiqueta ya existe",
-        "tooMany": "Puedes agregar hasta {{max}} etiquetas"
+        "tooMany": "Puedes agregar hasta {{max}} etiquetas",
+        "globalRenameFailed": "Error al renombrar"
       },
       "notesLabel": "Notas",
       "notesPlaceholder": "Introduce notas. Déjalo vacío para borrar",
@@ -6651,6 +6659,10 @@
       "legacyReasonQuota": "Cuota baja",
       "legacyReasonManual": "Restablecimiento manual",
       "legacyReasonCheck": "Comprobación en segundo plano"
+    },
+    "modelRouting": {
+      "providerModelsCount": "{{name}} · {{count}} modelos",
+      "providerModelsUnfetched": "{{name}} · Sin obtener"
     }
   },
   "githubCopilot": {
@@ -7642,6 +7654,14 @@
     },
     "quota": {
       "usedOfTotal": "{{used}} / {{total}}​"
+    },
+    "packages": {
+      "enterprise": "Empresa",
+      "extra": "Paquete Extra",
+      "activity": "Bono Promo",
+      "trial": "Prueba",
+      "pro": "Suscripción Pro",
+      "basic": "Paquete Base"
     }
   },
   "qoder": {
@@ -8075,7 +8095,8 @@
       "until": "{{model}} limitado en la última prueba, reinicio {{time}}",
       "unavailable": "{{model}} limitado en la última prueba",
       "failed": "Última prueba de {{model}} fallida"
-    }
+    },
+    "growthCenterWindowTitle": "Centro de Crecimiento WorkBuddy - {{email}}"
   },
   "minimaxCode": {
     "credentialRefresh": {
@@ -9554,7 +9575,14 @@
       "sessions": "Sesiones",
       "turns": "Turnos",
       "total": "Suma total",
-      "updatedAt": "Actualizado"
+      "updatedAt": "Actualizado",
+      "input": "Entrada",
+      "thinking": "Razonamiento",
+      "output": "Salida",
+      "cache": "Caché",
+      "clearFilters": "Limpiar filtros",
+      "sourceDetails": "Fuente de datos y escaneo",
+      "activeFilters": "Filtros activos"
     },
     "pagination": {
       "info": "Página {{page}} / {{totalPages}} ({{totalItems}} sesiones)"
@@ -9573,6 +9601,75 @@
     "errors": {
       "loadFailed": "Error al cargar el uso de tokens: {{error}}",
       "syncFailed": "Error al escanear el uso de tokens: {{error}}"
+    }
+  },
+  "oauthCallback": {
+    "successTitle": "¡Autorización exitosa!",
+    "successHint": "Puede cerrar esta ventana y volver a Orivanta.",
+    "failTitle": "Error de autorización",
+    "pendingTitle": "Procesando",
+    "pendingHeading": "Procesando autorización",
+    "pendingHint": "Por favor espere.",
+    "missingParamsHint": "Faltan parámetros. Vuelva a iniciar sesión.",
+    "traeCallbackDone": "Inicio de sesión Trae completado",
+    "traeCallbackFailed": "Error en Trae",
+    "errReadRequest": "Error al leer la solicitud. Vuelva a Orivanta.",
+    "errInvalidRequest": "Formato inválido.",
+    "errInvalidUrl": "Error al analizar URL.",
+    "errMissingCode": "Falta el código de autorización.",
+    "errMissingState": "Falta el estado de autorización.",
+    "errStateMismatch": "Error al verificar el estado.",
+    "errTimeout": "Tiempo de espera agotado. Inténtelo de nuevo.",
+    "errMissingRefreshToken": "No se recibió Refresh Token. Revoque el acceso en https://myaccount.google.com/permissions e inténtelo de nuevo."
+  },
+  "notifications": {
+    "wakeupConfirm": {
+      "title": "Confirmar tarea de activación",
+      "body": "Tarea: {{task}}\nCuenta: {{account}}\nModelo: {{model}}\nClic para confirmar"
+    },
+    "codexGatewayDown": {
+      "title": "Puerta de enlace local Codex no disponible",
+      "body": "Error al recuperar la puerta local. Abra Orivanta. ({{error}})"
+    }
+  },
+  "webReport": {
+    "generatedAt": "Generado el",
+    "dataCollectedAt": "Recopilado el",
+    "service": "Servicio",
+    "account": "Cuenta",
+    "metric": "Métrica",
+    "used": "Usado",
+    "remaining": "Restante",
+    "status": "Estado",
+    "note": "Nota"
+  },
+  "meridian": {
+    "overview": {
+      "nearestReset": "Próximo reinicio",
+      "activeSpotlight": "Cuota de cuenta activa",
+      "readyStandby": "Cuentas de respaldo listas",
+      "allHealthy": "Todas las cuentas sanas",
+      "tabHealth": "Cuotas y estado",
+      "tabTokens": "Análisis de tokens",
+      "systemSummary": "Resumen del sistema",
+      "switchNow": "Cambiar ahora"
+    },
+    "accounts": {
+      "compactList": "Lista compacta",
+      "fullManager": "Gestor completo",
+      "moreTools": "Más herramientas",
+      "switchAccount": "Cambiar",
+      "showTokenStrip": "Mostrar tokens locales",
+      "hideTokenStrip": "Ocultar tokens locales"
+    },
+    "tools": {
+      "title": "Herramientas",
+      "subtitle": "2FA, automatización y utilidades"
+    },
+    "settings": {
+      "searchPlaceholder": "Buscar ajustes…",
+      "hiddenPlatforms": "Plataformas ocultas",
+      "noMatches": "No hay ajustes coincidentes"
     }
   }
 }

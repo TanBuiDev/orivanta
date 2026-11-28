@@ -526,7 +526,7 @@ async fn start_callback_server(
 
             if state != expected_state {
                 let locale = crate::modules::config::get_user_config().language;
-                let html = oauth_fail_html(crate::modules::i18n::localized_oauth_text(
+                let html = oauth_fail_html(&crate::modules::i18n::localized_oauth_text(
                     &locale,
                     "err_state_mismatch",
                 ));

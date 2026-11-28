@@ -132,24 +132,29 @@ export function CodexProfileUsageTotal({ lang }: { lang: string }) {
   );
 }
 
-function formatRelativeSyncTime(value: number | null | undefined, isZh: boolean): string {
+function formatRelativeSyncTime(value: number | null | undefined, lang: string): string {
   if (!value) {
     return '';
   }
   const diffSeconds = Math.max(0, Math.floor(Date.now() / 1000) - value);
-  if (diffSeconds < 60) {
-    return isZh ? '刚刚' : 'just now';
+  try {
+    const rtf = new Intl.RelativeTimeFormat(lang || 'en', { numeric: 'auto' });
+    if (diffSeconds < 60) {
+      return rtf.format(0, 'second');
+    }
+    if (diffSeconds < 3600) {
+      return rtf.format(-Math.floor(diffSeconds / 60), 'minute');
+    }
+    if (diffSeconds < 86400) {
+      return rtf.format(-Math.floor(diffSeconds / 3600), 'hour');
+    }
+    return rtf.format(-Math.floor(diffSeconds / 86400), 'day');
+  } catch {
+    if (diffSeconds < 60) return 'just now';
+    if (diffSeconds < 3600) return `${Math.floor(diffSeconds / 60)}m ago`;
+    if (diffSeconds < 86400) return `${Math.floor(diffSeconds / 3600)}h ago`;
+    return `${Math.floor(diffSeconds / 86400)}d ago`;
   }
-  if (diffSeconds < 3600) {
-    const minutes = Math.floor(diffSeconds / 60);
-    return isZh ? `${minutes} 分钟前` : `${minutes}m ago`;
-  }
-  if (diffSeconds < 86400) {
-    const hours = Math.floor(diffSeconds / 3600);
-    return isZh ? `${hours} 小时前` : `${hours}h ago`;
-  }
-  const days = Math.floor(diffSeconds / 86400);
-  return isZh ? `${days} 天前` : `${days}d ago`;
 }
 
 function UsageBreakdownTable({
@@ -344,7 +349,6 @@ export function CodexSessionUsagePanel({
 } = {}) {
   const { t, i18n } = useTranslation();
   const lang = i18n.resolvedLanguage || i18n.language || 'zh-CN';
-  const isZh = lang.toLowerCase().startsWith('zh');
   const range = normalizeCodexSessionUsageRange(useDurableUiSetting(CODEX_SESSION_USAGE_RANGE_STORAGE_KEY));
   const [instanceId, setInstanceId] = useState('');
   const [report, setReport] = useState<CodexSessionUsageReport | null>(null);
@@ -473,7 +477,7 @@ export function CodexSessionUsagePanel({
 
   const totals = report?.totals;
   const hasData = (totals?.requestCount ?? 0) > 0 || (report?.eventCount ?? 0) > 0;
-  const lastSyncedLabel = formatRelativeSyncTime(report?.lastSyncedAt, isZh);
+  const lastSyncedLabel = formatRelativeSyncTime(report?.lastSyncedAt, lang);
   const sessionTrend = useMemo<UsageTrendPoint[]>(
     () =>
       (report?.byDay ?? [])

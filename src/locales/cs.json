@@ -467,7 +467,16 @@
         "clearLogs": "Vymazat",
         "historyLoadFailed": "Načtení záznamů automatického přihlašování se nezdařilo: {{message}}",
         "historyLoading": "Načítání záznamů automatického přihlašování...",
-        "noHistory": "Žádné záznamy automatického přihlášení za posledních 30 dní"
+        "noHistory": "Žádné záznamy automatického přihlášení za posledních 30 dní",
+        "durationMs": "{{value}} milisekund",
+        "durationSec": "{{value}} sekund",
+        "durationTitle": "Celková doba",
+        "statusSuccessCount": "Úspěch ({{done}}/{{total}})",
+        "statusPartialCount": "Částečně ({{done}}/{{total}})",
+        "statusIncomplete": "Nedokončeno",
+        "detailSuccess": "Přihlášeno",
+        "detailAlreadyChecked": "Dnes vyzvednuto",
+        "detailFailed": "Chyba"
       },
       "addAccount": "Přidat účet",
       "columns": {
@@ -1300,7 +1309,7 @@
       "trayIconStyleDesc": "Vyberte systémovou jednobarevnou ikonu nebo původní barevnou ikonu aplikace",
       "trayIconStyleTemplate": "Jednobarevná ikona",
       "trayIconStyleColor": "Barevná ikona",
-      "menuBarLeftClick": "Kliknutí levým tlačítkem na ikonu v řádku nabídek",
+      "menuBarLeftClick": "Kliknutí levým tlačítkem v řádku nabídek",
       "menuBarLeftClickMenu": "Otevřít nabídku kvót",
       "menuBarLeftClickWindow": "Otevřít hlavní okno",
       "floatingCardStartup": "Zobrazit plovoucí kartu při spuštění",
@@ -1565,7 +1574,6 @@
       "webdavAllowedDomainsDesc": "Oddělené čárkou; prázdné = bez limitu",
       "claudeQuotaDisplayRemaining": "Claude kvóta jako zbývající %",
       "claudeQuotaDisplayRemainingDesc": "Výchozí: % využito. Zapnout = % zbývá. Auto-přepínání a výstrahy dle využití.",
-      "menuBarLeftClick": "Kliknutí levým tlačítkem v řádku nabídek",
       "menuBarLeftClickDesc": "Kliknutí pravým tlačítkem vždy otevře nabídku kvót.",
       "menuBarLeftClickQuotaMenu": "Nabídka kvót",
       "menuBarLeftClickMainWindow": "Hlavní okno",
@@ -1604,11 +1612,7 @@
         "nativePredictionsDesc": "Ve výchozím nastavení je zapnuto. Návrhy používají poskytovatele API a model z aktuální konverzace a zvyšují spotřebu API. Po změně nastavení restartujte dotčené instance Codexu a nechte Cockpit Tools spuštěné."
       },
       "timeDisplayMode": "Zobrazený čas",
-      "timeDisplayModeDesc": "Čas na kartách a v seznamu účtů. Výchozí je čas přepnutí účtu",
-      "menuBarLeftClick": "Kliknutí levým tlačítkem v řádku nabídek",
-      "menuBarLeftClickDesc": "Kliknutí pravým tlačítkem vždy otevře nabídku kvót.",
-      "menuBarLeftClickQuotaMenu": "Nabídka kvót",
-      "menuBarLeftClickMainWindow": "Hlavní okno"
+      "timeDisplayModeDesc": "Čas na kartách a v seznamu účtů. Výchozí je čas přepnutí účtu"
     },
     "network": {
       "apiTitle": "Antigravity Cockpit API​",
@@ -1839,6 +1843,9 @@
         "codexTopLayoutImportFailed": "Ostatní nastavení byla importována, ale rozložení karet se nepodařilo uložit. Zopakujte import.",
         "platformLayoutImportFailed": "Některá nastavení se možná importovala. Rozložení platforem se nepodařilo uložit. Zkuste import znovu.",
         "unsupportedVersion": "Tato verze aplikace tuto verzi balíčku nepodporuje"
+      },
+      "webdav": {
+        "ancestorsHint": "Tip: Nadřazený adresář neexistuje. Zkontrolujte cestu WebDAV."
       }
     },
     "webdav": {
@@ -2081,7 +2088,8 @@
         "empty": "Štítek nesmí být prázdný",
         "tooLong": "Štítek může mít maximálně {{max}} znaků",
         "duplicate": "Štítek už existuje",
-        "tooMany": "Můžete přidat až {{max}} štítků"
+        "tooMany": "Můžete přidat až {{max}} štítků",
+        "globalRenameFailed": "Globální přejmenování selhalo"
       },
       "notesLabel": "Poznámka",
       "notesPlaceholder": "Zadejte poznámku. Ponechte prázdné pro vymazání",
@@ -6651,6 +6659,10 @@
       "legacyReasonQuota": "Nízká kvóta",
       "legacyReasonManual": "Ruční reset",
       "legacyReasonCheck": "Kontrola na pozadí"
+    },
+    "modelRouting": {
+      "providerModelsCount": "{{name}} · {{count}} modelů",
+      "providerModelsUnfetched": "{{name}} · Nenačteno"
     }
   },
   "githubCopilot": {
@@ -7642,6 +7654,14 @@
     },
     "quota": {
       "usedOfTotal": "{{used}} / {{total}}​"
+    },
+    "packages": {
+      "enterprise": "Podniková verze",
+      "extra": "Extra balíček",
+      "activity": "Promo balíček",
+      "trial": "Zkušební balíček",
+      "pro": "Předplatné Pro",
+      "basic": "Základní balíček"
     }
   },
   "qoder": {
@@ -8075,7 +8095,8 @@
       "until": "{{model}} při posledním testu omezen, obnova {{time}}",
       "unavailable": "{{model}} při posledním testu omezen",
       "failed": "Poslední test {{model}} selhal"
-    }
+    },
+    "growthCenterWindowTitle": "Centrum růstu WorkBuddy - {{email}}"
   },
   "minimaxCode": {
     "credentialRefresh": {
@@ -9554,7 +9575,14 @@
       "sessions": "Relace",
       "turns": "Kola",
       "total": "Celkem",
-      "updatedAt": "Aktualizováno"
+      "updatedAt": "Aktualizováno",
+      "input": "Vstup",
+      "thinking": "Myšlení",
+      "output": "Výstup",
+      "cache": "Mezipaměť",
+      "clearFilters": "Vymazat filtry",
+      "sourceDetails": "Zdroj dat a skenování",
+      "activeFilters": "Aktivní filtry"
     },
     "pagination": {
       "info": "Strana {{page}} / {{totalPages}} ({{totalItems}} relací)"
@@ -9573,6 +9601,75 @@
     "errors": {
       "loadFailed": "Nepodařilo se načíst spotřebu tokenů: {{error}}",
       "syncFailed": "Prohledání spotřeby tokenů selhalo: {{error}}"
+    }
+  },
+  "oauthCallback": {
+    "successTitle": "Autorizace úspěšná!",
+    "successHint": "Můžete toto okno zavřít a vrátit se do Orivanta.",
+    "failTitle": "Autorizace selhala",
+    "pendingTitle": "Zpracování",
+    "pendingHeading": "Zpracování výsledku",
+    "pendingHint": "Prosím čekejte.",
+    "missingParamsHint": "Chybí parametry. Přihlaste se znovu.",
+    "traeCallbackDone": "Přihlášení Trae dokončeno",
+    "traeCallbackFailed": "Přihlášení Trae selhalo",
+    "errReadRequest": "Nepodařilo se přečíst požadavek.",
+    "errInvalidRequest": "Neplatný formát.",
+    "errInvalidUrl": "Chyba analýzy URL.",
+    "errMissingCode": "Chybí kód.",
+    "errMissingState": "Chybí stav.",
+    "errStateMismatch": "Ověření stavu selhalo.",
+    "errTimeout": "Časový limit OAuth vypršel.",
+    "errMissingRefreshToken": "Refresh Token nebyl vrácen. Zrušte přístup na https://myaccount.google.com/permissions a zkuste to znovu."
+  },
+  "notifications": {
+    "wakeupConfirm": {
+      "title": "Potvrzení probuzení",
+      "body": "Úkol: {{task}}\nÚčet: {{account}}\nModel: {{model}}\nKlikněte pro potvrzení"
+    },
+    "codexGatewayDown": {
+      "title": "Místní brána Codex nedostupná",
+      "body": "Obnova brány selhala. Otevřete Orivanta. ({{error}})"
+    }
+  },
+  "webReport": {
+    "generatedAt": "Vygenerováno",
+    "dataCollectedAt": "Shromážděno",
+    "service": "Služba",
+    "account": "Účet",
+    "metric": "Metrika",
+    "used": "Využito",
+    "remaining": "Zbývá",
+    "status": "Stav",
+    "note": "Poznámka"
+  },
+  "meridian": {
+    "overview": {
+      "nearestReset": "Nejbližší reset",
+      "activeSpotlight": "Kvóta aktivního účtu",
+      "readyStandby": "Připravené záložní účty",
+      "allHealthy": "Všechny účty v pořádku",
+      "tabHealth": "Kvóty a stav",
+      "tabTokens": "Analýza tokenů",
+      "systemSummary": "Přehled systému",
+      "switchNow": "Přepnout"
+    },
+    "accounts": {
+      "compactList": "Stručný seznam",
+      "fullManager": "Plná správa",
+      "moreTools": "Další nástroje",
+      "switchAccount": "Přepnout",
+      "showTokenStrip": "Zobrazit místní tokeny",
+      "hideTokenStrip": "Skrýt místní tokeny"
+    },
+    "tools": {
+      "title": "Nástroje",
+      "subtitle": "2FA, automatizace a systémové nástroje"
+    },
+    "settings": {
+      "searchPlaceholder": "Hledat nastavení…",
+      "hiddenPlatforms": "Skryté platformy",
+      "noMatches": "Žádná odpovídající nastavení"
     }
   }
 }

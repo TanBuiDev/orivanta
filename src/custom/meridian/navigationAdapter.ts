@@ -15,7 +15,7 @@ import {
   type PlatformLayoutGroup,
 } from '../../stores/usePlatformLayoutStore';
 
-export type MeridianWorkspaceId = 'overview' | 'accounts' | 'usage' | 'tools' | 'settings';
+export type MeridianWorkspaceId = 'overview' | 'accounts' | 'tools' | 'settings';
 
 export interface MeridianWorkspaceSpec {
   id: MeridianWorkspaceId;
@@ -35,14 +35,9 @@ export const MERIDIAN_WORKSPACES: readonly MeridianWorkspaceSpec[] = [
     subtitleKey: 'dashboard.panels.emptyDesc',
   },
   {
-    id: 'usage',
-    labelKey: 'common.shared.quota.usage',
-    subtitleKey: 'antigravityTokenUsage.tab',
-  },
-  {
     id: 'tools',
-    labelKey: 'codex.requestDiagnostics.toolsBytes',
-    subtitleKey: 'codex.apiService.navTitle',
+    labelKey: 'meridian.tools.title',
+    subtitleKey: 'meridian.tools.subtitle',
   },
   {
     id: 'settings',
@@ -117,6 +112,7 @@ const TOOLS_PAGES = new Set<Page>([
   '2fa',
   'wakeup',
   'verification',
+  'instances',
   'api-relay',
   'codex-api-service',
   'manual',
@@ -134,11 +130,8 @@ export function normalizeMeridianPage(page: Page): Page {
 
 export function resolveWorkspaceForPage(page: Page): MeridianWorkspaceId {
   const normalized = normalizeMeridianPage(page);
-  if (normalized === 'dashboard') {
+  if (normalized === 'dashboard' || normalized === 'antigravity-usage') {
     return 'overview';
-  }
-  if (normalized === 'antigravity-usage') {
-    return 'usage';
   }
   if (TOOLS_PAGES.has(normalized)) {
     return 'tools';
@@ -350,8 +343,6 @@ export function resolveTargetPageForWorkspace(
       const firstVisible = options.providerEntries?.find((entry) => !entry.hidden);
       return firstEnabled?.targetPage ?? firstVisible?.targetPage ?? 'overview';
     }
-    case 'usage':
-      return 'antigravity-usage';
     case 'tools':
       return '2fa';
     case 'settings':
@@ -370,34 +361,15 @@ export function resolveSubRoutesForPage(
   const agEnabled = !disabledSet.has('antigravity');
   const codexApiEnabled = !disabledSet.has('codex') && !disabledSet.has('codex_api_service');
 
-  if (workspace === 'usage') {
-    const routes: MeridianSubRouteSpec[] = [];
+  if (workspace === 'overview') {
+    const routes: MeridianSubRouteSpec[] = [
+      { id: 'overview-health', page: 'dashboard', labelKey: 'meridian.overview.tabHealth' },
+    ];
     if (agEnabled) {
       routes.push({
-        id: 'usage-antigravity',
+        id: 'overview-tokens',
         page: 'antigravity-usage',
-        labelKey: 'antigravityTokenUsage.tab',
-      });
-    }
-    if (codexApiEnabled) {
-      routes.push({
-        id: 'usage-codex-api',
-        page: 'codex-api-service',
-        labelKey: 'codex.apiService.navTitle',
-      });
-    }
-    if (agEnabled) {
-      routes.push({
-        id: 'usage-ag-accounts',
-        page: 'overview',
-        labelKey: 'overview.title',
-      });
-    }
-    if (!disabledSet.has('codex')) {
-      routes.push({
-        id: 'usage-codex-accounts',
-        page: 'codex',
-        labelKey: 'dashboard.sections.codex',
+        labelKey: 'meridian.overview.tabTokens',
       });
     }
     return routes;
@@ -430,21 +402,6 @@ export function resolveSubRoutesForPage(
 
   if (workspace === 'accounts') {
     const platformId = resolvePlatformForPage(normalized);
-    if (platformId === 'antigravity') {
-      return [
-        { id: 'ag-overview', page: 'overview', labelKey: 'overview.title' },
-        { id: 'ag-usage', page: 'antigravity-usage', labelKey: 'antigravityTokenUsage.tab' },
-        { id: 'ag-instances', page: 'instances', labelKey: 'instances.title' },
-        { id: 'ag-wakeup', page: 'wakeup', labelKey: 'wakeup.title' },
-        { id: 'ag-verification', page: 'verification', labelKey: 'wakeup.verification.title' },
-      ];
-    }
-    if (platformId === 'codex') {
-      return [
-        { id: 'codex-accounts', page: 'codex', labelKey: 'dashboard.sections.codex' },
-        { id: 'codex-api', page: 'codex-api-service', labelKey: 'codex.apiService.navTitle' },
-      ];
-    }
     if (platformId === 'claude_manager') {
       return [
         { id: 'claude-desktop', page: 'claude', labelKey: 'claude.subPlatform.desktop' },

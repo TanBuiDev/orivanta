@@ -200,7 +200,7 @@ async fn process_callback_request(
         Ok(request) => request,
         Err(err) => {
             let locale = current_locale();
-            let response = oauth_fail_html(crate::modules::i18n::localized_oauth_text(
+            let response = oauth_fail_html(&crate::modules::i18n::localized_oauth_text(
                 &locale,
                 "err_read_request",
             ));
@@ -214,7 +214,7 @@ async fn process_callback_request(
         Ok(parsed) => parsed,
         Err(err) => {
             let locale = current_locale();
-            let response = oauth_fail_html(crate::modules::i18n::localized_oauth_text(
+            let response = oauth_fail_html(&crate::modules::i18n::localized_oauth_text(
                 &locale,
                 "err_invalid_request",
             ));
@@ -238,7 +238,7 @@ async fn process_callback_request(
         Ok(url) => url,
         Err(_) => {
             let locale = current_locale();
-            let response = oauth_fail_html(crate::modules::i18n::localized_oauth_text(
+            let response = oauth_fail_html(&crate::modules::i18n::localized_oauth_text(
                 &locale,
                 "err_invalid_url",
             ));
@@ -260,7 +260,7 @@ async fn process_callback_request(
         Ok(code) => code,
         Err(err) if err == "未能在回调中获取 Authorization Code" => {
             let locale = current_locale();
-            let response = oauth_fail_html(crate::modules::i18n::localized_oauth_text(
+            let response = oauth_fail_html(&crate::modules::i18n::localized_oauth_text(
                 &locale,
                 "err_missing_code",
             ));
@@ -270,7 +270,7 @@ async fn process_callback_request(
         }
         Err(err) if err == "未能在回调中获取 OAuth state" => {
             let locale = current_locale();
-            let response = oauth_fail_html(crate::modules::i18n::localized_oauth_text(
+            let response = oauth_fail_html(&crate::modules::i18n::localized_oauth_text(
                 &locale,
                 "err_missing_state",
             ));
@@ -280,7 +280,7 @@ async fn process_callback_request(
         }
         Err(err) => {
             let locale = current_locale();
-            let response = oauth_fail_html(crate::modules::i18n::localized_oauth_text(
+            let response = oauth_fail_html(&crate::modules::i18n::localized_oauth_text(
                 &locale,
                 "err_state_mismatch",
             ));

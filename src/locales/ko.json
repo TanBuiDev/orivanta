@@ -472,7 +472,16 @@
         "clearLogs": "지우기",
         "historyLoadFailed": "자동 체크인 기록을 불러오지 못했습니다: {{message}}",
         "historyLoading": "자동 체크인 기록을 불러오는 중...",
-        "noHistory": "최근 30일간 자동 출석 체크 기록이 없습니다"
+        "noHistory": "최근 30일간 자동 출석 체크 기록이 없습니다",
+        "durationMs": "{{value}}밀리초",
+        "durationSec": "{{value}} 초",
+        "durationTitle": "총 출석 체크 시간",
+        "statusSuccessCount": "성공 ({{done}}/{{total}})",
+        "statusPartialCount": "부분 성공 ({{done}}/{{total}})",
+        "statusIncomplete": "미완료",
+        "detailSuccess": "출석 완료",
+        "detailAlreadyChecked": "오늘 수령됨",
+        "detailFailed": "출석 오류"
       },
       "addAccount": "계정 추가",
       "columns": {
@@ -1304,7 +1313,7 @@
       "trayIconStyleDesc": "시스템 단색 아이콘 또는 원래 컬러 앱 아이콘을 선택합니다",
       "trayIconStyleTemplate": "단색 아이콘",
       "trayIconStyleColor": "컬러 아이콘",
-      "menuBarLeftClick": "메뉴 막대 아이콘 왼쪽 클릭 동작",
+      "menuBarLeftClick": "메뉴 막대 왼쪽 클릭",
       "menuBarLeftClickMenu": "사용량 한도 메뉴 열기",
       "menuBarLeftClickWindow": "기본 창 열기",
       "floatingCardStartup": "시작 시 플로팅 카드 표시",
@@ -1565,7 +1574,6 @@
       "webdavAllowedDomainsDesc": "쉼표 구분; 비우면 제한 없음",
       "claudeQuotaDisplayRemaining": "Claude 잔여 % 표시",
       "claudeQuotaDisplayRemainingDesc": "기본은 사용 %. 켜면 잔여 %. 자동 전환·경고는 사용 비율 기준.",
-      "menuBarLeftClick": "메뉴 막대 왼쪽 클릭",
       "menuBarLeftClickDesc": "오른쪽 클릭은 항상 할당량 메뉴를 엽니다.",
       "menuBarLeftClickQuotaMenu": "할당량 메뉴",
       "menuBarLeftClickMainWindow": "메인 창",
@@ -1604,11 +1612,7 @@
         "nativePredictionsDesc": "기본적으로 켜져 있습니다. 제안은 현재 대화의 API 제공업체와 모델을 사용하며 API 사용량이 추가됩니다. 설정을 변경한 후 해당 Codex 인스턴스를 다시 시작하고 Cockpit Tools를 계속 실행하세요."
       },
       "timeDisplayMode": "시간 표시",
-      "timeDisplayModeDesc": "계정 카드와 목록에 표시할 시간입니다. 기본값은 전환 시간입니다",
-      "menuBarLeftClick": "메뉴 막대 왼쪽 클릭",
-      "menuBarLeftClickDesc": "오른쪽 클릭은 항상 할당량 메뉴를 엽니다.",
-      "menuBarLeftClickQuotaMenu": "할당량 메뉴",
-      "menuBarLeftClickMainWindow": "메인 창"
+      "timeDisplayModeDesc": "계정 카드와 목록에 표시할 시간입니다. 기본값은 전환 시간입니다"
     },
     "network": {
       "apiTitle": "반중력 조종석 API",
@@ -1839,6 +1843,9 @@
         "codexTopLayoutImportFailed": "다른 설정은 가져왔지만 탭 배치를 저장하지 못했습니다. 가져오기를 다시 시도하세요.",
         "platformLayoutImportFailed": "일부 설정은 가져왔을 수 있습니다. 플랫폼 레이아웃을 저장할 수 없습니다. 다시 가져오세요.",
         "unsupportedVersion": "현재 앱 버전은 해당 묶음 버전을 지원하지 않습니다"
+      },
+      "webdav": {
+        "ancestorsHint": "힌트: 상위 디렉터리가 없습니다. WebDAV 원격 디렉터리가 기존 폴더를 가리키는지 확인하세요."
       }
     },
     "webdav": {
@@ -2081,7 +2088,8 @@
         "empty": "태그는 비워둘 수 없습니다",
         "tooLong": "태그는 최대 {{max}}자까지 입력할 수 있습니다",
         "duplicate": "이미 존재하는 태그입니다",
-        "tooMany": "태그는 최대 {{max}}개까지 추가할 수 있습니다"
+        "tooMany": "태그는 최대 {{max}}개까지 추가할 수 있습니다",
+        "globalRenameFailed": "전체 태그 이름 변경 실패"
       },
       "notesLabel": "메모",
       "notesPlaceholder": "메모를 입력하세요. 비워 두면 삭제됩니다",
@@ -6651,6 +6659,10 @@
       "legacyReasonQuota": "잔여량 부족",
       "legacyReasonManual": "수동 초기화",
       "legacyReasonCheck": "백그라운드 확인"
+    },
+    "modelRouting": {
+      "providerModelsCount": "{{name}} · {{count}}개 모델",
+      "providerModelsUnfetched": "{{name}} · 미조회"
     }
   },
   "githubCopilot": {
@@ -7642,6 +7654,14 @@
     },
     "quota": {
       "usedOfTotal": "{{used}} / {{total}}​"
+    },
+    "packages": {
+      "enterprise": "엔터프라이즈",
+      "extra": "추가 팩",
+      "activity": "이벤트 보너스 팩",
+      "trial": "체험 팩",
+      "pro": "Pro 구독",
+      "basic": "기본 팩"
     }
   },
   "qoder": {
@@ -8075,7 +8095,8 @@
       "until": "{{model}} 이전 확인 시 제한됨, 해제 {{time}}",
       "unavailable": "{{model}} 이전 확인 시 제한됨",
       "failed": "{{model}} 이전 확인 실패"
-    }
+    },
+    "growthCenterWindowTitle": "WorkBuddy 성장 센터 - {{email}}"
   },
   "minimaxCode": {
     "credentialRefresh": {
@@ -9554,7 +9575,14 @@
       "sessions": "세션",
       "turns": "턴",
       "total": "합계",
-      "updatedAt": "업데이트 시간"
+      "updatedAt": "업데이트 시간",
+      "input": "입력",
+      "thinking": "추론",
+      "output": "출력",
+      "cache": "캐시",
+      "clearFilters": "필터 지우기",
+      "sourceDetails": "데이터 소스 및 스캔 세부 정보",
+      "activeFilters": "활성 필터"
     },
     "pagination": {
       "info": "{{page}} / {{totalPages}} 페이지 (총 {{totalItems}}개 세션)"
@@ -9573,6 +9601,75 @@
     "errors": {
       "loadFailed": "토큰 사용량을 불러오지 못했습니다: {{error}}",
       "syncFailed": "토큰 사용량 스캔에 실패했습니다: {{error}}"
+    }
+  },
+  "oauthCallback": {
+    "successTitle": "인증 성공!",
+    "successHint": "이 창을 닫고 Orivanta로 돌아갈 수 있습니다.",
+    "failTitle": "인증 실패",
+    "pendingTitle": "처리 중",
+    "pendingHeading": "인증 결과를 처리하는 중",
+    "pendingHint": "콜백이 완료될 때까지 잠시 기다려 주세요.",
+    "missingParamsHint": "인증 매개변수가 없습니다. 다시 로그인해 주세요.",
+    "traeCallbackDone": "Trae 로그인 콜백 완료",
+    "traeCallbackFailed": "Trae 로그인 콜백 실패",
+    "errReadRequest": "콜백 요청을 읽지 못했습니다. Orivanta로 돌아가 다시 시도하세요.",
+    "errInvalidRequest": "잘못된 콜백 요청 형식입니다. Orivanta로 돌아가 다시 시도하세요.",
+    "errInvalidUrl": "콜백 URL을 구문 분석하지 못했습니다. Orivanta로 돌아가 다시 시도하세요.",
+    "errMissingCode": "인증 코드가 없습니다. Orivanta로 돌아가 다시 시도하세요.",
+    "errMissingState": "인증 상태(state)가 없습니다. Orivanta로 돌아가 다시 시도하세요.",
+    "errStateMismatch": "인증 상태 확인에 실패했습니다. Orivanta로 돌아가 다시 시도하세요.",
+    "errTimeout": "OAuth 콜백 시간이 초과되었습니다. 다시 시도하세요.",
+    "errMissingRefreshToken": "Refresh Token을 받지 못했습니다.\n\n가능한 원인: 이전에 이 앱을 승인한 적이 있습니다.\n\n해결 방법:\n1. https://myaccount.google.com/permissions 방문\n2. Orivanta / Antigravity Tools 액세스 권한 철회\n3. 계정 다시 추가"
+  },
+  "notifications": {
+    "wakeupConfirm": {
+      "title": "웨이크업 작업 확인",
+      "body": "작업: {{task}}\n계정: {{account}}\n모델: {{model}}\n클릭하여 확인"
+    },
+    "codexGatewayDown": {
+      "title": "Codex 로컬 게이트웨이 사용 불가",
+      "body": "로컬 게이트웨이 복구에 연속 실패하여 공식 설정으로 복원되었습니다. Orivanta를 열어 확인하세요. ({{error}})"
+    }
+  },
+  "webReport": {
+    "generatedAt": "생성 시간",
+    "dataCollectedAt": "데이터 수집 시간",
+    "service": "서비스",
+    "account": "계정",
+    "metric": "지표",
+    "used": "사용됨",
+    "remaining": "남음",
+    "status": "상태",
+    "note": "메모"
+  },
+  "meridian": {
+    "overview": {
+      "nearestReset": "가장 빠른 초기화",
+      "activeSpotlight": "활성 계정 할당량",
+      "readyStandby": "대기 중인 가용 계정",
+      "allHealthy": "모든 계정이 정상입니다",
+      "tabHealth": "할당량 및 상태",
+      "tabTokens": "토큰 통계",
+      "systemSummary": "시스템 요약",
+      "switchNow": "지금 전환"
+    },
+    "accounts": {
+      "compactList": "간편 목록",
+      "fullManager": "전체 관리",
+      "moreTools": "추가 도구",
+      "switchAccount": "전환",
+      "showTokenStrip": "로컬 토큰 표시",
+      "hideTokenStrip": "로컬 토큰 숨기기"
+    },
+    "tools": {
+      "title": "도구",
+      "subtitle": "2FA, 자동화 및 시스템 유틸리티"
+    },
+    "settings": {
+      "searchPlaceholder": "설정 검색…",
+      "hiddenPlatforms": "숨겨진 플랫폼",
+      "noMatches": "일치하는 설정이 없습니다"
     }
   }
 }

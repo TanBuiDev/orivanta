@@ -276,26 +276,16 @@ fn set_callback_result_if_matches(login_id: &str, result: Result<String, String>
     }
 }
 
-fn callback_success_html() -> &'static str {
-    r#"<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <title>授权成功</title>
-    <style>
-        body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; background: linear-gradient(135deg, #0969da 0%, #1f883d 100%); }
-        .container { text-align: center; color: white; }
-        h1 { font-size: 2.4rem; margin-bottom: 1rem; }
-        p { font-size: 1.1rem; opacity: 0.92; }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <h1>授权成功</h1>
-        <p>GitHub Copilot 授权已完成，您可以关闭此窗口并返回应用。</p>
-    </div>
-</body>
-</html>"#
+fn callback_success_html() -> String {
+    let locale = crate::modules::config::get_user_config().language;
+    crate::modules::i18n::render_oauth_callback_html(
+        &locale,
+        true,
+        Some("GitHub Copilot"),
+        None,
+        None,
+        None,
+    )
 }
 
 async fn start_callback_server(

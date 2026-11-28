@@ -15,12 +15,7 @@ export type MeridianResolvedTheme = 'light' | 'dark';
 const SHELL_MODE_STORAGE_KEY = 'orivanta.meridian.shell_mode.v1';
 
 function readInitialShellMode(): MeridianShellMode {
-  try {
-    const raw = localStorage.getItem(SHELL_MODE_STORAGE_KEY);
-    return raw === 'legacy' ? 'legacy' : 'meridian';
-  } catch {
-    return 'meridian';
-  }
+  return 'meridian';
 }
 
 function readDocumentTheme(): MeridianResolvedTheme {

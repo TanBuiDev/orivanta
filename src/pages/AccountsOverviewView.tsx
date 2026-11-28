@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react';
 import { LOCAL_HISTORY_TIMEOUT } from '../hooks/useLocalHistory';
 import { createPortal } from 'react-dom';
-import { Plus, RefreshCw, Upload, Trash2, Rocket, X, Globe, KeyRound, Database, Plug, Copy, Check, LayoutGrid, List, Search, CircleAlert, Info, RotateCw, History, ArrowDownWideNarrow, ArrowUp, ArrowDown, Wrench, Rows3, GripVertical, Eye, EyeOff, BookOpen, FileUp, ExternalLink, FolderOpen, FolderPlus, FileText, ChevronDown } from 'lucide-react';
+import { Plus, RefreshCw, Upload, Trash2, Rocket, X, Globe, KeyRound, Database, Plug, Copy, Check, Search, CircleAlert, Info, RotateCw, History, ArrowDownWideNarrow, ArrowUp, ArrowDown, Wrench, GripVertical, Eye, EyeOff, BookOpen, FileUp, ExternalLink, FolderOpen, FolderPlus, FileText, ChevronDown } from 'lucide-react';
 import * as accountService from '../services/accountService';
 import { getAntigravityTierBadge, getQuotaClass, formatResetTimeDisplay } from '../utils/account';
 import { openUrl } from '@tauri-apps/plugin-opener';
@@ -17,6 +18,8 @@ import { FileCorruptedModal } from '../components/FileCorruptedModal';
 import { AccountSelectionToolbar } from '../components/AccountSelectionToolbar';
 import { QuickSettingsPopover } from '../components/QuickSettingsPopover';
 import { PlatformQuotaHistoryButton } from '../components/PlatformQuotaHistoryButton';
+import { ActionToast } from '../components/ActionToast';
+import { ActionMenu } from '../components/ActionMenu';
 import { MultiSelectFilterDropdown } from '../components/MultiSelectFilterDropdown';
 import { AccountTagFilterDropdown } from '../components/AccountTagFilterDropdown';
 import { getMfaOtpToken } from '../utils/mfaVault';
@@ -29,6 +32,7 @@ export type AccountsOverviewViewProps = Omit<ReturnType<typeof useAccountsPageCo
 
 /** 渲染 AccountsPage 的界面；业务状态与动作统一由 Controller 提供。 */
 export function AccountsOverviewView(props: AccountsOverviewViewProps) {
+  const [showTokenStrip, setShowTokenStrip] = useState(false);
   const {
     grouping,
     accountNoteCopiedKey,
@@ -119,7 +123,6 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
     handleSortByChange,
     handleSubmitOauthCallbackUrl,
     handleTokenImport,
-    handleViewModeChange,
     handleWakeupSelected,
     hasAntigravityAccountNoteFormDetails,
     hasVisibleAccountGroups,
@@ -152,10 +155,8 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
     privacyModeEnabled,
     refreshing,
     refreshingAll,
-    renderCompactView,
     renderErrorMessage,
     renderGridView,
-    renderListView,
     requestDeleteTag,
     resetAddModalState,
     resetCustomSortOrder,
@@ -224,9 +225,18 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
     updateEditingAccountNoteForm,
     verificationDetailMap,
     verificationStatusMap,
-    viewMode,
     wakeupRunning,
   } = props;
+
+  useEffect(() => {
+    const handleOpenAdd = () => {
+      openAddModal('oauth');
+    };
+    window.addEventListener('meridian:open-add-account', handleOpenAdd);
+    return () => {
+      window.removeEventListener('meridian:open-add-account', handleOpenAdd);
+    };
+  }, [openAddModal]);
 
   return (
     <>
@@ -236,10 +246,6 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
           onNavigate={onNavigate}
           onOpenManual={() => onNavigate?.('manual')}
           subtitle={t('overview.subtitle')}
-        />
-
-        <AntigravityTokenUsageSummary
-          onOpenDetail={() => onNavigate?.('antigravity-usage')}
         />
 
         {/* 工具栏 */}
@@ -253,30 +259,6 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
               />
-            </div>
-
-            <div className="view-switcher">
-              <button
-                className={`view-btn ${viewMode === 'compact' ? 'active' : ''}`}
-                onClick={() => handleViewModeChange('compact')}
-                title={t('accounts.view.compact')}
-              >
-                <Rows3 size={16} />
-              </button>
-              <button
-                className={`view-btn ${viewMode === 'list' ? 'active' : ''}`}
-                onClick={() => handleViewModeChange('list')}
-                title={t('accounts.view.list')}
-              >
-                <List size={16} />
-              </button>
-              <button
-                className={`view-btn ${viewMode === 'grid' ? 'active' : ''}`}
-                onClick={() => handleViewModeChange('grid')}
-                title={t('accounts.view.grid')}
-              >
-                <LayoutGrid size={16} />
-              </button>
             </div>
 
             <MultiSelectFilterDropdown
@@ -370,90 +352,139 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
 
           <div className="toolbar-right">
             <button
-              className="btn btn-primary icon-only"
+              className="btn btn-primary"
               onClick={() => openAddModal('oauth')}
               title={t('accounts.addAccount')}
-              aria-label={t('accounts.addAccount')}
             >
               <Plus size={14} />
+              <span>{t('accounts.addAccount')}</span>
             </button>
             <button
-              className="btn btn-secondary icon-only"
+              className="btn btn-secondary"
               onClick={handleRefreshAll}
               disabled={refreshingAll}
               title={t('accounts.refreshAll')}
-              aria-label={t('accounts.refreshAll')}
             >
               <RefreshCw
                 size={14}
                 className={refreshingAll ? 'loading-spinner' : ''}
               />
+              <span>{t('common.refresh')}</span>
             </button>
-            {antigravitySeamlessSwitchUnlocked && (
-              <button
-                className="btn btn-secondary icon-only"
-                onClick={openSwitchHistoryModal}
-                title={t('accounts.switchHistory.title', '切换记录')}
-                aria-label={t('accounts.switchHistory.title', '切换记录')}
-              >
-                <History size={14} />
-              </button>
-            )}
-            <button
-              className="btn btn-secondary icon-only"
-              onClick={togglePrivacyMode}
-              title={
-                privacyModeEnabled
-                  ? t('privacy.showSensitive', '显示邮箱')
-                  : t('privacy.hideSensitive', '隐藏邮箱')
-              }
-              aria-label={
-                privacyModeEnabled
-                  ? t('privacy.showSensitive', '显示邮箱')
-                  : t('privacy.hideSensitive', '隐藏邮箱')
-              }
+            <ActionMenu
+              className="meridian-toolbar-more-menu"
+              preferredPlacement="bottom"
+              triggerClassName="btn btn-secondary"
+              panelClassName="meridian-dropdown-panel-wide"
+              trigger={(
+                <>
+                  <span>{t('meridian.accounts.moreTools', 'More Tools')}</span>
+                  <ChevronDown size={14} />
+                </>
+              )}
             >
-              {privacyModeEnabled ? <EyeOff size={14} /> : <Eye size={14} />}
-            </button>
-            <button
-              className="btn btn-secondary export-btn icon-only"
-              onClick={handleExport}
-              disabled={exporting || filteredAccounts.length === 0}
-              title={
-                exportSelectionCount > 0
-                  ? `${t('accounts.export')} (${exportSelectionCount})`
-                  : t('accounts.export')
-              }
-              aria-label={
-                exportSelectionCount > 0
-                  ? `${t('accounts.export')} (${exportSelectionCount})`
-                  : t('accounts.export')
-              }
-            >
-              <Upload size={14} />
-            </button>
-            {!grouping.activeGroupId && (
-              <button
-                className="btn btn-secondary icon-only"
-                onClick={() => grouping.setShowManageModal(true)}
-                title={t('accounts.groups.manageTitle')}
-                aria-label={t('accounts.groups.manageTitle')}
-              >
-                <FolderOpen size={14} />
-              </button>
-            )}
-            <PlatformQuotaHistoryButton platform="antigravity" accounts={accounts.map((account) => ({
-              value: account.id, label: maskAccountText(account.email), createdAt: account.created_at,
-            }))} />
-            <QuickSettingsPopover
-              key={antigravityRuntimeTarget}
-              type="antigravity"
-              antigravityRuntimeTarget={antigravityRuntimeTarget}
-            />
+              {(close) => (
+                <>
+                  {antigravitySeamlessSwitchUnlocked && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="meridian-dropdown-item"
+                      onClick={() => {
+                        close();
+                        openSwitchHistoryModal();
+                      }}
+                    >
+                      <History size={14} />
+                      <span>{t('accounts.switchHistory.title', '切换记录')}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="meridian-dropdown-item"
+                    onClick={() => {
+                      close();
+                      togglePrivacyMode();
+                    }}
+                  >
+                    {privacyModeEnabled ? <EyeOff size={14} /> : <Eye size={14} />}
+                    <span>
+                      {privacyModeEnabled
+                        ? t('privacy.showSensitive', '显示邮箱')
+                        : t('privacy.hideSensitive', '隐藏邮箱')}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="meridian-dropdown-item"
+                    disabled={exporting || filteredAccounts.length === 0}
+                    onClick={() => {
+                      close();
+                      handleExport();
+                    }}
+                  >
+                    <Upload size={14} />
+                    <span>
+                      {exportSelectionCount > 0
+                        ? `${t('accounts.export')} (${exportSelectionCount})`
+                        : t('accounts.export')}
+                    </span>
+                  </button>
+                  {!grouping.activeGroupId && (
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="meridian-dropdown-item"
+                      onClick={() => {
+                        close();
+                        grouping.setShowManageModal(true);
+                      }}
+                    >
+                      <FolderOpen size={14} />
+                      <span>{t('accounts.groups.manageTitle')}</span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    role="menuitem"
+                    className="meridian-dropdown-item"
+                    onClick={() => {
+                      close();
+                      setShowTokenStrip((prev) => !prev);
+                    }}
+                  >
+                    <Database size={14} />
+                    <span>
+                      {showTokenStrip
+                        ? t('meridian.accounts.hideTokenStrip', 'Hide Local Tokens')
+                        : t('meridian.accounts.showTokenStrip', 'Show Local Tokens')}
+                    </span>
+                  </button>
+                  <div className="meridian-dropdown-inline-tools">
+                    <PlatformQuotaHistoryButton platform="antigravity" accounts={accounts.map((account) => ({
+                      value: account.id, label: maskAccountText(account.email), createdAt: account.created_at,
+                    }))} />
+                    <QuickSettingsPopover
+                      key={antigravityRuntimeTarget}
+                      type="antigravity"
+                      antigravityRuntimeTarget={antigravityRuntimeTarget}
+                    />
+                  </div>
+                </>
+              )}
+            </ActionMenu>
           </div>
         </div>
 
-        {(accounts.length > 0 || grouping.groups.length > 0) && (
+        {showTokenStrip ? (
+          <AntigravityTokenUsageSummary
+            onOpenDetail={() => onNavigate?.('antigravity-usage')}
+          />
+        ) : null}
+
+        {(selected.size > 0 || grouping.groups.length > 0) && (
           <AccountSelectionToolbar
             selectedCount={selected.size}
             allSelected={allPaginatedSelected}
@@ -491,20 +522,11 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
           />
         )}
 
-        {message && (
-          <div
-            className={`action-message${message.tone ? ` ${message.tone}` : ''}`}
-          >
-            <span className="action-message-text">{message.text}</span>
-            <button
-              className="action-message-close"
-              onClick={() => setMessage(null)}
-              aria-label={t('common.close')}
-            >
-              <X size={14} />
-            </button>
-          </div>
-        )}
+        <ActionToast
+          message={message}
+          onClose={() => setMessage(null)}
+          durationMs={message?.tone === 'error' ? 4000 : 1800}
+        />
 
         {/* 内容区域 */}
         {loading && accounts.length === 0 ? (
@@ -543,12 +565,8 @@ export function AccountsOverviewView(props: AccountsOverviewViewProps) {
             <h3>{t('accounts.noMatch.title')}</h3>
             <p>{t('accounts.noMatch.desc')}</p>
           </div>
-        ) : viewMode === 'grid' ? (
-          renderGridView()
-        ) : viewMode === 'list' ? (
-          renderListView()
         ) : (
-          renderCompactView()
+          renderGridView()
         )}
 
         <PaginationControls

@@ -2459,6 +2459,8 @@ fn render_yaml(meta: &ReportMeta, rows: &[ReportRow]) -> String {
 
 fn render_html(meta: &ReportMeta, rows: &[ReportRow]) -> String {
     let now = chrono::Utc::now();
+    let locale = crate::modules::config::get_user_config().language;
+    let t = |key: &str| html_escape(&crate::modules::i18n::translate(&locale, key, &[]));
     let generated_at = format_timestamp_human_local(&meta.generated_at);
     let data_collected_at = format_data_collected_at_human(meta);
     let mut output = String::new();
@@ -2473,11 +2475,13 @@ fn render_html(meta: &ReportMeta, rows: &[ReportRow]) -> String {
     output.push_str("<h1>Orivanta Usage Report</h1>");
     output.push_str("<table class=\"meta-table\"><tbody>");
     output.push_str(&format!(
-        "<tr><th class=\"meta-key\">Generated at</th><td class=\"mono\">{}</td></tr>",
+        "<tr><th class=\"meta-key\">{}</th><td class=\"mono\">{}</td></tr>",
+        t("webReport.generatedAt"),
         html_escape(&generated_at)
     ));
     output.push_str(&format!(
-        "<tr><th class=\"meta-key\">Data collected at</th><td class=\"mono\">{}</td></tr>",
+        "<tr><th class=\"meta-key\">{}</th><td class=\"mono\">{}</td></tr>",
+        t("webReport.dataCollectedAt"),
         html_escape(&data_collected_at)
     ));
     output.push_str(&format!(
@@ -2494,7 +2498,16 @@ fn render_html(meta: &ReportMeta, rows: &[ReportRow]) -> String {
         rows.len()
     ));
     output.push_str("</tbody></table>");
-    output.push_str("<table><thead><tr><th>Service</th><th>Account</th><th>Metric</th><th>Used</th><th>Remaining</th><th class=\"reset-friendly-col\">Reset Friendly</th><th>Status</th><th>Note</th></tr></thead><tbody>");
+    output.push_str(&format!(
+        "<table><thead><tr><th>{}</th><th>{}</th><th>{}</th><th>{}</th><th>{}</th><th class=\"reset-friendly-col\">Reset Friendly</th><th>{}</th><th>{}</th></tr></thead><tbody>",
+        t("webReport.service"),
+        t("webReport.account"),
+        t("webReport.metric"),
+        t("webReport.used"),
+        t("webReport.remaining"),
+        t("webReport.status"),
+        t("webReport.note"),
+    ));
 
     let mut previous_group_key = String::new();
     let mut group_index: usize = 0;

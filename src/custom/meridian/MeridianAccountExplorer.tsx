@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { RefreshCw, Search } from 'lucide-react';
+import { Plus, RefreshCw, Search } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import {
   filterAndSortMeridianAccountRows,
@@ -10,6 +10,7 @@ import {
 import { MeridianDataTable } from './MeridianDataTable';
 
 export const MERIDIAN_OPEN_CONTROLLER_SURFACE_EVENT = 'meridian:open-controller-surface';
+export const MERIDIAN_OPEN_ADD_ACCOUNT_EVENT = 'meridian:open-add-account';
 
 interface MeridianAccountExplorerProps {
   providerLabel: string;
@@ -17,6 +18,8 @@ interface MeridianAccountExplorerProps {
   selectedRowKey: string | null;
   onSelectAccount: (row: MeridianAccountRow) => void;
   onRefreshProvider: () => void;
+  onSwitchAccount?: (row: MeridianAccountRow) => Promise<void> | void;
+  onRefreshAccount?: (row: MeridianAccountRow) => Promise<void> | void;
   children: ReactNode;
 }
 
@@ -26,6 +29,8 @@ export function MeridianAccountExplorer({
   selectedRowKey,
   onSelectAccount,
   onRefreshProvider,
+  onSwitchAccount,
+  onRefreshAccount,
   children,
 }: MeridianAccountExplorerProps) {
   const { t } = useTranslation();
@@ -34,6 +39,8 @@ export function MeridianAccountExplorer({
   const [sortBy, setSortBy] = useState<MeridianExplorerSort>('current');
   const [viewMode, setViewMode] = useState<'explorer' | 'controller'>('explorer');
   const [refreshing, setRefreshing] = useState(false);
+  const [switchingRowKey, setSwitchingRowKey] = useState<string | null>(null);
+  const [refreshingRowKey, setRefreshingRowKey] = useState<string | null>(null);
   const controllerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -63,6 +70,41 @@ export function MeridianAccountExplorer({
     }
   };
 
+  const handleAddAccountClick = () => {
+    window.dispatchEvent(new CustomEvent(MERIDIAN_OPEN_ADD_ACCOUNT_EVENT));
+    // Fallback for platforms that rely on legacy toolbar primary button inside controller
+    const isAntigravity = rows.some((r) => r.platformId === 'antigravity');
+    if (!isAntigravity) {
+      setViewMode('controller');
+      window.requestAnimationFrame(() => {
+        const btn = controllerRef.current?.querySelector<HTMLButtonElement>('.toolbar-right .btn-primary');
+        btn?.click();
+      });
+    }
+  };
+
+  const handleSwitchRow = async (row: MeridianAccountRow) => {
+    if (!onSwitchAccount) return;
+    const key = `${row.platformId}:${row.id}`;
+    setSwitchingRowKey(key);
+    try {
+      await Promise.resolve(onSwitchAccount(row));
+    } finally {
+      setSwitchingRowKey(null);
+    }
+  };
+
+  const handleRefreshRow = async (row: MeridianAccountRow) => {
+    if (!onRefreshAccount) return;
+    const key = `${row.platformId}:${row.id}`;
+    setRefreshingRowKey(key);
+    try {
+      await Promise.resolve(onRefreshAccount(row));
+    } finally {
+      setRefreshingRowKey(null);
+    }
+  };
+
   const emptyMessage =
     rows.length === 0 ? t('dashboard.noAccount') : t('dashboard.noData');
 
@@ -76,23 +118,34 @@ export function MeridianAccountExplorer({
           <span className="meridian-explorer-count">{rows.length}</span>
         </div>
 
-        <div className="meridian-view-segmented" role="group" aria-label={t('nav.accounts')}>
+        <div className="meridian-explorer-header-actions">
           <button
             type="button"
-            className={`meridian-seg-btn${viewMode === 'explorer' ? ' is-active' : ''}`}
-            aria-pressed={viewMode === 'explorer'}
-            onClick={() => setViewMode('explorer')}
+            className="meridian-btn-primary meridian-btn-sm"
+            onClick={handleAddAccountClick}
           >
-            {t('codex.proxy.workspace.accounts')}
+            <Plus size={14} aria-hidden="true" />
+            <span>{t('accounts.addAccount')}</span>
           </button>
-          <button
-            type="button"
-            className={`meridian-seg-btn${viewMode === 'controller' ? ' is-active' : ''}`}
-            aria-pressed={viewMode === 'controller'}
-            onClick={() => setViewMode('controller')}
-          >
-            {t('accounts.columns.actions')}
-          </button>
+
+          <div className="meridian-view-segmented" role="group" aria-label={t('nav.accounts')}>
+            <button
+              type="button"
+              className={`meridian-seg-btn${viewMode === 'explorer' ? ' is-active' : ''}`}
+              aria-pressed={viewMode === 'explorer'}
+              onClick={() => setViewMode('explorer')}
+            >
+              {t('meridian.accounts.compactList', 'Compact List')}
+            </button>
+            <button
+              type="button"
+              className={`meridian-seg-btn${viewMode === 'controller' ? ' is-active' : ''}`}
+              aria-pressed={viewMode === 'controller'}
+              onClick={() => setViewMode('controller')}
+            >
+              {t('meridian.accounts.fullManager', 'Full Manager')}
+            </button>
+          </div>
         </div>
       </div>
 
@@ -162,6 +215,10 @@ export function MeridianAccountExplorer({
             rows={filteredRows}
             selectedRowKey={selectedRowKey}
             onSelectRow={onSelectAccount}
+            onSwitchRow={onSwitchAccount ? (row) => void handleSwitchRow(row) : undefined}
+            onRefreshRow={onRefreshAccount ? (row) => void handleRefreshRow(row) : undefined}
+            switchingRowKey={switchingRowKey}
+            refreshingRowKey={refreshingRowKey}
             emptyMessage={emptyMessage}
           />
 
@@ -170,9 +227,10 @@ export function MeridianAccountExplorer({
               <button
                 type="button"
                 className="meridian-btn-primary"
-                onClick={() => setViewMode('controller')}
+                onClick={handleAddAccountClick}
               >
-                {t('accounts.columns.actions')}
+                <Plus size={14} aria-hidden="true" />
+                <span>{t('accounts.addAccount')}</span>
               </button>
             </div>
           ) : null}

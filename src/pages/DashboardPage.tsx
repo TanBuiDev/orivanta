@@ -3,6 +3,7 @@ import { useWorkbuddyAiAccountStore } from '../stores/useWorkbuddyAiAccountStore
 import { resolveCodexAccountDisplayName } from "../utils/codexAccountDisplayName";
 import { codexWakeupResultLabel, useCodexAccountWakeupResults } from '../hooks/useCodexAccountWakeupResults';
 import React, { useCallback, useMemo } from 'react';
+import { ActionToast } from '../components/ActionToast';
 import { useTranslation } from 'react-i18next';
 import { useAccountStore } from '../stores/useAccountStore';
 import { useCodexAccountStore } from '../stores/useCodexAccountStore';
@@ -33,7 +34,7 @@ import {
   usePlatformLayoutStore,
 } from '../stores/usePlatformLayoutStore';
 import { Page } from '../types/navigation';
-import { Users, CheckCircle2, Sparkles, RotateCw, Play, Github, Tag, ChevronDown, EyeOff, X } from 'lucide-react';
+import { Users, CheckCircle2, Sparkles, RotateCw, Play, Github, Tag, ChevronDown, EyeOff } from 'lucide-react';
 import { TagEditModal } from '../components/TagEditModal';
 import { Account } from '../types/account';
 import {
@@ -3756,19 +3757,10 @@ export function DashboardPage({
         </div>
       </div>
 
-      {grokActionMessage && (
-        <div className={`action-message ${grokActionMessage.tone}`} role="alert">
-          <span className="action-message-text">{grokActionMessage.text}</span>
-          <button
-            type="button"
-            className="action-message-close"
-            onClick={() => setGrokActionMessage(null)}
-            aria-label={t('common.close', '关闭')}
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
+      <ActionToast
+        message={grokActionMessage}
+        onClose={() => setGrokActionMessage(null)}
+      />
 
       {!showAllAccounts && <div className="stats-row">
         <div className="stat-card">

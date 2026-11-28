@@ -1,20 +1,19 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ActionToast, type ActionToastMessage } from '../../components/ActionToast';
 import { BootReadyMarker } from '../../components/BootReadyMarker';
+import { useAccountStore } from '../../stores/useAccountStore';
 import { usePlatformLayoutStore } from '../../stores/usePlatformLayoutStore';
 import { useRemoteConfigStore } from '../../stores/useRemoteConfigStore';
 import type { Page } from '../../types/navigation';
 import { PLATFORM_PAGE_MAP } from '../../types/platform';
 import { getPlatformLabel } from '../../utils/platformMeta';
 import type { MeridianAccountRow } from './accountExplorerModel';
-import { MeridianAccountExplorer } from './MeridianAccountExplorer';
-import { MeridianAccountInspector } from './MeridianAccountInspector';
 import { MeridianCommandPalette } from './MeridianCommandPalette';
 import { MeridianContextBar } from './MeridianContextBar';
 import { MeridianControlHorizon } from './MeridianControlHorizon';
 import { MeridianSectionIndex } from './MeridianSectionIndex';
 import { MeridianTopHub } from './MeridianTopHub';
-import { MeridianUsageStudio } from './MeridianUsageStudio';
 import { MeridianUtilityDesk } from './MeridianUtilityDesk';
 import {
   buildMeridianProviderEntries,
@@ -35,8 +34,6 @@ import './styles/pages.css';
 interface MeridianShellProps {
   page: Page;
   setPage: (page: Page) => void;
-  inspectorOpen: boolean;
-  setInspectorOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   commandPaletteOpen: boolean;
   setCommandPaletteOpen: (open: boolean | ((prev: boolean) => boolean)) => void;
   resolvedTheme: MeridianResolvedTheme;
@@ -44,7 +41,6 @@ interface MeridianShellProps {
   currentLanguage: string;
   onSelectLanguage: (language: 'vi' | 'en') => void;
   lastPageByWorkspace: Partial<Record<MeridianWorkspaceId, Page>>;
-  onSwitchToLegacyShell: () => void;
   onOpenPlatformLayout: () => void;
   onOpenLogViewer: () => void;
   onRefreshActiveView: () => void;
@@ -62,8 +58,6 @@ interface MeridianShellProps {
 export function MeridianShell({
   page,
   setPage,
-  inspectorOpen,
-  setInspectorOpen,
   commandPaletteOpen,
   setCommandPaletteOpen,
   resolvedTheme,
@@ -71,7 +65,6 @@ export function MeridianShell({
   currentLanguage,
   onSelectLanguage,
   lastPageByWorkspace,
-  onSwitchToLegacyShell,
   onOpenPlatformLayout,
   onOpenLogViewer,
   onRefreshActiveView,
@@ -96,26 +89,15 @@ export function MeridianShell({
   const remoteHiddenPlatformIds = useRemoteConfigStore((state) => state.hiddenPlatformIds);
 
   const {
-    rowsByPlatform,
     providerSummaries,
-    enabledProviderSummaries,
     allAttentionRows,
-    refreshPlatform,
   } = useMeridianAccountsSnapshot();
 
-  const [selectedAccount, setSelectedAccount] = useState<MeridianAccountRow | null>(null);
+  const [toastMessage, setToastMessage] = useState<ActionToastMessage | null>(null);
 
   const normalizedPage = normalizeMeridianPage(page);
   const activeWorkspace = resolveWorkspaceForPage(normalizedPage);
   const activePlatformId = resolvePlatformForPage(normalizedPage);
-
-  // When switching providers, clear stale selection if the account does not belong to the new provider.
-  useEffect(() => {
-    if (selectedAccount && activePlatformId && selectedAccount.platformId !== activePlatformId) {
-      setSelectedAccount(null);
-      setInspectorOpen(false);
-    }
-  }, [activePlatformId, selectedAccount, setInspectorOpen]);
 
   const { allEntries, primaryEntries, overflowEntries } = useMemo(
     () =>
@@ -176,10 +158,8 @@ export function MeridianShell({
       if (targetPage && normalizedPage !== targetPage) {
         setPage(targetPage);
       }
-      setSelectedAccount(row);
-      setInspectorOpen(true);
     },
-    [normalizedPage, setInspectorOpen, setPage],
+    [normalizedPage, setPage],
   );
 
   useEffect(() => {
@@ -200,54 +180,88 @@ export function MeridianShell({
     return () => window.removeEventListener('keydown', handleGlobalKeyDown, true);
   }, [setCommandPaletteOpen]);
 
-  const activeProviderRows = activePlatformId ? rowsByPlatform[activePlatformId] ?? [] : [];
-  const activeProviderLabel = activePlatformId ? getPlatformLabel(activePlatformId, t) : '';
-  const selectedRowKey = selectedAccount
-    ? `${selectedAccount.platformId}:${selectedAccount.id}`
-    : null;
-
   const isAccountExplorerPage =
     activeWorkspace === 'accounts' &&
     activePlatformId !== null &&
     normalizedPage !== 'instances';
 
+  const handleQuickSwitchAccount = useCallback(
+    async (row: MeridianAccountRow) => {
+      if (row.platformId === 'antigravity') {
+        try {
+          await useAccountStore.getState().switchAccount(row.id);
+          setToastMessage({
+            text: t('accounts.switchSuccess', { email: row.displayName }),
+            tone: 'success',
+          });
+        } catch (err) {
+          setToastMessage({
+            text: t('accounts.switchFailed', { error: String(err) }),
+            tone: 'error',
+          });
+        }
+        return;
+      }
+      const targetPage = PLATFORM_PAGE_MAP[row.platformId];
+      if (targetPage) {
+        setPage(targetPage);
+      }
+    },
+    [setPage, t],
+  );
+
   const renderWorkspaceContent = () => {
     if (activeWorkspace === 'overview') {
+      const agEnabled = !disabledPlatformIds.includes('antigravity');
       return (
-        <MeridianControlHorizon
-          providerSummaries={providerSummaries}
-          attentionRows={allAttentionRows}
-          onNavigate={setPage}
-          onInspectAccount={handleInspectAccount}
-          onOpenPlatformLayout={onOpenPlatformLayout}
-          onOpenLogViewer={onOpenLogViewer}
-          onRefreshActiveView={onRefreshActiveView}
-        >
-          {children}
-        </MeridianControlHorizon>
+        <div className="meridian-overview-shell">
+          {agEnabled ? (
+            <div className="meridian-overview-switcher-row">
+              <div className="meridian-view-segmented" role="tablist" aria-label={t('dashboard.summary.label')}>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={normalizedPage === 'dashboard'}
+                  className={`meridian-seg-btn${normalizedPage === 'dashboard' ? ' is-active' : ''}`}
+                  onClick={() => setPage('dashboard')}
+                >
+                  {t('meridian.overview.tabHealth', 'Quota & Health')}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={normalizedPage === 'antigravity-usage'}
+                  className={`meridian-seg-btn${normalizedPage === 'antigravity-usage' ? ' is-active' : ''}`}
+                  onClick={() => setPage('antigravity-usage')}
+                >
+                  {t('meridian.overview.tabTokens', 'Token Analytics')}
+                </button>
+              </div>
+            </div>
+          ) : null}
+
+          {normalizedPage === 'antigravity-usage' ? (
+            <div className="meridian-legacy-embed">{children}</div>
+          ) : (
+            <MeridianControlHorizon
+              providerSummaries={providerSummaries}
+              attentionRows={allAttentionRows}
+              onNavigate={setPage}
+              onInspectAccount={handleInspectAccount}
+              onSwitchAccount={handleQuickSwitchAccount}
+              onOpenPlatformLayout={onOpenPlatformLayout}
+              onOpenLogViewer={onOpenLogViewer}
+              onRefreshActiveView={onRefreshActiveView}
+            >
+              {children}
+            </MeridianControlHorizon>
+          )}
+        </div>
       );
     }
 
     if (isAccountExplorerPage && activePlatformId) {
-      return (
-        <MeridianAccountExplorer
-          providerLabel={activeProviderLabel}
-          rows={activeProviderRows}
-          selectedRowKey={selectedRowKey}
-          onSelectAccount={handleInspectAccount}
-          onRefreshProvider={() => refreshPlatform(activePlatformId)}
-        >
-          {children}
-        </MeridianAccountExplorer>
-      );
-    }
-
-    if (activeWorkspace === 'usage') {
-      return (
-        <MeridianUsageStudio providerSummaries={enabledProviderSummaries} onNavigate={setPage}>
-          {children}
-        </MeridianUsageStudio>
-      );
+      return <div className="meridian-legacy-embed">{children}</div>;
     }
 
     if (activeWorkspace === 'tools') {
@@ -274,6 +288,11 @@ export function MeridianShell({
   return (
     <div className="orivanta-meridian" data-theme={resolvedTheme}>
       <BootReadyMarker />
+      <ActionToast
+        message={toastMessage}
+        onClose={() => setToastMessage(null)}
+        durationMs={toastMessage?.tone === 'error' ? 4000 : 1800}
+      />
       <MeridianTopHub
         activeWorkspace={activeWorkspace}
         onSelectWorkspace={handleSelectWorkspace}
@@ -283,7 +302,8 @@ export function MeridianShell({
         resolvedTheme={resolvedTheme}
         onToggleTheme={onToggleTheme}
         onOpenLogViewer={onOpenLogViewer}
-        onSwitchToLegacyShell={onSwitchToLegacyShell}
+        onOpenPlatformLayout={onOpenPlatformLayout}
+        onRefreshActiveView={onRefreshActiveView}
         easterEggClickCount={easterEggClickCount}
         onEasterEggTriggerClick={onEasterEggTriggerClick}
         hasBreakoutSession={hasBreakoutSession}
@@ -300,32 +320,15 @@ export function MeridianShell({
         primaryEntries={primaryEntries}
         overflowEntries={overflowEntries}
         subRoutes={subRoutes}
-        inspectorOpen={inspectorOpen}
-        onToggleInspector={() => setInspectorOpen((prev) => !prev)}
         onSelectPage={setPage}
         onOpenPlatformLayout={onOpenPlatformLayout}
         onRefreshActiveView={onRefreshActiveView}
       />
 
-      <div className={`meridian-body${inspectorOpen ? ' has-inspector' : ''}`}>
+      <div className="meridian-body">
         <div className="main-wrapper meridian-main-wrapper">
           {renderWorkspaceContent()}
         </div>
-
-        <MeridianAccountInspector
-          open={inspectorOpen}
-          onClose={() => setInspectorOpen(false)}
-          activeWorkspace={activeWorkspace}
-          activePage={normalizedPage}
-          activePlatformId={activePlatformId}
-          selectedAccount={selectedAccount}
-          onClearSelectedAccount={() => setSelectedAccount(null)}
-          subRoutes={subRoutes}
-          onSelectPage={setPage}
-          onRefreshActiveView={onRefreshActiveView}
-          onOpenPlatformLayout={onOpenPlatformLayout}
-          onOpenLogViewer={onOpenLogViewer}
-        />
       </div>
 
       <MeridianCommandPalette

@@ -59,13 +59,8 @@ pub async fn start_oauth_login(
     modules::logger::log_info("OAuth 授权成功，检查 refresh_token...");
 
     let refresh_token = token_res.refresh_token.ok_or_else(|| {
-        let msg = "未获取到 Refresh Token。\n\n\
-         可能原因：您之前已授权过此应用\n\n\
-         解决方案：\n\
-         1. 访问 https://myaccount.google.com/permissions\n\
-         2. 撤销 'Antigravity Tools' 的访问权限\n\
-         3. 重新进行 OAuth 授权"
-            .to_string();
+        let locale = modules::config::get_user_config().language;
+        let msg = modules::i18n::translate(&locale, "oauthCallback.errMissingRefreshToken", &[]);
         modules::logger::log_error(&msg);
         msg
     })?;
@@ -147,13 +142,8 @@ pub async fn complete_oauth_login(
     modules::logger::log_info("OAuth 授权成功，检查 refresh_token...");
 
     let refresh_token = token_res.refresh_token.ok_or_else(|| {
-        let msg = "未获取到 Refresh Token。\n\n\
-         可能原因：您之前已授权过此应用\n\n\
-         解决方案：\n\
-         1. 访问 https://myaccount.google.com/permissions\n\
-         2. 撤销 'Antigravity Tools' 的访问权限\n\
-         3. 重新进行 OAuth 授权"
-            .to_string();
+        let locale = modules::config::get_user_config().language;
+        let msg = modules::i18n::translate(&locale, "oauthCallback.errMissingRefreshToken", &[]);
         modules::logger::log_error(&msg);
         msg
     })?;

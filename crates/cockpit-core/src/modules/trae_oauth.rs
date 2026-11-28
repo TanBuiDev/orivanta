@@ -1312,7 +1312,7 @@ fn callback_page_html(
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Trae OAuth - Cockpit Tools</title>
+  <title>Trae OAuth - Orivanta</title>
   <style>
     :root {{
       color-scheme: dark;
@@ -1409,7 +1409,7 @@ fn callback_page_html(
     <div class="status {tone}">{badge}</div>
     <h1>{title}</h1>
     <p id="hint">{message}</p>
-    <div class="foot">完成后可以关闭此页面，回到 Cockpit Tools 继续操作。</div>
+    <div class="foot">Orivanta</div>
   </main>
   {script}
 </body>
@@ -1423,29 +1423,43 @@ fn callback_page_html(
 }
 
 fn callback_success_html() -> String {
-    callback_page_html(
-        "success",
-        "授权成功",
-        "Trae 登录回调已完成",
-        "授权结果已经传回本机服务。",
+    let locale = crate::modules::config::get_user_config().language;
+    let heading = crate::modules::i18n::localized_oauth_text(&locale, "trae_callback_done");
+    crate::modules::i18n::render_oauth_callback_html(
+        &locale,
+        true,
+        Some("Trae"),
+        Some(&heading),
+        None,
         None,
     )
 }
 
 fn callback_pending_html() -> String {
-    callback_page_html(
-        "pending",
-        "正在处理",
-        "正在解析授权结果",
-        "请稍候，页面将自动完成回调。",
-        Some(
-            r#"<script>(function(){if(window.location.hash&&window.location.hash.length>1){var hash=window.location.hash.slice(1);var target=window.location.origin+window.location.pathname+'?'+hash;window.location.replace(target);return;}document.getElementById('hint').textContent='未检测到授权参数，请完成登录后重试。';})();</script>"#,
-        ),
-    )
+    let locale = crate::modules::config::get_user_config().language;
+    let title = crate::modules::i18n::localized_oauth_text(&locale, "pending_title");
+    let heading = crate::modules::i18n::localized_oauth_text(&locale, "pending_heading");
+    let hint = crate::modules::i18n::localized_oauth_text(&locale, "pending_hint");
+    let missing_hint = crate::modules::i18n::localized_oauth_text(&locale, "missing_params_hint");
+    let missing_hint_json = serde_json::to_string(&missing_hint)
+        .unwrap_or_else(|_| "\"Authorization parameters missing.\"".to_string());
+    let script = format!(
+        r#"<script>(function(){{if(window.location.hash&&window.location.hash.length>1){{var hash=window.location.hash.slice(1);var target=window.location.origin+window.location.pathname+'?'+hash;window.location.replace(target);return;}}document.getElementById('hint').textContent={missing_hint_json};}})();</script>"#
+    );
+    callback_page_html("pending", &title, &heading, &hint, Some(&script))
 }
 
 fn callback_failure_html(message: &str) -> String {
-    callback_page_html("failure", "授权失败", "Trae 登录回调失败", message, None)
+    let locale = crate::modules::config::get_user_config().language;
+    let heading = crate::modules::i18n::localized_oauth_text(&locale, "trae_callback_failed");
+    crate::modules::i18n::render_oauth_callback_html(
+        &locale,
+        false,
+        Some("Trae"),
+        Some(&heading),
+        Some(message),
+        None,
+    )
 }
 
 fn callback_html_response(body: String, status: StatusCode) -> Response<std::io::Cursor<Vec<u8>>> {

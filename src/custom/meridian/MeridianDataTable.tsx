@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react';
+import { Play, RefreshCw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { MeridianAccountRow } from './accountExplorerModel';
 import { MeridianStatusPill } from './MeridianStatusPill';
@@ -7,7 +8,17 @@ interface MeridianDataTableProps {
   rows: MeridianAccountRow[];
   selectedRowKey: string | null;
   onSelectRow: (row: MeridianAccountRow) => void;
+  onSwitchRow?: (row: MeridianAccountRow) => void;
+  onRefreshRow?: (row: MeridianAccountRow) => void;
+  switchingRowKey?: string | null;
+  refreshingRowKey?: string | null;
   emptyMessage: string;
+}
+
+function getQuotaBarColor(pct: number): string {
+  if (pct <= 20) return 'var(--meridian-danger, #ef4444)';
+  if (pct <= 50) return 'var(--meridian-warning, #f59e0b)';
+  return 'var(--meridian-success, #22c55e)';
 }
 
 function formatLastUsed(timestamp: number | null): string {
@@ -26,6 +37,10 @@ export function MeridianDataTable({
   rows,
   selectedRowKey,
   onSelectRow,
+  onSwitchRow,
+  onRefreshRow,
+  switchingRowKey,
+  refreshingRowKey,
   emptyMessage,
 }: MeridianDataTableProps) {
   const { t } = useTranslation();
@@ -67,17 +82,25 @@ export function MeridianDataTable({
             <th>{t('codex.quota.reset')}</th>
             <th>{t('common.status')}</th>
             <th>{t('accounts.columns.lastUsed')}</th>
+            {(onSwitchRow || onRefreshRow) ? (
+              <th>{t('accounts.columns.actions')}</th>
+            ) : null}
           </tr>
         </thead>
         <tbody>
           {rows.map((row, index) => {
             const rowKey = `${row.platformId}:${row.id}`;
             const isSelected = selectedRowKey === rowKey;
+            const isSwitching = switchingRowKey === rowKey;
+            const isRefreshing = refreshingRowKey === rowKey;
             const quotaModeLabel = row.primaryMetric
               ? row.primaryMetric.mode === 'used'
                 ? t('apiKeyFun.usage.used')
                 : t('apiKeyFun.usage.remaining')
               : null;
+            const pct = row.primaryMetric
+              ? Math.max(0, Math.min(100, row.primaryMetric.percentage))
+              : 0;
 
             return (
               <tr
@@ -107,6 +130,15 @@ export function MeridianDataTable({
                       <span className="meridian-cell-quota-val">
                         {row.primaryMetric.valueText}
                       </span>
+                      <div className="meridian-cell-quota-track">
+                        <div
+                          className="meridian-cell-quota-fill"
+                          style={{
+                            width: `${pct}%`,
+                            backgroundColor: getQuotaBarColor(pct),
+                          }}
+                        />
+                      </div>
                       <span className="meridian-cell-quota-mode">
                         {row.primaryMetric.label} · {quotaModeLabel}
                       </span>
@@ -126,6 +158,43 @@ export function MeridianDataTable({
                 <td>
                   <span className="meridian-cell-muted">{formatLastUsed(row.lastUsedAt)}</span>
                 </td>
+                {(onSwitchRow || onRefreshRow) ? (
+                  <td onClick={(event) => event.stopPropagation()}>
+                    <div className="meridian-table-actions">
+                      {onSwitchRow ? (
+                        <button
+                          type="button"
+                          className={`meridian-table-action-btn${row.isCurrent ? ' is-current' : ' is-primary'}`}
+                          disabled={row.isCurrent || isSwitching}
+                          onClick={() => onSwitchRow(row)}
+                        >
+                          <Play size={12} aria-hidden="true" />
+                          <span>
+                            {row.isCurrent
+                              ? t('accounts.status.current')
+                              : t('meridian.accounts.switchAccount', 'Switch')}
+                          </span>
+                        </button>
+                      ) : null}
+                      {onRefreshRow ? (
+                        <button
+                          type="button"
+                          className="meridian-table-action-btn"
+                          disabled={isRefreshing}
+                          onClick={() => onRefreshRow(row)}
+                          title={t('common.refresh')}
+                        >
+                          <RefreshCw
+                            size={12}
+                            className={isRefreshing ? 'spin' : undefined}
+                            aria-hidden="true"
+                          />
+                          <span>{t('common.refresh')}</span>
+                        </button>
+                      ) : null}
+                    </div>
+                  </td>
+                ) : null}
               </tr>
             );
           })}

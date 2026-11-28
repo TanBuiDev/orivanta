@@ -112,13 +112,19 @@ pub async fn open_workbuddy_webview(
     // 避免 `app` 同时被借用又被 move 的 E0505 冲突。
     let app_for_thread = app.clone();
     let (tx, rx) = tokio::sync::oneshot::channel::<Result<tauri::WebviewWindow, tauri::Error>>();
+    let locale = crate::modules::config::get_user_config().language;
+    let window_title = crate::modules::i18n::translate(
+        &locale,
+        "workbuddy.growthCenterWindowTitle",
+        &[("email", &email_for_window)],
+    );
     app.run_on_main_thread(move || {
         let builder = WebviewWindowBuilder::new(
             &app_for_thread,
             &webview_label_for_window,
             WebviewUrl::External(url.parse().unwrap()),
         )
-        .title(format!("WorkBuddy 成长中心 - {}", email_for_window))
+        .title(window_title)
         .data_directory(data_dir_for_window)
         .inner_size(1280.0, 800.0)
         .min_inner_size(800.0, 600.0)

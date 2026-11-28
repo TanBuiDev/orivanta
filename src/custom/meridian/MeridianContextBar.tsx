@@ -1,4 +1,3 @@
-import { PanelRight, RefreshCw, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Page } from '../../types/navigation';
 import type { PlatformId } from '../../types/platform';
@@ -17,8 +16,6 @@ interface MeridianContextBarProps {
   primaryEntries: MeridianProviderEntry[];
   overflowEntries: MeridianProviderEntry[];
   subRoutes: MeridianSubRouteSpec[];
-  inspectorOpen: boolean;
-  onToggleInspector: () => void;
   onSelectPage: (page: Page) => void;
   onOpenPlatformLayout: () => void;
   onRefreshActiveView: () => void;
@@ -31,22 +28,29 @@ export function MeridianContextBar({
   primaryEntries,
   overflowEntries,
   subRoutes,
-  inspectorOpen,
-  onToggleInspector,
   onSelectPage,
   onOpenPlatformLayout,
-  onRefreshActiveView,
 }: MeridianContextBarProps) {
   const { t } = useTranslation();
   const workspaceSpec = MERIDIAN_WORKSPACES.find((item) => item.id === activeWorkspace);
+
+  const visiblePlatformCount =
+    primaryEntries.filter((entry) => !entry.disabled).length +
+    overflowEntries.filter((entry) => !entry.disabled).length;
+  const showProviderSwitcher = activeWorkspace === 'accounts' && visiblePlatformCount > 1;
+  const showSubRoutes = activeWorkspace !== 'overview' && subRoutes.length > 1;
+
+  if (!showProviderSwitcher && !showSubRoutes) {
+    return null;
+  }
 
   return (
     <section
       className="meridian-context-bar"
       aria-label={workspaceSpec ? t(workspaceSpec.labelKey) : undefined}
     >
-      <div className="meridian-context-primary">
-        {activeWorkspace === 'accounts' ? (
+      {showProviderSwitcher ? (
+        <div className="meridian-context-primary">
           <MeridianProviderSwitcher
             primaryEntries={primaryEntries}
             overflowEntries={overflowEntries}
@@ -54,53 +58,10 @@ export function MeridianContextBar({
             onSelectPage={onSelectPage}
             onOpenPlatformLayout={onOpenPlatformLayout}
           />
-        ) : (
-          <div className="meridian-context-heading">
-            <h1 className="meridian-context-title">
-              {workspaceSpec ? t(workspaceSpec.labelKey) : ''}
-            </h1>
-            <p className="meridian-context-subtitle">
-              {workspaceSpec ? t(workspaceSpec.subtitleKey) : ''}
-            </p>
-          </div>
-        )}
-
-        <div className="meridian-context-actions">
-          <button
-            type="button"
-            className="meridian-ctx-btn"
-            onClick={onRefreshActiveView}
-            title={t('common.refresh')}
-          >
-            <RefreshCw size={14} aria-hidden="true" />
-            <span>{t('common.refresh')}</span>
-          </button>
-
-          <button
-            type="button"
-            className="meridian-ctx-btn"
-            onClick={onOpenPlatformLayout}
-            title={t('platformLayout.title')}
-          >
-            <SlidersHorizontal size={14} aria-hidden="true" />
-            <span className="meridian-ctx-btn-label">
-              {t('platformLayout.title')}
-            </span>
-          </button>
-
-          <button
-            type="button"
-            className={`meridian-ctx-btn${inspectorOpen ? ' is-active' : ''}`}
-            aria-expanded={inspectorOpen}
-            onClick={onToggleInspector}
-          >
-            <PanelRight size={14} aria-hidden="true" />
-            <span>{t('common.detail')}</span>
-          </button>
         </div>
-      </div>
+      ) : null}
 
-      {subRoutes.length > 0 ? (
+      {showSubRoutes ? (
         <div className="meridian-subnav-row" role="navigation">
           {subRoutes.map((route) => {
             const active = activePage === route.page;

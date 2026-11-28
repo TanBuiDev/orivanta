@@ -467,7 +467,16 @@
         "clearLogs": "مسح",
         "historyLoadFailed": "فشل قراءة سجلات تسجيل الحضور التلقائي: {{message}}",
         "historyLoading": "جارٍ قراءة سجلات تسجيل الحضور التلقائي...",
-        "noHistory": "لا توجد سجلات تسجيل الوصول التلقائي خلال آخر 30 يومًا"
+        "noHistory": "لا توجد سجلات تسجيل الوصول التلقائي خلال آخر 30 يومًا",
+        "durationMs": "{{value}} مللي ثانية",
+        "durationSec": "{{value}} ثانية",
+        "durationTitle": "المدة الإجمالية",
+        "statusSuccessCount": "نجاح ({{done}}/{{total}})",
+        "statusPartialCount": "جزئي ({{done}}/{{total}})",
+        "statusIncomplete": "غير مكتمل",
+        "detailSuccess": "تم التسجيل",
+        "detailAlreadyChecked": "تم الاستلام اليوم",
+        "detailFailed": "خطأ"
       },
       "addAccount": "إضافة حساب",
       "columns": {
@@ -1347,7 +1356,7 @@
       "trayIconStyleDesc": "اختر أيقونة النظام أحادية اللون أو أيقونة التطبيق الأصلية الملونة",
       "trayIconStyleTemplate": "أيقونة أحادية اللون",
       "trayIconStyleColor": "أيقونة ملونة",
-      "menuBarLeftClick": "النقر الأيسر على أيقونة شريط القوائم",
+      "menuBarLeftClick": "النقر بالزر الأيسر في شريط القوائم",
       "menuBarLeftClickMenu": "فتح قائمة الحصص",
       "menuBarLeftClickWindow": "فتح النافذة الرئيسية",
       "floatingCardStartup": "إظهار البطاقة العائمة عند التشغيل",
@@ -1612,7 +1621,6 @@
       "webdavAllowedDomainsDesc": "مفصولة بفواصل؛ فارغ = بلا حد",
       "claudeQuotaDisplayRemaining": "حصة Claude كنسبة متبقية",
       "claudeQuotaDisplayRemainingDesc": "الافتراضي: % مستخدم. التفعيل = % متبقي. التبديل والتنبيهات حسب الاستخدام.",
-      "menuBarLeftClick": "النقر بالزر الأيسر في شريط القوائم",
       "menuBarLeftClickDesc": "يفتح النقر بالزر الأيمن دائمًا قائمة الحصة.",
       "menuBarLeftClickQuotaMenu": "قائمة الحصة",
       "menuBarLeftClickMainWindow": "النافذة الرئيسية",
@@ -1651,11 +1659,7 @@
         "nativePredictionsDesc": "مفعّل افتراضيًا. تستخدم الاقتراحات مزوّد API ونموذج المحادثة الحالية وتزيد استهلاك API. بعد تغيير الإعداد، أعد تشغيل مثيلات Codex المعنية وأبقِ Cockpit Tools قيد التشغيل."
       },
       "timeDisplayMode": "عرض الوقت",
-      "timeDisplayModeDesc": "الوقت المعروض في بطاقات الحسابات وقوائمها. الافتراضي هو وقت تبديل الحساب",
-      "menuBarLeftClick": "النقر بالزر الأيسر في شريط القوائم",
-      "menuBarLeftClickDesc": "يفتح النقر بالزر الأيمن دائمًا قائمة الحصة.",
-      "menuBarLeftClickQuotaMenu": "قائمة الحصة",
-      "menuBarLeftClickMainWindow": "النافذة الرئيسية"
+      "timeDisplayModeDesc": "الوقت المعروض في بطاقات الحسابات وقوائمها. الافتراضي هو وقت تبديل الحساب"
     },
     "network": {
       "apiTitle": "واجهة برمجة تطبيقات قمرة القيادة المضادة للجاذبية",
@@ -1886,6 +1890,9 @@
         "codexTopLayoutImportFailed": "تم استيراد الإعدادات الأخرى، لكن تعذّر حفظ ترتيب علامات التبويب. أعد الاستيراد.",
         "platformLayoutImportFailed": "ربما تم استيراد بعض الإعدادات. تعذّر حفظ تخطيط المنصات. أعد محاولة الاستيراد.",
         "unsupportedVersion": "إصدار التطبيق الحالي لا يدعم إصدار الحزمة هذا"
+      },
+      "webdav": {
+        "ancestorsHint": "تلميح: المجلد الأصلي غير موجود. تحقق من مسار WebDAV."
       }
     },
     "webdav": {
@@ -2128,7 +2135,8 @@
         "empty": "لا يمكن أن تكون العلامة فارغة",
         "tooLong": "يجب ألا يتجاوز الوسم {{max}} حرفًا",
         "duplicate": "الوسم موجود بالفعل",
-        "tooMany": "يمكنك إضافة حتى {{max}} أوسمة"
+        "tooMany": "يمكنك إضافة حتى {{max}} أوسمة",
+        "globalRenameFailed": "فشلت إعادة التسمية"
       },
       "notesLabel": "ملاحظات",
       "notesPlaceholder": "أدخل ملاحظات. اتركه فارغًا للمسح",
@@ -6698,6 +6706,10 @@
       "legacyReasonQuota": "انخفاض الحصة",
       "legacyReasonManual": "إعادة يدوية",
       "legacyReasonCheck": "فحص في الخلفية"
+    },
+    "modelRouting": {
+      "providerModelsCount": "{{name}} · {{count}} نماذج",
+      "providerModelsUnfetched": "{{name}} · غير مجلوب"
     }
   },
   "githubCopilot": {
@@ -7689,6 +7701,14 @@
     },
     "quota": {
       "usedOfTotal": "{{used}} / {{total}}​"
+    },
+    "packages": {
+      "enterprise": "المؤسسات",
+      "extra": "حزمة إضافية",
+      "activity": "حزمة ترويجية",
+      "trial": "حزمة تجريبية",
+      "pro": "اشتراك Pro",
+      "basic": "الحزمة الأساسية"
     }
   },
   "qoder": {
@@ -8122,7 +8142,8 @@
       "until": "كان {{model}} مقيّدًا في آخر اختبار، إعادة التعيين {{time}}",
       "unavailable": "كان {{model}} مقيّدًا في آخر اختبار",
       "failed": "فشل آخر اختبار لـ {{model}}"
-    }
+    },
+    "growthCenterWindowTitle": "مركز نمو WorkBuddy - {{email}}"
   },
   "minimaxCode": {
     "credentialRefresh": {
@@ -9554,7 +9575,14 @@
       "sessions": "الجلسات",
       "turns": "الأدوار",
       "total": "الإجمالي",
-      "updatedAt": "آخر تحديث"
+      "updatedAt": "آخر تحديث",
+      "input": "الإدخال",
+      "thinking": "التفكير",
+      "output": "الإخراج",
+      "cache": "الذاكرة المؤقتة",
+      "clearFilters": "مسح المرشحات",
+      "sourceDetails": "مصدر البيانات والفحص",
+      "activeFilters": "المرشحات النشطة"
     },
     "pagination": {
       "info": "صفحة {{page}} / {{totalPages}} ({{totalItems}} جلسة)"
@@ -9573,6 +9601,75 @@
     "errors": {
       "loadFailed": "تعذر تحميل إحصاءات الرموز: {{error}}",
       "syncFailed": "فشل فحص استهلاك الرموز: {{error}}"
+    }
+  },
+  "oauthCallback": {
+    "successTitle": "تمت المصادقة بنجاح!",
+    "successHint": "يمكنك إغلاق هذه النافذة والعودة إلى Orivanta.",
+    "failTitle": "فشلت المصادقة",
+    "pendingTitle": "جارٍ المعالجة",
+    "pendingHeading": "جارٍ معالجة النتيجة",
+    "pendingHint": "يرجى الانتظار.",
+    "missingParamsHint": "معاملات مفقودة. أعد تسجيل الدخول.",
+    "traeCallbackDone": "اكتمل تسجيل دخول Trae",
+    "traeCallbackFailed": "فشل تسجيل دخول Trae",
+    "errReadRequest": "فشل قراءة الطلب.",
+    "errInvalidRequest": "تنسيق غير صالح.",
+    "errInvalidUrl": "فشل تحليل الرابط.",
+    "errMissingCode": "رمز التفويض مفقود.",
+    "errMissingState": "حالة التفويض مفقودة.",
+    "errStateMismatch": "فشل التحقق من الحالة.",
+    "errTimeout": "انتهت مهلة OAuth.",
+    "errMissingRefreshToken": "لم يتم إرجاع Refresh Token. ألغِ الوصول من https://myaccount.google.com/permissions ثم أعد المحاولة."
+  },
+  "notifications": {
+    "wakeupConfirm": {
+      "title": "تأكيد مهمة الإيقاظ",
+      "body": "المهمة: {{task}}\nالحساب: {{account}}\nالنموذج: {{model}}\nانقر للتأكيد"
+    },
+    "codexGatewayDown": {
+      "title": "بوابة Codex المحلية غير متاحة",
+      "body": "تعذر استعادة البوابة المحلية. افتح Orivanta للتحقق. ({{error}})"
+    }
+  },
+  "webReport": {
+    "generatedAt": "تاريخ الإنشاء",
+    "dataCollectedAt": "تاريخ الجمع",
+    "service": "الخدمة",
+    "account": "الحساب",
+    "metric": "المقياس",
+    "used": "المستخدم",
+    "remaining": "المتبقي",
+    "status": "الحالة",
+    "note": "ملاحظة"
+  },
+  "meridian": {
+    "overview": {
+      "nearestReset": "أقرب إعادة تعيين",
+      "activeSpotlight": "حصة الحساب النشط",
+      "readyStandby": "حسابات احتياطية جاهزة",
+      "allHealthy": "جميع الحسابات سليمة",
+      "tabHealth": "الحصص والحالة",
+      "tabTokens": "إحصائيات الرموز",
+      "systemSummary": "ملخص النظام",
+      "switchNow": "تبديل الآن"
+    },
+    "accounts": {
+      "compactList": "قائمة مختصرة",
+      "fullManager": "إدارة كاملة",
+      "moreTools": "المزيد من الأدوات",
+      "switchAccount": "تبديل",
+      "showTokenStrip": "إظهار الرموز المحلية",
+      "hideTokenStrip": "إخفاء الرموز المحلية"
+    },
+    "tools": {
+      "title": "الأدوات",
+      "subtitle": "2FA والأتمتة وأدوات النظام"
+    },
+    "settings": {
+      "searchPlaceholder": "بحث في الإعدادات…",
+      "hiddenPlatforms": "المنصات المخفية",
+      "noMatches": "لا توجد إعدادات مطابقة"
     }
   }
 }

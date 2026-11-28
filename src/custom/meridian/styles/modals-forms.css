@@ -77,13 +77,43 @@
   background: var(--meridian-surface-2);
 }
 
-/* Fix PlatformLayoutModal ("Bố cục nền tảng") overlap in Vietnamese & narrow viewports */
+/* Compact multi-column PlatformLayoutModal ("Bố cục nền tảng") with ActionMenu */
+.modal.modal-lg.platform-layout-modal-wide {
+  width: min(860px, calc(100vw - 32px));
+  max-width: 860px;
+}
+
+.modal.modal-lg.platform-layout-modal-wide .platform-layout-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.modal.modal-lg.platform-layout-modal-wide .platform-layout-entry {
+  min-width: 0;
+}
+
+.modal.modal-lg.platform-layout-modal-wide .platform-layout-entry.is-expanded {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 780px) {
+  .modal.modal-lg.platform-layout-modal-wide .platform-layout-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 520px) {
+  .modal.modal-lg.platform-layout-modal-wide .platform-layout-list {
+    grid-template-columns: 1fr;
+  }
+}
+
 .platform-layout-bulk-header {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px 14px;
+  gap: 12px;
   padding: 10px 14px;
   border: 1px solid var(--meridian-border);
   border-radius: var(--meridian-radius-panel);
@@ -96,41 +126,210 @@
 
 .platform-layout-bulk-header-right {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px 12px;
+  gap: 8px;
   margin-left: auto;
+}
+
+.platform-layout-bulk-menu-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .platform-layout-row,
 .platform-layout-child-row {
-  flex-wrap: wrap;
-  row-gap: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
   border-color: var(--meridian-border);
   border-radius: var(--meridian-radius-panel);
+  background: var(--meridian-surface);
+  transition: border-color 0.14s ease, background-color 0.14s ease, opacity 0.14s ease;
+}
+
+.modal.modal-lg.platform-layout-modal-wide .platform-layout-row.is-row-active {
+  background: color-mix(in srgb, var(--meridian-brand) 9%, var(--meridian-surface));
+  border-color: color-mix(in srgb, var(--meridian-brand) 48%, var(--meridian-border));
+  box-shadow: 0 2px 10px rgba(79, 70, 229, 0.08);
+}
+
+.modal.modal-lg.platform-layout-modal-wide .platform-layout-row.is-row-active .platform-layout-name {
+  color: var(--meridian-brand);
+}
+
+.platform-layout-row.is-row-disabled {
   background: var(--meridian-surface-2);
+  opacity: 0.68;
+}
+
+.platform-layout-row.is-row-disabled:hover {
+  opacity: 0.94;
 }
 
 .platform-layout-main,
 .platform-layout-child-main {
-  min-width: 170px;
+  min-width: 0;
+  flex: 1;
 }
 
-.platform-layout-controls-grid {
-  display: flex;
-  flex-wrap: wrap;
+.platform-layout-controls-grid.is-compact-controls {
+  display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px 12px;
+  gap: 6px;
   margin-left: auto;
+  flex-shrink: 0;
 }
 
 .platform-layout-controls-grid.is-child-grid {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px 10px;
+}
+
+/* Wakeup modal clarity & active state fixes */
+.wakeup-modal .wakeup-form-head-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.wakeup-modal .wakeup-form-name-group {
+  flex: 1;
+  min-width: 0;
+}
+
+.wakeup-modal .wakeup-form-status-group {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.wakeup-modal .wakeup-toggle-group .btn.btn-secondary.is-active,
+.wakeup-modal .wakeup-chip.selected {
+  background: var(--meridian-brand-soft);
+  border-color: color-mix(in srgb, var(--meridian-brand) 55%, transparent);
+  color: var(--meridian-brand);
+  font-weight: 600;
+}
+
+.wakeup-modal .wakeup-segment-btn.active {
+  background: var(--meridian-brand);
+  color: #ffffff;
+}
+
+.wakeup-modal .wakeup-advanced-details {
+  border: 1px solid var(--meridian-border);
+  border-radius: var(--meridian-radius-panel);
+  background: var(--meridian-surface-2);
+  padding: 10px 14px;
+}
+
+.wakeup-modal .wakeup-advanced-details > summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--meridian-text-muted);
+  user-select: none;
+}
+
+.wakeup-modal .wakeup-advanced-details[open] > summary {
+  margin-bottom: 12px;
+  color: var(--meridian-text);
+}
+
+/* Switch inside Matrix Enable column */
+.platform-layout-toggle.is-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.platform-layout-toggle.is-switch input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+
+.platform-layout-switch-track {
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--meridian-text-muted) 28%, transparent);
+  transition: background-color 0.16s ease;
+  flex-shrink: 0;
+}
+
+.platform-layout-switch-track::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: #ffffff;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.22);
+  transition: transform 0.16s ease;
+}
+
+.platform-layout-toggle.is-switch.is-checked .platform-layout-switch-track {
+  background: var(--meridian-brand);
+}
+
+.platform-layout-toggle.is-switch.is-checked .platform-layout-switch-track::after {
+  transform: translateX(14px);
+}
+
+.platform-layout-toggle.is-matrix-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.12s ease;
+}
+
+.platform-layout-toggle.is-matrix-check:hover:not(.is-disabled) {
+  background: var(--meridian-surface-2);
+}
+
+.platform-layout-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 820px) {
+  .platform-layout-bulk-header,
+  .platform-layout-row {
+    grid-template-columns: 1fr;
+  }
+
+  .platform-layout-bulk-header-right,
+  .platform-layout-controls-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) 28px;
+    width: 100%;
+    margin-left: 0;
+  }
 }
 
 .platform-layout-group-badge {
