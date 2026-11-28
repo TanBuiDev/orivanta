@@ -1087,6 +1087,8 @@ pub fn run() {
             commands::system::save_refresh_interval_config,
             commands::system::save_tray_platform_layout,
             commands::system::set_app_path,
+            commands::cli_launch_path::get_platform_launch_path,
+            commands::cli_launch_path::scan_platform_launch_paths,
             commands::cli_launch_path::inspect_cli_launch_path,
             commands::cli_launch_path::save_cli_launch_path,
             commands::system::launch_opencode_current,

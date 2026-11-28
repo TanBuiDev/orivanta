@@ -2614,6 +2614,47 @@ fn detect_opencode_exec_path() -> Option<std::path::PathBuf> {
 
 #[derive(serde::Serialize)]
 #[serde(rename_all = "camelCase")]
+pub(crate) struct DesktopLaunchPath {
+    pub configured_path: Option<String>,
+    pub resolved_path: Option<std::path::PathBuf>,
+    pub uses_configured_path: bool,
+}
+
+pub(crate) fn detect_preview_desktop_path(app: &str) -> Option<std::path::PathBuf> {
+    match app {
+        "antigravity" | "antigravity_ide" => detect_antigravity_exec_path(),
+        "antigravity_legacy" => detect_antigravity_legacy_exec_path(),
+        "codebuddy" => detect_codebuddy_exec_path(),
+        "codebuddy_cn" => detect_codebuddy_cn_exec_path(),
+        _ => None,
+    }
+}
+
+pub(crate) fn inspect_preview_desktop_path(app: &str) -> Option<DesktopLaunchPath> {
+    let current = config::get_user_config();
+    let configured_path = normalize_custom_path(Some(match app {
+        "antigravity" | "antigravity_ide" => &current.antigravity_app_path,
+        "antigravity_legacy" => &current.antigravity_legacy_app_path,
+        "codebuddy" => &current.codebuddy_app_path,
+        "codebuddy_cn" => &current.codebuddy_cn_app_path,
+        _ => return None,
+    }));
+    let configured_executable = configured_path.as_deref().and_then(|path| match app {
+        "codebuddy" => resolve_codebuddy_macos_exec_path(path),
+        "codebuddy_cn" => resolve_codebuddy_cn_macos_exec_path(path),
+        _ => resolve_antigravity_configured_path(path, app == "antigravity_legacy"),
+    });
+    let uses_configured_path = configured_executable.is_some();
+    let resolved_path = configured_executable.or_else(|| detect_preview_desktop_path(app));
+    Some(DesktopLaunchPath {
+        configured_path,
+        resolved_path,
+        uses_configured_path,
+    })
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
 pub(crate) struct AntigravityLaunchPath {
     pub configured_path: Option<String>,
     pub resolved_path: Option<std::path::PathBuf>,
