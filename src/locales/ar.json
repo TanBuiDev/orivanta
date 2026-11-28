@@ -2682,7 +2682,8 @@
       "executionMode": "وضع التنفيذ",
       "executionModeAuto": "تنفيذ مباشر",
       "executionModeConfirm": "يتطلب تأكيدا",
-      "confirmTimeout": "مهلة التأكيد"
+      "confirmTimeout": "مهلة التأكيد",
+      "advancedSettings": "إعدادات متقدمة"
     },
     "test": {
       "modelsLabel": "النماذج المراد تشغيلها",

@@ -2635,7 +2635,8 @@
       "executionMode": "Režim spuštění",
       "executionModeAuto": "Spustit přímo",
       "executionModeConfirm": "Vyžadovat potvrzení",
-      "confirmTimeout": "Limit potvrzení"
+      "confirmTimeout": "Limit potvrzení",
+      "advancedSettings": "Pokročilá nastavení"
     },
     "test": {
       "modelsLabel": "Modely k probuzení",

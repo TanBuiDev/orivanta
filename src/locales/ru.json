@@ -2635,7 +2635,8 @@
       "executionMode": "Режим выполнения",
       "executionModeAuto": "Выполнить сразу",
       "executionModeConfirm": "Требовать подтверждение",
-      "confirmTimeout": "Тайм-аут подтверждения"
+      "confirmTimeout": "Тайм-аут подтверждения",
+      "advancedSettings": "Расширенные настройки"
     },
     "test": {
       "modelsLabel": "Модели для запуска",

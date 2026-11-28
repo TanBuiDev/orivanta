@@ -2682,7 +2682,8 @@
       "executionMode": "Mode eksekusi",
       "executionModeAuto": "Jalankan langsung",
       "executionModeConfirm": "Perlu konfirmasi",
-      "confirmTimeout": "Batas waktu konfirmasi"
+      "confirmTimeout": "Batas waktu konfirmasi",
+      "advancedSettings": "Pengaturan lanjutan"
     },
     "test": {
       "modelsLabel": "Model yang akan dipicu",

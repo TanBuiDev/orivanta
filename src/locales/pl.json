@@ -2635,7 +2635,8 @@
       "executionMode": "Tryb wykonania",
       "executionModeAuto": "Uruchom bezpośrednio",
       "executionModeConfirm": "Wymagaj potwierdzenia",
-      "confirmTimeout": "Limit potwierdzenia"
+      "confirmTimeout": "Limit potwierdzenia",
+      "advancedSettings": "Ustawienia zaawansowane"
     },
     "test": {
       "modelsLabel": "Modele do wywołania",

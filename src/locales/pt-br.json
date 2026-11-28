@@ -2635,7 +2635,8 @@
       "executionMode": "Modo de execução",
       "executionModeAuto": "Executar direto",
       "executionModeConfirm": "Exigir confirmação",
-      "confirmTimeout": "Tempo de confirmação"
+      "confirmTimeout": "Tempo de confirmação",
+      "advancedSettings": "Configurações avançadas"
     },
     "test": {
       "modelsLabel": "Modelos para disparar",

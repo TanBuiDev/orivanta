@@ -2635,7 +2635,8 @@
       "executionMode": "Modalità di esecuzione",
       "executionModeAuto": "Esegui subito",
       "executionModeConfirm": "Richiedi conferma",
-      "confirmTimeout": "Timeout conferma"
+      "confirmTimeout": "Timeout conferma",
+      "advancedSettings": "Impostazioni avanzate"
     },
     "test": {
       "modelsLabel": "Modelli da attivare",

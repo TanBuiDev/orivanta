@@ -2635,7 +2635,8 @@
       "executionMode": "実行モード",
       "executionModeAuto": "直接実行",
       "executionModeConfirm": "確認が必要",
-      "confirmTimeout": "確認タイムアウト"
+      "confirmTimeout": "確認タイムアウト",
+      "advancedSettings": "詳細設定"
     },
     "test": {
       "modelsLabel": "起動するモデル",

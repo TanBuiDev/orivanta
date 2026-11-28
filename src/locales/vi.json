@@ -2635,7 +2635,8 @@
       "executionMode": "Chế độ thực thi",
       "executionModeAuto": "Chạy trực tiếp",
       "executionModeConfirm": "Cần xác nhận",
-      "confirmTimeout": "Hết hạn xác nhận"
+      "confirmTimeout": "Hết hạn xác nhận",
+      "advancedSettings": "Cài đặt nâng cao"
     },
     "test": {
       "modelsLabel": "Mô hình kích hoạt",

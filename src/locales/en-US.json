@@ -2877,7 +2877,8 @@
       "executionMode": "Execution mode",
       "executionModeAuto": "Run directly",
       "executionModeConfirm": "Require confirmation",
-      "confirmTimeout": "Confirmation timeout"
+      "confirmTimeout": "Confirmation timeout",
+      "advancedSettings": "Advanced settings"
     },
     "test": {
       "modelsLabel": "Models to trigger",

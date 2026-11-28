@@ -2635,7 +2635,8 @@
       "executionMode": "執行模式",
       "executionModeAuto": "直接執行",
       "executionModeConfirm": "需要確認",
-      "confirmTimeout": "確認逾時"
+      "confirmTimeout": "確認逾時",
+      "advancedSettings": "進階設定"
     },
     "test": {
       "modelsLabel": "選擇要觸發的模型",

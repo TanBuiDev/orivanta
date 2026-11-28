@@ -2635,7 +2635,8 @@
       "executionMode": "Çalıştırma modu",
       "executionModeAuto": "Doğrudan çalıştır",
       "executionModeConfirm": "Onay gerekli",
-      "confirmTimeout": "Onay zaman aşımı"
+      "confirmTimeout": "Onay zaman aşımı",
+      "advancedSettings": "Gelişmiş ayarlar"
     },
     "test": {
       "modelsLabel": "Tetiklenecek modeller",

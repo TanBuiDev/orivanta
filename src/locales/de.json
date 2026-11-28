@@ -2635,7 +2635,8 @@
       "executionMode": "Ausführungsmodus",
       "executionModeAuto": "Direkt ausführen",
       "executionModeConfirm": "Bestätigung nötig",
-      "confirmTimeout": "Bestätigungs-Timeout"
+      "confirmTimeout": "Bestätigungs-Timeout",
+      "advancedSettings": "Erweiterte Einstellungen"
     },
     "test": {
       "modelsLabel": "Zu auslösende Modelle",
