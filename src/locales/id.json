@@ -3128,6 +3128,7 @@
     "switched": "Beralih ke {{email}}",
     "switchFailed": "Penggantian gagal: {{error}}",
     "authError": {
+      "reauthEmailInUse": "Alamat email {{email}} sudah terhubung ke akun Codex lain.",
       "refreshFailed": "Penyegaran Token gagal: {{error}}",
       "badge": "Masalah Otorisasi",
       "refreshTokenReused": "Otorisasi Codex tidak valid: refresh_token sudah digunakan oleh klien atau instans lain. Masuk lagi, dan hindari menyegarkan akun yang sama secara bersamaan dari Codex resmi, instans lain, atau alat eksternal.",

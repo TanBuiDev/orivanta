@@ -3081,6 +3081,7 @@
     "switched": "Přepnuto na {{email}}",
     "switchFailed": "Přepnutí se nezdařilo: {{error}}",
     "authError": {
+      "reauthEmailInUse": "E-mail {{email}} už patří jinému účtu Codex.",
       "refreshFailed": "Obnovení Tokenu selhalo: {{error}}",
       "badge": "Problém s autorizací",
       "refreshTokenReused": "Autorizace Codexu je neplatná: refresh_token už použil jiný klient nebo instance. Přihlaste se znovu a neobnovujte stejný účet současně z oficiálního Codexu, jiných instancí nebo externích nástrojů.",

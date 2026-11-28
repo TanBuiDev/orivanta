@@ -56,3 +56,36 @@
 - Đã chạy riêng `git apply --check` trên cây làm việc cho chín commit, bỏ hai changelog upstream. Cả chín khớp ngữ cảnh mã nguồn: `fbfae616`, `173b3338`, `3818828a`, `631f7bc0`, `cf853450`, `182366b0` (launchMode), `8982ba97` (nhóm xuống dòng), `074ae99d` (systemError) và `59d7525a` (preview JSON). Kết quả chỉ kiểm tra từng patch độc lập. Các điều kiện gọi hàm, phụ thuộc giữa patch và hành vi runtime vẫn cần xác minh ở nhánh tích hợp.
 - 94 đường dẫn trùng tính cả công việc chưa commit tại lần đối chiếu. Diff upstream thay đổi cả locale, lệnh Tauri và workflow đã được di chuyển ở Orivanta. Git áp dụng được một patch giao diện vẫn cần kiểm tra xem Meridian có dùng component đó.
 - Thứ tự đề xuất: danh tính và tính toàn vẹn dữ liệu → ổn định Windows/giao thức → UI Meridian → quyết định riêng cho tích hợp dịch vụ mới. Chỉ thực hiện trên worktree sau phê duyệt. Đây là đánh giá tĩnh. Kiểm thử frontend, Rust và desktop Windows của mã kết hợp còn chờ.
+
+## 2026-11-28 · Tích hợp thử bảo vệ tài khoản và phiên Codex
+
+Nhánh `upstream-sync/codex-account-session-integrity` tách từ `25000be1`. Năm commit được chọn từ dải upstream kết thúc ở `0bf3578b`. Các chỉnh sửa đang dở ở cây làm việc main nằm ngoài phép kiểm thử này.
+
+| Upstream | Commit nhánh thử | Hành vi |
+| --- | --- | --- |
+| `fbfae616` | `ce577000` | Đối chiếu danh tính từ token đã lưu khi tái xác thực và từ chối đổi sang email thuộc bản ghi khác. |
+| `3818828a` | `e22bb6a3` | Sửa nhanh chỉ mục bỏ qua tệp lịch sử đã mất, vẫn nhận dạng phiên nén. |
+| `631f7bc0` | `a7b164b4` | Migration model catalog bỏ qua đường dẫn hồ sơ chưa tồn tại. |
+| `cf853450` | `510653e8` | Kiểm tra vị trí và thứ tự bản ghi khi sao chép phiên có lịch sử tiếp nối hoặc phân trang. |
+| `173b3338` | `a43cf295` | Dừng bước dò quota trước khi đọc danh sách tài khoản nếu người dùng đã tắt nền tảng Codex. |
+
+Hai changelog của Cockpit Tools xung đột ở bản vá quota. Giữ nội dung Orivanta và ghi nhận thay đổi tại đây. Các điều chỉnh riêng gồm bản dịch thông báo email đã có chủ, sửa biến môi trường fixture thành `ORIVANTA_TEST_DATA_DIR` và bổ sung trường hợp hồi quy về danh tính cũ, email đã dùng ở workspace khác và đường dẫn hồ sơ chưa tồn tại.
+
+- Frontend Windows: typecheck đạt, 16/16 test controller OAuth đạt, kiểm tra key và biến email trên 18 locale đạt.
+- Rust Windows x64 MSVC: biên dịch từ bản xuất Git sạch của main tại 25000be1 và từ nhánh thử, chạy cùng bộ lọc, một test thread, hồ sơ tổng hợp, thư mục tạm ngắn. Harness dùng manifest Common Controls v6 cạnh bản sao executable để nạp TaskDialogIndirect. Main đạt 113/138, nhánh thử đạt 124/143. Cả năm ca mới đều đạt. Mười chín ca thất bại trên nhánh thử cũng thất bại trên main. Sáu ca chuyển từ thất bại sang đạt, trong đó bốn ca ở main bị ảnh hưởng dây chuyền vì mutex của fixture bị poison. Test tái xác thực kiểm tra thông báo theo locale và test lọc sidebar dựng tệp rollout của các dòng có lịch sử.
+- Các thất bại còn lại gồm đường dẫn phiên cha nén, phục hồi dự án và cấu hình SSH, khóa SQLite khi dọn fixture và quyền đặt mtime trên Windows. Kết quả hiện tại giới hạn ở các module đã chọn.
+- Desktop: chưa kiểm chứng đầu-cuối bằng ứng dụng Tauri. Khi chạy đầy đủ, ứng dụng đăng ký deep link trên Windows, dò nhập tài khoản local và khôi phục các profile client. Máy thử không có Windows Sandbox và chưa xác định được môi trường Windows riêng cho các hành vi này. Giữ nhánh thử để xác minh trên hồ sơ Windows dùng riêng trước quyết định đưa vào main.
+
+### Đối chứng riêng từng test và kiểm tra trước khi tích hợp
+
+- Dùng lại hai executable kiểm thử Windows đã biên dịch từ main 25000be1 và nhánh thử 2165ac12. Chạy chính xác từng tên test trong tiến trình riêng, thư mục tạm ngắn và hồ sơ tổng hợp riêng cho từng lần. Cả 19 lỗi của nhánh thử tái hiện trên cả hai phiên bản. 9/9 test chọn riêng trên nhánh thử đạt, gồm tái xác thực, quota khi tắt Codex, migration hồ sơ thiếu, rollout thiếu và chỉ mục khi sao chép phiên. Đây là 47 lượt chạy bổ sung.
+- Trong 19 lỗi, 8 ca gặp lỗi quyền Windows khi đặt mtime, 8 ca gặp lỗi tệp đang mở (mã 32). Ba ca có kết quả nghiệp vụ cần đối chiếu: đường dẫn phiên cha nén có hậu tố .jsonl.zst trong khi test chờ .jsonl, khôi phục nhóm dự án từ kho đã lưu và giữ tùy chọn SSH theo tài khoản.
+- Diff của cả nhánh qua git apply --check trên cây main đang chỉnh sửa. Trong 32 đường dẫn có 18 tệp locale trùng. Áp patch locale vào bản sao tạm của 18 tệp hiện tại, phân tích JSON và so sánh toàn bộ giá trị sau khi bỏ đúng khóa mới codex.authError.reauthEmailInUse. Cả 18 giữ nguyên giá trị cũ và có đủ biến email.
+- Phát hiện khi đọc mã 3818828a: collect_eligible_thread_ids_for_repair dùng resolve_rollout_path, sau đó gọi is_file trên đường dẫn hoặc bản .jsonl.zst. Hàm resolve giữ đường dẫn tuyệt đối và nối đường dẫn tương đối với thư mục hồ sơ. Bước này chưa giới hạn truy vấn metadata trong hồ sơ đã chọn. Trên Windows, một tham chiếu cũ trỏ đến ổ mạng có thể kéo việc truy cập ổ mạng vào thao tác sửa SQLite. Đây là kết luận từ mã nguồn. Đợt kiểm tra không truy cập ổ mạng hay dữ liệu tài khoản thật.
+- Giữ bản sửa nhanh để xử lý phạm vi đường dẫn và kiểm thử các trường hợp hồ sơ hợp lệ, đường dẫn cũ, liên kết thư mục và lịch sử nén trước khi đưa vào main. Bản sao phiên cũng cần xác minh hợp đồng đường dẫn với client thực tế. Ba bản vá tái xác thực, dừng dò quota và bỏ qua hồ sơ thiếu là ứng viên kiểm thử desktop trước. Chưa chạy ứng dụng Tauri đầy đủ trong lượt này. Luồng khởi động đăng ký deep link và dò nhập dữ liệu local. Máy chưa có môi trường Windows riêng đã xác minh để chạy toàn bộ luồng với dữ liệu tổng hợp.
+
+### Đối chiếu Antigravity và bốn bản vá tiếp theo
+
+Trên bản sao tạm của nhánh thử 98482860, bốn patch 182366b0, 074ae99d, 8982ba97 và 59d7525a áp được cùng nhau. Hai test IPC giả lập xác nhận truyền launchMode và bỏ trường khi không cung cấp. Bốn test JS kiểm tra trạng thái bận, systemError và kết quả chưa xác định. Ba test React kiểm tra giới hạn bản xem trước JSON, che dữ liệu và bảo toàn cặp surrogate. Bản vá giới hạn textarea ở 307.200 đơn vị UTF-16, bước che dữ liệu vẫn xử lý toàn bộ nội dung. Edge headless với CSS thực của bản vá và sáu nhãn Việt trong vùng 320 px hiển thị ba hàng, tất cả tab và nút quản lý nằm trong vùng. Chưa chạy toàn bộ Meridian hay client desktop cho bốn bản vá.
+
+Tại upstream 0bf3578b, 27/27 test frontend về trình bày quota, store proxy và hộp thoại proxy Antigravity đạt. Chạy riêng cùng 18 test quota trên bản sao nhánh Orivanta cho kết quả 12 đạt, 6 khác kỳ vọng upstream (gói chưa biết, danh sách model, bucket và thời điểm reset, Free, Argon cũ, nhóm quota động). Ưu tiên chuyển phần quota/tray vào Meridian và kiểm tra sáu ca này. Tách wakeup và chọn client để kiểm thử Windows thực tế. Proxy theo tài khoản (#3335) và nút proxy dùng chung (095448ee) cần đối chiếu cấu hình nền, định tuyến đúng tài khoản và hành vi khi proxy lỗi qua Tauri trước khi duyệt. Nhánh thử chỉ ghi nhận kết quả, chưa nhận mã của các nhóm trên.

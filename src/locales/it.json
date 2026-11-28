@@ -3081,6 +3081,7 @@
     "switched": "Passato a {{email}}",
     "switchFailed": "Cambio non riuscito: {{error}}",
     "authError": {
+      "reauthEmailInUse": "L’indirizzo email {{email}} appartiene già a un altro account Codex.",
       "refreshFailed": "Aggiornamento del Token non riuscito: {{error}}",
       "badge": "Problema autorizzazione",
       "refreshTokenReused": "L’autorizzazione Codex non è valida: il refresh_token è già stato usato da un altro client o da un’altra istanza. Accedi di nuovo ed evita di aggiornare lo stesso account contemporaneamente da Codex ufficiale, altre istanze o strumenti esterni.",

@@ -3081,6 +3081,7 @@
     "switched": "Basculé vers {{email}}",
     "switchFailed": "Échec du basculement : {{error}}",
     "authError": {
+      "reauthEmailInUse": "L’adresse {{email}} appartient déjà à un autre compte Codex.",
       "refreshFailed": "Échec du renouvellement du Token : {{error}}",
       "badge": "Problème d’autorisation",
       "refreshTokenReused": "L’autorisation Codex est invalide : le refresh_token a déjà été utilisé par un autre client ou une autre instance. Reconnectez-vous et évitez de renouveler le même compte en même temps depuis Codex officiel, d’autres instances ou des outils externes.",

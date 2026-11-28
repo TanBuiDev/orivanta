@@ -3128,6 +3128,7 @@
     "switched": "تم التبديل إلى {{email}}",
     "switchFailed": "فشل التبديل: {{error}}",
     "authError": {
+      "reauthEmailInUse": "عنوان البريد الإلكتروني {{email}} مرتبط بالفعل بحساب Codex آخر.",
       "refreshFailed": "تعذّر تحديث Token: {{error}}",
       "badge": "مشكلة تفويض",
       "refreshTokenReused": "تفويض Codex غير صالح: تم استخدام refresh_token من عميل أو مثيل آخر. سجّل الدخول مجدداً وتجنب تحديث الحساب نفسه من Codex الرسمي أو مثيلات أخرى أو أدوات خارجية في الوقت نفسه.",

@@ -3081,6 +3081,7 @@
     "switched": "Đã chuyển sang {{email}}",
     "switchFailed": "Chuyển thất bại: {{error}}",
     "authError": {
+      "reauthEmailInUse": "Địa chỉ email {{email}} đã thuộc về một tài khoản Codex khác.",
       "refreshFailed": "Không thể làm mới Token: {{error}}",
       "badge": "Lỗi ủy quyền",
       "refreshTokenReused": "Ủy quyền Codex không hợp lệ: refresh_token đã được dùng bởi máy khách hoặc phiên bản khác. Hãy đăng nhập lại và tránh làm mới cùng một tài khoản đồng thời từ Codex chính thức, phiên bản khác hoặc công cụ bên ngoài.",

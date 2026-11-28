@@ -9,6 +9,8 @@ fn reauth_updates_changed_email_for_the_same_user_and_workspace() {
     ))
     .unwrap();
     existing.account_note = Some("keep this note".into());
+    // A legacy record may still carry the workspace ID from an older import.
+    existing.account_id = Some("stale-workspace".into());
     save_account(&existing).unwrap();
 
     for (account_id, org_id, user) in [
@@ -48,13 +50,19 @@ fn reauth_email_change_keeps_a_conflicting_existing_record() {
     let _lock = crate::modules::test_support::env_lock()
         .lock()
         .unwrap_or_else(|err| err.into_inner());
+    for (account_id, org_id) in [("acc-shared", "org-shared"), ("acc-other", "org-other")] {
+        check_reauth_email_collision(account_id, org_id);
+    }
+}
+
+fn check_reauth_email_collision(account_id: &str, org_id: &str) {
     let _env = TestEnvGuard::new("codex-reauth-email-collision");
     let original = upsert_account(make_codex_tokens(
         "old@example.invalid", "acc-shared", "org-shared", "original", "rt-original",
     ))
     .unwrap();
     let existing = upsert_account(make_codex_tokens(
-        "new@example.invalid", "acc-shared", "org-shared", "other-user", "rt-other",
+        "new@example.invalid", account_id, org_id, "other-user", "rt-other",
     ))
     .unwrap();
     assert_ne!(original.id, existing.id);
