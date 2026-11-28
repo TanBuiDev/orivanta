@@ -30,6 +30,9 @@ import {
 import { useTranslation } from 'react-i18next'
 import { AccountLastUsed } from '../components/AccountLastUsed'
 import { AntigravityLaunchDialog } from '../components/AntigravityLaunchDialog'
+import { AntigravityAccountProxyButton } from '../components/antigravity/AntigravityAccountProxyButton'
+import { AntigravityProxyAccountDialog } from '../components/antigravity/AntigravityProxyAccountDialog'
+import { useAntigravityProxyStore } from '../stores/useAntigravityProxyStore'
 import { setAntigravityRuntimeTarget, type AntigravityLaunchClient, type AntigravityRuntimeTarget } from '../utils/antigravityRuntimeTarget'
 import { useAccountStore } from '../stores/useAccountStore'
 import * as accountService from '../services/accountService'
@@ -297,6 +300,15 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
   }, true)
   const [privacyModeEnabled, setPrivacyModeEnabled] = useState<boolean>(() =>
     isPrivacyModeEnabledByDefault()
+  )
+  const [proxyDialogAccountId, setProxyDialogAccountId] = useState<string | null>(null)
+  const proxyAccountIds = accounts.map((account) => account.id).sort().join(',')
+  useEffect(() => {
+    void useAntigravityProxyStore.getState().reload()
+  }, [proxyAccountIds])
+  const proxyDialogAccount = useMemo(
+    () => (proxyDialogAccountId ? accounts.find((account) => account.id === proxyDialogAccountId) ?? null : null),
+    [accounts, proxyDialogAccountId],
   )
 
   const handleViewModeChange = (mode: ViewMode) => {
@@ -2983,6 +2995,11 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
                 <span>{t('common.refresh')}</span>
               </button>
 
+              <AntigravityAccountProxyButton
+                account={account}
+                onOpen={(accountId) => setProxyDialogAccountId(accountId)}
+              />
+
               <ActionMenu
                 className="meridian-card-more-menu"
                 preferredPlacement="top"
@@ -3967,6 +3984,8 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
     switchHistoryLoading,
     switchHistoryError,
     switchHistoryMigrating,
+    proxyDialogAccount,
+    setProxyDialogAccountId,
     refreshSwitchHistory,
     t,
     tagDeleteConfirm,
@@ -3990,10 +4009,13 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
 
 /** 组合业务 Controller 与独立 View，保持原组件公开调用入口不变。 */
 export function AccountsPage(props: AccountsPageProps) {
-  const { launchAccount, closeLaunchDialog, confirmLaunchSwitch, ...controller } = useAccountsPageController(props);
+  const { launchAccount, closeLaunchDialog, confirmLaunchSwitch, proxyDialogAccount, setProxyDialogAccountId, ...controller } = useAccountsPageController(props);
   const tier = launchAccount && getAntigravityTierBadge(launchAccount.quota);
   return <>
     <AccountsOverviewView {...controller} />
+    {proxyDialogAccount && <AntigravityProxyAccountDialog key={proxyDialogAccount.id}
+      account={proxyDialogAccount}
+      onClose={() => setProxyDialogAccountId(null)} />}
     {launchAccount && tier && <AntigravityLaunchDialog key={launchAccount.id}
       account={{ label: controller.maskAccountText(launchAccount.email), badge: <span className={`tier-badge ${tier.className}`} title={tier.label}>{tier.label}</span> }}
       initialClient={controller.antigravityRuntimeTarget}

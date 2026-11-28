@@ -37,7 +37,8 @@
     "cliAuth": "agy follows its authentication settings. API Key or Cloud credentials take precedence when configured.",
     "cliMissing": "agy was not found. Install the official Antigravity CLI and try again.",
     "terminalFailed": "Could not prepare the terminal. {{error}}",
-    "switchedTerminalFailed": "Account switched, but the terminal could not open. {{error}}"
+    "switchedTerminalFailed": "Account switched, but the terminal could not open. {{error}}",
+    "ideSharedAccountHint": "In Antigravity IDE 2.6 and later, all instances share one Google sign-in. Switching accounts here also affects other open instances."
   },
   "pelican": {
     "caseKinds": {
@@ -1189,7 +1190,8 @@
       "stopped": "Stopped",
       "ready": "Ready",
       "restarting": "Restarting",
-      "starting": "Starting"
+      "starting": "Starting",
+      "firstLaunchInitializing": "Preparing first launch…"
     },
     "labels": {
       "path": "Directory",
@@ -2224,7 +2226,14 @@
       "windowsApp": "Microsoft Store",
       "defaultOnly": "Default desktop only; choose the real Claude.exe for multi-instance profiles.",
       "claudeScanEmpty": "No Claude Desktop target was found. Choose Claude.exe manually or adjust the scan roots.",
-      "claudeTargetPlaceholder": "Claude.exe path or shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Claude.exe path or shell:AppsFolder\\...",
+      "autoDetect": "Auto-detect",
+      "installationGuide": "Official install guide",
+      "noInstallation": "{{app}} was not detected.",
+      "checkFailed": "Path check failed",
+      "configured": "Configured",
+      "detected": "Auto-detected",
+      "copyInstallCommand": "Copy install command"
     },
     "modal": {
       "desc": "The app path for {{app}} was not found. Please configure it now to continue."
@@ -7966,6 +7975,9 @@
     },
     "empty": {
       "desc": "Click \"Add Account\" to use auth login, local import, or JSON import."
+    },
+    "clientTarget": {
+      "desktop": "Qoder Desktop"
     }
   },
   "zcode": {
@@ -9673,6 +9685,14 @@
       "searchPlaceholder": "Search settings…",
       "hiddenPlatforms": "Hidden Platforms",
       "noMatches": "No matching settings found"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "Use the global proxy from Settings; falls back to the default network when disabled.",
+      "independentHint": "Applies to this account only and overrides the global proxy.",
+      "restartHint": "Restart Antigravity after first binding, clearing a binding or switching accounts. Proxy failures never fall back to direct connections.",
+      "hostHint": "Keep Cockpit running. After restarting Cockpit, launch the client again through Cockpit to restore its proxy entry."
     }
   }
 }

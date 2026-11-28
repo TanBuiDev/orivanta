@@ -37,7 +37,8 @@
     "cliAuth": "agy dùng thiết lập xác thực riêng. Khóa API hoặc thông tin xác thực Google Cloud sẽ được ưu tiên nếu đã cấu hình.",
     "cliMissing": "Không tìm thấy agy. Hãy cài Antigravity CLI chính thức và thử lại.",
     "terminalFailed": "Không chuẩn bị được cửa sổ dòng lệnh. {{error}}",
-    "switchedTerminalFailed": "Đã đổi tài khoản nhưng không mở được cửa sổ dòng lệnh. {{error}}"
+    "switchedTerminalFailed": "Đã đổi tài khoản nhưng không mở được cửa sổ dòng lệnh. {{error}}",
+    "ideSharedAccountHint": "Từ Antigravity IDE 2.6, mọi phiên bản đang chạy đều dùng chung một phiên đăng nhập Google. Việc đổi tài khoản tại đây cũng ảnh hưởng đến các phiên bản khác đang mở."
   },
   "pelican": {
     "caseKinds": {
@@ -935,7 +936,8 @@
       "stopped": "Đã dừng",
       "restarting": "Đang khởi động lại",
       "starting": "Bắt đầu",
-      "ready": "Sẵn sàng"
+      "ready": "Sẵn sàng",
+      "firstLaunchInitializing": "Đang chuẩn bị lần khởi động đầu tiên…"
     },
     "labels": {
       "path": "Thư mục",
@@ -1982,7 +1984,14 @@
       "windowsApp": "Ứng dụng Microsoft Store",
       "defaultOnly": "Chỉ dành cho desktop mặc định; hãy chọn Claude.exe thật cho hồ sơ đa phiên bản.",
       "claudeScanEmpty": "Không tìm thấy mục tiêu Claude Desktop. Hãy chọn Claude.exe thủ công hoặc chỉnh phạm vi quét.",
-      "claudeTargetPlaceholder": "Đường dẫn Claude.exe hoặc shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Đường dẫn Claude.exe hoặc shell:AppsFolder\\...",
+      "autoDetect": "Tự phát hiện",
+      "installationGuide": "Hướng dẫn cài đặt chính thức",
+      "noInstallation": "Không tìm thấy {{app}}.",
+      "checkFailed": "Không kiểm tra được đường dẫn",
+      "configured": "Đã cấu hình",
+      "detected": "Tự động phát hiện",
+      "copyInstallCommand": "Sao chép lệnh cài đặt"
     },
     "modal": {
       "desc": "Không tìm thấy đường dẫn ứng dụng {{app}}. Vui lòng cấu hình ngay để tiếp tục."
@@ -7724,6 +7733,9 @@
     },
     "empty": {
       "desc": "Nhấp vào \"Thêm tài khoản\" để sử dụng đăng nhập xác thực, nhập cục bộ hoặc nhập JSON."
+    },
+    "clientTarget": {
+      "desktop": "Qoder máy tính"
     }
   },
   "trae": {
@@ -9673,6 +9685,14 @@
       "searchPlaceholder": "Tìm kiếm cài đặt…",
       "hiddenPlatforms": "Nền tảng đang ẩn",
       "noMatches": "Không tìm thấy cài đặt phù hợp"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "Sử dụng proxy toàn cục trong Cài đặt; nếu tắt sẽ dùng mạng mặc định.",
+      "independentHint": "Chỉ áp dụng cho tài khoản này và được ưu tiên hơn proxy toàn cục.",
+      "restartHint": "Khởi động lại Antigravity sau khi liên kết lần đầu, xóa liên kết hoặc đổi tài khoản. Lỗi proxy không bao giờ chuyển sang kết nối trực tiếp.",
+      "hostHint": "Giữ Cockpit đang chạy. Sau khi khởi động lại Cockpit, hãy mở lại ứng dụng khách qua Cockpit để khôi phục cổng proxy."
     }
   }
 }

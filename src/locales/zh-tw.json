@@ -37,7 +37,8 @@
     "cliAuth": "agy 依自身的驗證設定啟動。若已設定 API Key 或 Google Cloud 憑證，會優先使用該驗證方式。",
     "cliMissing": "找不到 agy，請安裝官方 Antigravity CLI 後再試。",
     "terminalFailed": "無法準備終端機。{{error}}",
-    "switchedTerminalFailed": "帳號已切換，但終端機未開啟。{{error}}"
+    "switchedTerminalFailed": "帳號已切換，但終端機未開啟。{{error}}",
+    "ideSharedAccountHint": "Antigravity IDE 2.6 起，所有執行個體共用 Google 登入。在此切換帳號也會影響其他已開啟的執行個體。"
   },
   "pelican": {
     "caseKinds": {
@@ -935,7 +936,8 @@
       "stopped": "已停止",
       "restarting": "正在重啟",
       "starting": "啟動中",
-      "ready": "已準備"
+      "ready": "已準備",
+      "firstLaunchInitializing": "首次啟動初始化…"
     },
     "labels": {
       "path": "數據目錄",
@@ -1982,7 +1984,14 @@
       "windowsApp": "微軟商店",
       "defaultOnly": "僅適用於預設桌面端；應用多開請選擇真實 Claude.exe。",
       "claudeScanEmpty": "未掃描到 Claude Desktop，請手動選擇 Claude.exe 或調整掃描範圍。",
-      "claudeTargetPlaceholder": "Claude.exe 路徑或 shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Claude.exe 路徑或 shell:AppsFolder\\...",
+      "autoDetect": "自動偵測",
+      "installationGuide": "官方安裝指南",
+      "noInstallation": "未偵測到 {{app}}。",
+      "checkFailed": "路徑偵測失敗",
+      "configured": "已設定",
+      "detected": "自動偵測",
+      "copyInstallCommand": "複製安裝指令"
     },
     "modal": {
       "desc": "找不到 {{app}} 的應用程式路徑，請立即設定以繼續。"
@@ -7724,6 +7733,9 @@
     },
     "empty": {
       "desc": "點擊「新增帳號」以使用驗證登入、本機匯入或 JSON 匯入。"
+    },
+    "clientTarget": {
+      "desktop": "Qoder 桌面端"
     }
   },
   "trae": {
@@ -9673,6 +9685,14 @@
       "searchPlaceholder": "搜尋設定…",
       "hiddenPlatforms": "已隱藏平台",
       "noMatches": "找不到符合的設定項目"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "使用設定中的全域代理；未啟用時使用預設網路。",
+      "independentHint": "只變更這個帳號，優先於全域代理。",
+      "restartHint": "首次綁定、清除綁定或切換帳號後，請重新啟動 Antigravity。代理失敗不會回退直連。",
+      "hostHint": "請保持 Cockpit 執行。重新啟動 Cockpit 後，需透過 Cockpit 重新啟動用戶端以恢復代理入口。"
     }
   }
 }

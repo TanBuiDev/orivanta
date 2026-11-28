@@ -23,6 +23,8 @@ pub mod apikey_fun_links;
 pub(crate) mod apikey_fun_vault;
 pub mod antigravity_credential;
 pub mod antigravity_legacy_instance;
+pub mod antigravity_proxy;
+pub mod client_initialization;
 pub mod antigravity_paths;
 pub(crate) mod antigravity_shared_switch;
 pub mod antigravity_switch_history;

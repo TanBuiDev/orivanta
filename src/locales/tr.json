@@ -37,7 +37,8 @@
     "cliAuth": "agy kendi kimlik doğrulama ayarlarını kullanır. Yapılandırılmış API anahtarı veya Google Cloud kimlik bilgileri önceliklidir.",
     "cliMissing": "agy bulunamadı. Resmî Antigravity CLI’ı kurup yeniden deneyin.",
     "terminalFailed": "Terminal hazırlanamadı. {{error}}",
-    "switchedTerminalFailed": "Hesap değiştirildi ancak terminal açılamadı. {{error}}"
+    "switchedTerminalFailed": "Hesap değiştirildi ancak terminal açılamadı. {{error}}",
+    "ideSharedAccountHint": "Antigravity IDE 2.6 ve sonraki sürümlerde tüm örnekler aynı Google oturumunu paylaşır. Burada hesap değiştirmek diğer açık örnekleri de etkiler."
   },
   "pelican": {
     "caseKinds": {
@@ -935,7 +936,8 @@
       "stopped": "Durduruldu",
       "restarting": "Yeniden başlatılıyor",
       "starting": "Başlangıç",
-      "ready": "Hazır"
+      "ready": "Hazır",
+      "firstLaunchInitializing": "İlk açılış hazırlanıyor…"
     },
     "labels": {
       "path": "Dizin",
@@ -1982,7 +1984,14 @@
       "windowsApp": "Microsoft Store uygulaması",
       "defaultOnly": "Yalnızca varsayılan masaüstü; çoklu örnekler için gerçek Claude.exe seçin.",
       "claudeScanEmpty": "Claude Desktop hedefi bulunamadı. Claude.exe dosyasını elle seçin veya tarama kapsamını değiştirin.",
-      "claudeTargetPlaceholder": "Claude.exe yolu veya shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Claude.exe yolu veya shell:AppsFolder\\...",
+      "autoDetect": "Otomatik bul",
+      "installationGuide": "Resmî kurulum kılavuzu",
+      "noInstallation": "{{app}} bulunamadı.",
+      "checkFailed": "Yol denetlenemedi",
+      "configured": "Yapılandırıldı",
+      "detected": "Otomatik algılandı",
+      "copyInstallCommand": "Kurulum komutunu kopyala"
     },
     "modal": {
       "desc": "{{app}} uygulama yolu bulunamadı. Devam etmek için lütfen şimdi yapılandırın."
@@ -7724,6 +7733,9 @@
     },
     "empty": {
       "desc": "Auth girişini, yerel içe aktarmayı veya JSON içe aktarmayı kullanmak için \"Hesap Ekle\"ye tıklayın."
+    },
+    "clientTarget": {
+      "desktop": "Qoder Masaüstü"
     }
   },
   "trae": {
@@ -9673,6 +9685,14 @@
       "searchPlaceholder": "Ayarlarda ara…",
       "hiddenPlatforms": "Gizli Platformlar",
       "noMatches": "Eşleşen ayar bulunamadı"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "Ayarlar'daki global proxy'yi kullanır; devre dışıysa varsayılan ağı kullanır.",
+      "independentHint": "Yalnızca bu hesap için geçerlidir ve global proxy'ye göre önceliklidir.",
+      "restartHint": "İlk bağlamadan, bağlantıyı temizledikten veya hesap değiştirdikten sonra Antigravity’yi yeniden başlatın. Proxy hataları doğrudan bağlantıya geçmez.",
+      "hostHint": "Cockpit’i çalışır durumda tutun. Cockpit’i yeniden başlattıktan sonra proxy girişini geri yüklemek için istemciyi Cockpit üzerinden tekrar başlatın."
     }
   }
 }

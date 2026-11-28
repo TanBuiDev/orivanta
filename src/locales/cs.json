@@ -37,7 +37,8 @@
     "cliAuth": "agy používá vlastní nastavení ověřování. Nastavený klíč API nebo přihlašovací údaje Google Cloud mají přednost.",
     "cliMissing": "agy nebyl nalezen. Nainstalujte oficiální Antigravity CLI a zkuste to znovu.",
     "terminalFailed": "Terminál se nepodařilo připravit. {{error}}",
-    "switchedTerminalFailed": "Účet byl přepnut, ale terminál se nepodařilo otevřít. {{error}}"
+    "switchedTerminalFailed": "Účet byl přepnut, ale terminál se nepodařilo otevřít. {{error}}",
+    "ideSharedAccountHint": "Od verze Antigravity IDE 2.6 sdílejí všechny instance jedno přihlášení ke Googlu. Přepnutí účtu zde ovlivní i ostatní otevřené instance."
   },
   "pelican": {
     "caseKinds": {
@@ -935,7 +936,8 @@
       "stopped": "Zastaveno",
       "restarting": "Restartování",
       "starting": "Spuštění",
-      "ready": "Připraveno"
+      "ready": "Připraveno",
+      "firstLaunchInitializing": "Příprava prvního spuštění…"
     },
     "labels": {
       "path": "Adresář",
@@ -1982,7 +1984,14 @@
       "windowsApp": "Aplikace Microsoft Store",
       "defaultOnly": "Pouze výchozí desktop; pro více instancí vyberte skutečný Claude.exe.",
       "claudeScanEmpty": "Nebyl nalezen žádný cíl Claude Desktop. Vyberte Claude.exe ručně nebo upravte rozsah skenování.",
-      "claudeTargetPlaceholder": "Cesta Claude.exe nebo shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Cesta Claude.exe nebo shell:AppsFolder\\...",
+      "autoDetect": "Zjistit automaticky",
+      "installationGuide": "Oficiální návod k instalaci",
+      "noInstallation": "Aplikace {{app}} nebyla nalezena.",
+      "checkFailed": "Kontrola cesty selhala",
+      "configured": "Nastaveno",
+      "detected": "Zjištěno automaticky",
+      "copyInstallCommand": "Zkopírovat instalační příkaz"
     },
     "modal": {
       "desc": "Cesta k aplikaci {{app}} nebyla nalezena. Nastavte ji nyní pro pokračování."
@@ -7724,6 +7733,9 @@
     },
     "empty": {
       "desc": "Klikněte na Přidat účet a použijte přihlášení, lokální import nebo import JSON."
+    },
+    "clientTarget": {
+      "desktop": "Qoder pro počítač"
     }
   },
   "trae": {
@@ -9673,6 +9685,14 @@
       "searchPlaceholder": "Hledat nastavení…",
       "hiddenPlatforms": "Skryté platformy",
       "noMatches": "Žádná odpovídající nastavení"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "Použije globální proxy z nastavení; při vypnutí se použije výchozí síť.",
+      "independentHint": "Platí pouze pro tento účet a má přednost před globálním proxy.",
+      "restartHint": "Po prvním navázání, zrušení vazby nebo změně účtu restartujte Antigravity. Chyba proxy nikdy nepřejde na přímé připojení.",
+      "hostHint": "Nechte Cockpit spuštěný. Po jeho restartu spusťte klienta znovu přes Cockpit, aby se obnovil vstup proxy."
     }
   }
 }

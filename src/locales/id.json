@@ -37,7 +37,8 @@
     "cliAuth": "agy mengikuti pengaturan autentikasinya. Kunci API atau kredensial Google Cloud yang dikonfigurasi diprioritaskan.",
     "cliMissing": "agy tidak ditemukan. Instal Antigravity CLI resmi lalu coba lagi.",
     "terminalFailed": "Terminal tidak dapat disiapkan. {{error}}",
-    "switchedTerminalFailed": "Akun sudah diganti, tetapi terminal tidak dapat dibuka. {{error}}"
+    "switchedTerminalFailed": "Akun sudah diganti, tetapi terminal tidak dapat dibuka. {{error}}",
+    "ideSharedAccountHint": "Mulai Antigravity IDE 2.6, semua instans memakai satu sesi login Google. Mengganti akun di sini juga memengaruhi instans lain yang sedang terbuka."
   },
   "pelican": {
     "caseKinds": {
@@ -994,7 +995,8 @@
       "stopped": "Berhenti",
       "restarting": "Memulai Ulang",
       "starting": "Memulai",
-      "ready": "Siap"
+      "ready": "Siap",
+      "firstLaunchInitializing": "Menyiapkan peluncuran awal…"
     },
     "labels": {
       "path": "Direktori",
@@ -2029,7 +2031,14 @@
       "windowsApp": "Aplikasi Microsoft Store",
       "defaultOnly": "Hanya desktop default; pilih Claude.exe asli untuk profil multi-instans.",
       "claudeScanEmpty": "Target Claude Desktop tidak ditemukan. Pilih Claude.exe secara manual atau sesuaikan cakupan pindai.",
-      "claudeTargetPlaceholder": "Jalur Claude.exe atau shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Jalur Claude.exe atau shell:AppsFolder\\...",
+      "autoDetect": "Deteksi otomatis",
+      "installationGuide": "Panduan instalasi resmi",
+      "noInstallation": "{{app}} tidak terdeteksi.",
+      "checkFailed": "Pemeriksaan jalur gagal",
+      "configured": "Dikonfigurasi",
+      "detected": "Terdeteksi otomatis",
+      "copyInstallCommand": "Salin perintah instalasi"
     },
     "modal": {
       "desc": "Path aplikasi {{app}} tidak ditemukan. Silakan konfigurasi sekarang untuk melanjutkan."
@@ -7771,6 +7780,9 @@
     },
     "empty": {
       "desc": "Klik \"Tambah Akun\" untuk menggunakan login auth, import lokal, atau import JSON."
+    },
+    "clientTarget": {
+      "desktop": "Aplikasi Desktop Qoder"
     }
   },
   "zcode": {
@@ -9673,6 +9685,14 @@
       "searchPlaceholder": "Cari pengaturan…",
       "hiddenPlatforms": "Platform Tersembunyi",
       "noMatches": "Tidak ada pengaturan yang cocok"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "Gunakan proxy global dari Pengaturan; jika nonaktif, jaringan bawaan yang digunakan.",
+      "independentHint": "Hanya berlaku untuk akun ini dan menimpa proxy global.",
+      "restartHint": "Mulai ulang Antigravity setelah pengikatan pertama, menghapus ikatan, atau mengganti akun. Kegagalan proxy tidak pernah beralih ke koneksi langsung.",
+      "hostHint": "Biarkan Cockpit tetap berjalan. Setelah memulai ulang Cockpit, jalankan kembali klien melalui Cockpit untuk memulihkan pintu masuk proxy."
     }
   }
 }

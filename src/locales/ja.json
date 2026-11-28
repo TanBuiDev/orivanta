@@ -37,7 +37,8 @@
     "cliAuth": "agy は自身の認証設定に従います。API キーや Google Cloud の認証情報を設定している場合は、そちらが優先されます。",
     "cliMissing": "agy が見つかりません。公式の Antigravity CLI をインストールして再試行してください。",
     "terminalFailed": "ターミナルを準備できませんでした。{{error}}",
-    "switchedTerminalFailed": "アカウントは切り替わりましたが、ターミナルを開けませんでした。{{error}}"
+    "switchedTerminalFailed": "アカウントは切り替わりましたが、ターミナルを開けませんでした。{{error}}",
+    "ideSharedAccountHint": "Antigravity IDE 2.6 以降では、すべてのインスタンスが Google のログイン状態を共有します。ここでアカウントを切り替えると、開いている他のインスタンスにも影響します。"
   },
   "pelican": {
     "caseKinds": {
@@ -935,7 +936,8 @@
       "stopped": "停止",
       "restarting": "再起動中",
       "starting": "起動",
-      "ready": "準備完了"
+      "ready": "準備完了",
+      "firstLaunchInitializing": "初回起動を準備しています…"
     },
     "labels": {
       "path": "ディレクトリ",
@@ -1982,7 +1984,14 @@
       "windowsApp": "Microsoft Store アプリ",
       "defaultOnly": "既定のデスクトップ用のみ。複数インスタンスには実際の Claude.exe を選択してください。",
       "claudeScanEmpty": "Claude Desktop ターゲットが見つかりません。Claude.exe を手動で選ぶか、スキャン範囲を調整してください。",
-      "claudeTargetPlaceholder": "Claude.exe のパスまたは shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Claude.exe のパスまたは shell:AppsFolder\\...",
+      "autoDetect": "自動検出",
+      "installationGuide": "公式インストールガイド",
+      "noInstallation": "{{app}} が見つかりません。",
+      "checkFailed": "パスの確認に失敗しました",
+      "configured": "設定済み",
+      "detected": "自動検出",
+      "copyInstallCommand": "インストールコマンドをコピー"
     },
     "modal": {
       "desc": "{{app}} のアプリパスが見つかりません。続行するには今すぐ設定してください。"
@@ -7724,6 +7733,9 @@
     },
     "empty": {
       "desc": "「アカウントを追加」をクリックすると、認証ログイン、ローカルインポート、または JSON インポートを利用できます。"
+    },
+    "clientTarget": {
+      "desktop": "Qoder デスクトップ"
     }
   },
   "trae": {
@@ -9673,6 +9685,14 @@
       "searchPlaceholder": "設定を検索…",
       "hiddenPlatforms": "非表示のプラットフォーム",
       "noMatches": "一致する設定が見つかりません"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "設定のグローバルプロキシを使用します。無効な場合は既定のネットワークを使用します。",
+      "independentHint": "このアカウントのみに適用され、グローバルプロキシより優先されます。",
+      "restartHint": "初回の紐付け、解除、アカウント切り替え後は Antigravity を再起動してください。プロキシ障害時に直接接続へ切り替わることはありません。",
+      "hostHint": "Cockpit を起動したままにしてください。Cockpit の再起動後は、Cockpit からクライアントを再起動してプロキシ入口を復元してください。"
     }
   }
 }

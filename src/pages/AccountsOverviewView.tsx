@@ -28,7 +28,7 @@ import { ANTIGRAVITY_CLIENT_LABELS, ANTIGRAVITY_DESKTOP_CLIENTS } from '../utils
 import type { AccountsFilterType, useAccountsPageController } from "./AccountsPage";
 
 export type AccountsOverviewViewProps = Omit<ReturnType<typeof useAccountsPageController>,
-  'launchAccount' | 'closeLaunchDialog' | 'confirmLaunchSwitch'>;
+  'launchAccount' | 'closeLaunchDialog' | 'confirmLaunchSwitch' | 'proxyDialogAccount' | 'setProxyDialogAccountId'>;
 
 /** 渲染 AccountsPage 的界面；业务状态与动作统一由 Controller 提供。 */
 export function AccountsOverviewView(props: AccountsOverviewViewProps) {

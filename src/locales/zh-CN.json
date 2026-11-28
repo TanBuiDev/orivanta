@@ -37,7 +37,8 @@
     "cliAuth": "agy 按自身认证设置启动。若已配置 API Key 或 Google Cloud 凭据，会优先使用该认证方式。",
     "cliMissing": "未找到 agy，请安装官方 Antigravity CLI 后重试。",
     "terminalFailed": "无法准备终端。{{error}}",
-    "switchedTerminalFailed": "账号已切换，但终端未打开。{{error}}"
+    "switchedTerminalFailed": "账号已切换，但终端未打开。{{error}}",
+    "ideSharedAccountHint": "Antigravity IDE 2.6 及以上版本的所有实例共用 Google 登录。在这里切号也会影响其他已打开的实例。"
   },
   "pelican": {
     "caseKinds": {
@@ -1189,7 +1190,8 @@
       "stopped": "未运行",
       "ready": "已准备",
       "restarting": "重启中",
-      "starting": "启动中"
+      "starting": "启动中",
+      "firstLaunchInitializing": "首次启动初始化…"
     },
     "labels": {
       "path": "目录",
@@ -2227,7 +2229,14 @@
       "windowsApp": "微软商店",
       "defaultOnly": "仅适用于默认桌面端；应用多开请选择真实 Claude.exe。",
       "claudeScanEmpty": "未扫描到 Claude Desktop，请手动选择 Claude.exe 或调整扫描范围。",
-      "claudeTargetPlaceholder": "Claude.exe 路径或 shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Claude.exe 路径或 shell:AppsFolder\\...",
+      "autoDetect": "自动检测",
+      "installationGuide": "官方安装指南",
+      "noInstallation": "未检测到 {{app}}。",
+      "checkFailed": "路径检测失败",
+      "configured": "已配置",
+      "detected": "自动检测",
+      "copyInstallCommand": "复制安装命令"
     }
   },
   "accounts": {
@@ -7966,6 +7975,9 @@
     },
     "empty": {
       "desc": "点击“添加账号”，可使用授权登录、本机导入或 JSON 导入。"
+    },
+    "clientTarget": {
+      "desktop": "Qoder 桌面端"
     }
   },
   "zcode": {
@@ -9673,6 +9685,14 @@
       "searchPlaceholder": "搜索设置…",
       "hiddenPlatforms": "已隐藏平台",
       "noMatches": "未找到匹配的设置项"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "使用设置中的全局代理；未启用时使用默认网络。",
+      "independentHint": "只更改这个账号，优先于全局代理。",
+      "restartHint": "首次绑定、清除绑定或切换账号后，请重新启动 Antigravity。代理失败不会回退直连。",
+      "hostHint": "请保持 Cockpit 运行。重启 Cockpit 后，需通过 Cockpit 重新启动客户端以恢复代理入口。"
     }
   }
 }

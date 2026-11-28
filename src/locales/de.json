@@ -37,7 +37,8 @@
     "cliAuth": "agy verwendet seine eigenen Anmeldeeinstellungen. Ein konfigurierter API-Schlüssel oder Google-Cloud-Zugang hat Vorrang.",
     "cliMissing": "agy wurde nicht gefunden. Installiere die offizielle Antigravity CLI und versuche es erneut.",
     "terminalFailed": "Das Terminal konnte nicht vorbereitet werden. {{error}}",
-    "switchedTerminalFailed": "Das Konto wurde gewechselt, aber das Terminal konnte nicht geöffnet werden. {{error}}"
+    "switchedTerminalFailed": "Das Konto wurde gewechselt, aber das Terminal konnte nicht geöffnet werden. {{error}}",
+    "ideSharedAccountHint": "Ab Antigravity IDE 2.6 verwenden alle Instanzen dieselbe Google-Anmeldung. Ein Kontowechsel hier betrifft auch andere geöffnete Instanzen."
   },
   "pelican": {
     "caseKinds": {
@@ -935,7 +936,8 @@
       "stopped": "Gestoppt",
       "restarting": "Neu startend",
       "starting": "Beginnt",
-      "ready": "Bereit"
+      "ready": "Bereit",
+      "firstLaunchInitializing": "Erster Start wird vorbereitet…"
     },
     "labels": {
       "path": "Verzeichnis",
@@ -1982,7 +1984,14 @@
       "windowsApp": "Microsoft-Store-App",
       "defaultOnly": "Nur für das Standard-Desktopprofil; für Mehrfachinstanzen bitte die echte Claude.exe wählen.",
       "claudeScanEmpty": "Kein Claude-Desktop-Ziel gefunden. Wähle Claude.exe manuell oder passe die Scanbereiche an.",
-      "claudeTargetPlaceholder": "Claude.exe-Pfad oder shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Claude.exe-Pfad oder shell:AppsFolder\\...",
+      "autoDetect": "Automatisch erkennen",
+      "installationGuide": "Offizielle Installationsanleitung",
+      "noInstallation": "{{app}} wurde nicht gefunden.",
+      "checkFailed": "Pfadprüfung fehlgeschlagen",
+      "configured": "Konfiguriert",
+      "detected": "Automatisch erkannt",
+      "copyInstallCommand": "Installationsbefehl kopieren"
     },
     "modal": {
       "desc": "Der App-Pfad für {{app}} wurde nicht gefunden. Bitte jetzt konfigurieren, um fortzufahren."
@@ -7724,6 +7733,9 @@
     },
     "empty": {
       "desc": "Klicken Sie auf Konto hinzufügen, um die Anmeldung, den lokalen Import oder den JSON-Import zu verwenden."
+    },
+    "clientTarget": {
+      "desktop": "Qoder-Desktop"
     }
   },
   "trae": {
@@ -9673,6 +9685,14 @@
       "searchPlaceholder": "Einstellungen suchen…",
       "hiddenPlatforms": "Ausgeblendete Plattformen",
       "noMatches": "Keine passenden Einstellungen"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "Verwendet den globalen Proxy aus den Einstellungen; bei Deaktivierung wird das Standardnetzwerk genutzt.",
+      "independentHint": "Gilt nur für dieses Konto und hat Vorrang vor dem globalen Proxy.",
+      "restartHint": "Antigravity nach der ersten Bindung, dem Aufheben einer Bindung oder einem Kontowechsel neu starten. Proxyfehler führen nie zu einer direkten Verbindung.",
+      "hostHint": "Cockpit muss weiterlaufen. Nach einem Neustart von Cockpit den Client über Cockpit erneut starten, um den Proxy-Eingang wiederherzustellen."
     }
   }
 }

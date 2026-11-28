@@ -37,7 +37,8 @@
     "cliAuth": "يستخدم agy إعدادات المصادقة الخاصة به. إذا ضُبط مفتاح API أو بيانات اعتماد Google Cloud، فستكون لها الأولوية.",
     "cliMissing": "لم يُعثر على agy. ثبّت Antigravity CLI الرسمي وحاول مرة أخرى.",
     "terminalFailed": "تعذّر تجهيز الطرفية. {{error}}",
-    "switchedTerminalFailed": "تم تبديل الحساب، لكن تعذّر فتح الطرفية. {{error}}"
+    "switchedTerminalFailed": "تم تبديل الحساب، لكن تعذّر فتح الطرفية. {{error}}",
+    "ideSharedAccountHint": "بدءًا من Antigravity IDE 2.6، تشترك جميع النسخ في تسجيل دخول واحد إلى Google. يؤثر تبديل الحساب هنا أيضًا على النسخ الأخرى المفتوحة."
   },
   "pelican": {
     "caseKinds": {
@@ -982,7 +983,8 @@
       "stopped": "متوقف",
       "restarting": "إعادة التشغيل",
       "starting": "البدء",
-      "ready": "جاهز"
+      "ready": "جاهز",
+      "firstLaunchInitializing": "تهيئة التشغيل الأول…"
     },
     "labels": {
       "path": "المجلد",
@@ -2029,7 +2031,14 @@
       "windowsApp": "تطبيق Microsoft Store",
       "defaultOnly": "لسطح المكتب الافتراضي فقط؛ اختر Claude.exe الحقيقي للملفات متعددة المثيلات.",
       "claudeScanEmpty": "لم يتم العثور على هدف Claude Desktop. اختر Claude.exe يدويا أو عدل نطاقات الفحص.",
-      "claudeTargetPlaceholder": "مسار Claude.exe أو shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "مسار Claude.exe أو shell:AppsFolder\\...",
+      "autoDetect": "اكتشاف تلقائي",
+      "installationGuide": "دليل التثبيت الرسمي",
+      "noInstallation": "لم يتم العثور على {{app}}.",
+      "checkFailed": "تعذّر التحقق من المسار",
+      "configured": "مُعدّ",
+      "detected": "اكتُشف تلقائيًا",
+      "copyInstallCommand": "نسخ أمر التثبيت"
     },
     "modal": {
       "desc": "لم يتم العثور على مسار تطبيق {{app}}. يرجى الضبط الآن للمتابعة."
@@ -7771,6 +7780,9 @@
     },
     "empty": {
       "desc": "انقر على \"إضافة حساب\" لاستخدام تسجيل الدخول، الاستيراد المحلي، أو استيراد JSON."
+    },
+    "clientTarget": {
+      "desktop": "تطبيق Qoder لسطح المكتب"
     }
   },
   "trae": {
@@ -9673,6 +9685,14 @@
       "searchPlaceholder": "بحث في الإعدادات…",
       "hiddenPlatforms": "المنصات المخفية",
       "noMatches": "لا توجد إعدادات مطابقة"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "استخدم الوكيل العام من الإعدادات؛ عند تعطيله تُستخدم الشبكة الافتراضية.",
+      "independentHint": "ينطبق على هذا الحساب فقط ويتجاوز الوكيل العام.",
+      "restartHint": "أعد تشغيل Antigravity بعد الربط الأول أو إزالة الربط أو تبديل الحساب. لا تؤدي أخطاء الوكيل إلى اتصال مباشر.",
+      "hostHint": "اترك Cockpit قيد التشغيل. بعد إعادة تشغيله، شغّل العميل مجدداً من خلال Cockpit لاستعادة مدخل الوكيل."
     }
   }
 }

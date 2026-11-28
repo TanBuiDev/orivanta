@@ -37,7 +37,8 @@
     "cliAuth": "agy는 자체 인증 설정을 따릅니다. API 키나 Google Cloud 사용자 인증 정보가 설정되어 있으면 우선 사용됩니다.",
     "cliMissing": "agy를 찾을 수 없습니다. 공식 Antigravity CLI를 설치한 후 다시 시도하세요.",
     "terminalFailed": "터미널을 준비하지 못했습니다. {{error}}",
-    "switchedTerminalFailed": "계정은 전환되었지만 터미널을 열지 못했습니다. {{error}}"
+    "switchedTerminalFailed": "계정은 전환되었지만 터미널을 열지 못했습니다. {{error}}",
+    "ideSharedAccountHint": "Antigravity IDE 2.6부터 모든 인스턴스가 Google 로그인 상태를 공유합니다. 여기서 계정을 전환하면 열려 있는 다른 인스턴스에도 영향을 줍니다."
   },
   "pelican": {
     "caseKinds": {
@@ -935,7 +936,8 @@
       "stopped": "정지됨",
       "restarting": "재시작 중",
       "starting": "시작",
-      "ready": "준비 완료"
+      "ready": "준비 완료",
+      "firstLaunchInitializing": "첫 실행 준비 중…"
     },
     "labels": {
       "path": "디렉토리",
@@ -1982,7 +1984,14 @@
       "windowsApp": "Microsoft Store 앱",
       "defaultOnly": "기본 데스크톱 전용입니다. 다중 인스턴스에는 실제 Claude.exe를 선택하세요.",
       "claudeScanEmpty": "Claude Desktop 대상을 찾지 못했습니다. Claude.exe를 직접 선택하거나 스캔 범위를 조정하세요.",
-      "claudeTargetPlaceholder": "Claude.exe 경로 또는 shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Claude.exe 경로 또는 shell:AppsFolder\\...",
+      "autoDetect": "자동 감지",
+      "installationGuide": "공식 설치 안내",
+      "noInstallation": "{{app}}을(를) 찾지 못했습니다.",
+      "checkFailed": "경로 확인 실패",
+      "configured": "설정됨",
+      "detected": "자동 감지",
+      "copyInstallCommand": "설치 명령 복사"
     },
     "modal": {
       "desc": "{{app}} 앱 경로를 찾을 수 없습니다. 계속하려면 지금 설정하세요."
@@ -7724,6 +7733,9 @@
     },
     "empty": {
       "desc": "\"계정 추가\"를 클릭하여 인증 로그인, 로컬 가져오기 또는 JSON 가져오기를 사용하세요."
+    },
+    "clientTarget": {
+      "desktop": "Qoder 데스크톱"
     }
   },
   "trae": {
@@ -9673,6 +9685,14 @@
       "searchPlaceholder": "설정 검색…",
       "hiddenPlatforms": "숨겨진 플랫폼",
       "noMatches": "일치하는 설정이 없습니다"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "설정의 전역 프록시를 사용합니다. 비활성화된 경우 기본 네트워크를 사용합니다.",
+      "independentHint": "이 계정에만 적용되며 전역 프록시보다 우선합니다.",
+      "restartHint": "최초 연결, 연결 해제 또는 계정 전환 후 Antigravity를 다시 시작하세요. 프록시 실패 시 직접 연결로 전환하지 않습니다.",
+      "hostHint": "Cockpit을 계속 실행하세요. Cockpit 재시작 후 프록시 진입점을 복원하려면 Cockpit에서 클라이언트를 다시 실행하세요."
     }
   }
 }
