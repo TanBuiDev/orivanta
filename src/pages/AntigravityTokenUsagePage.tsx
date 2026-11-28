@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Database,
+  DollarSign,
   FolderOpen,
   GitBranch,
   MessageSquare,
@@ -57,6 +58,12 @@ import {
   formatSessionUsageCount,
   formatSessionUsageTokensShort,
 } from '../utils/codexSessionUsageFormat';
+import {
+  estimateModelRowCostUsd,
+  estimateModelsTotalCostUsd,
+  formatAntigravityUsdCost,
+  formatPricingTooltip,
+} from '../utils/antigravityTokenPricing';
 
 function TokenAmount({
   value,
@@ -889,6 +896,32 @@ export function AntigravityTokenUsagePage({
                       1,
                     )}
                   </strong>
+
+                  {(() => {
+                    const costSummary = estimateModelsTotalCostUsd(summary?.byModel ?? []);
+                    const hasModels = (summary?.byModel?.length ?? 0) > 0;
+                    const display = !hasModels
+                      ? '$0.00'
+                      : costSummary.pricedCount > 0
+                        ? formatAntigravityUsdCost(costSummary.totalUsd)
+                        : '—';
+                    const tooltip =
+                      costSummary.unpricedCount > 0
+                        ? `${t('antigravityTokenUsage.cost.tooltip', 'Estimated API value based on standard per-model list prices (input, output + thinking, cache)')} · ${t('antigravityTokenUsage.cost.unpricedModels', { models: costSummary.unpricedModels.join(', '), defaultValue: 'Unpriced: {{models}}' })}`
+                        : t(
+                            'antigravityTokenUsage.cost.tooltip',
+                            'Estimated API value based on standard per-model list prices (input, output + thinking, cache)',
+                          );
+                    return (
+                      <>
+                        <span title={tooltip}>
+                          <DollarSign size={13} />
+                          {t('antigravityTokenUsage.cost.label', 'Est. Cost (API)')}
+                        </span>
+                        <strong title={tooltip}>{display}</strong>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -1086,13 +1119,16 @@ export function AntigravityTokenUsagePage({
                         <th className="is-num">
                           {t('antigravityTokenUsage.tables.total', 'Total')}
                         </th>
+                        <th className="is-num">
+                          {t('antigravityTokenUsage.cost.short', 'Est. Cost')}
+                        </th>
                         <th className="is-num">%</th>
                       </tr>
                     </thead>
                     <tbody>
                       {(summary?.byModel ?? []).length === 0 ? (
                         <tr>
-                          <td colSpan={8}>
+                          <td colSpan={9}>
                             {t(
                               'antigravityTokenUsage.empty.noRows',
                               'No matching data',
@@ -1100,7 +1136,9 @@ export function AntigravityTokenUsagePage({
                           </td>
                         </tr>
                       ) : (
-                        (summary?.byModel ?? []).map((row) => (
+                        (summary?.byModel ?? []).map((row) => {
+                          const { costUsd, pricing } = estimateModelRowCostUsd(row);
+                          return (
                           <tr
                             key={row.modelId}
                             className="is-clickable"
@@ -1164,6 +1202,19 @@ export function AntigravityTokenUsagePage({
                                 lang={lang}
                               />
                             </td>
+                            <td
+                              className="is-num"
+                              title={
+                                pricing
+                                  ? formatPricingTooltip(pricing)
+                                  : t(
+                                      'antigravityTokenUsage.cost.unpricedTooltip',
+                                      'No list price configured for this model',
+                                    )
+                              }
+                            >
+                              <strong>{formatAntigravityUsdCost(costUsd)}</strong>
+                            </td>
                             <td className="is-num">
                               <div className="ag-share-bar">
                                 <div className="ag-share-bar__track">
@@ -1178,7 +1229,8 @@ export function AntigravityTokenUsagePage({
                               </div>
                             </td>
                           </tr>
-                        ))
+                          );
+                        })
                       )}
                     </tbody>
                   </table>
@@ -1830,6 +1882,29 @@ export function AntigravityTokenUsagePage({
                             {convDetail.turnCount} / {convDetail.stepCount}
                           </strong>
                         </div>
+                        {(() => {
+                          const detailCost = estimateModelsTotalCostUsd(
+                            convDetail.modelBreakdown,
+                          );
+                          const display =
+                            detailCost.pricedCount > 0
+                              ? formatAntigravityUsdCost(detailCost.totalUsd)
+                              : '—';
+                          return (
+                            <div
+                              className="ag-conv-modal__kpi"
+                              title={t(
+                                'antigravityTokenUsage.cost.tooltip',
+                                'Estimated API value based on standard per-model list prices (input, output + thinking, cache)',
+                              )}
+                            >
+                              <span>
+                                {t('antigravityTokenUsage.cost.short', 'Est. Cost')}
+                              </span>
+                              <strong>{display}</strong>
+                            </div>
+                          );
+                        })()}
                       </div>
 
                       {convDetail.children.length > 0 ? (
@@ -1906,10 +1981,15 @@ export function AntigravityTokenUsagePage({
                                       'Total',
                                     )}
                                   </th>
+                                  <th className="is-num">
+                                    {t('antigravityTokenUsage.cost.short', 'Est. Cost')}
+                                  </th>
                                 </tr>
                               </thead>
                               <tbody>
-                                {convDetail.modelBreakdown.map((slice) => (
+                                {convDetail.modelBreakdown.map((slice) => {
+                                  const { costUsd, pricing } = estimateModelRowCostUsd(slice);
+                                  return (
                                   <tr key={slice.modelId}>
                                     <td>{slice.modelDisplayName}</td>
                                     <td className="is-num">
@@ -1948,8 +2028,22 @@ export function AntigravityTokenUsagePage({
                                         lang={lang}
                                       />
                                     </td>
+                                    <td
+                                      className="is-num"
+                                      title={
+                                        pricing
+                                          ? formatPricingTooltip(pricing)
+                                          : t(
+                                              'antigravityTokenUsage.cost.unpricedTooltip',
+                                              'No list price configured for this model',
+                                            )
+                                      }
+                                    >
+                                      <strong>{formatAntigravityUsdCost(costUsd)}</strong>
+                                    </td>
                                   </tr>
-                                ))}
+                                  );
+                                })}
                               </tbody>
                             </table>
                           </div>

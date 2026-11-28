@@ -290,6 +290,13 @@
   "antigravityTokenUsage": {
     "rebuildConfirm": {
       "message": "Xóa bộ nhớ đệm quét cục bộ của Orivanta và đọc lại toàn bộ dữ liệu phiên Antigravity ở chế độ chỉ đọc. Tiếp tục?"
+    },
+    "cost": {
+      "label": "Chi phí ước tính (API)",
+      "short": "Chi phí",
+      "tooltip": "Giá trị API ước tính theo bảng giá tiêu chuẩn từng mô hình (input, output + thinking, cache)",
+      "unpricedTooltip": "Chưa có bảng giá niêm yết cho mô hình này",
+      "unpricedModels": "Chưa có giá: {{models}}"
     }
   },
   "antigravity": {
