@@ -3073,6 +3073,7 @@
     "switched": "{{email}} に切り替えました",
     "switchFailed": "切り替え失敗: {{error}}",
     "authError": {
+      "reauthEmailInUse": "メールアドレス {{email}} は別の Codex アカウントで既に使用されています。",
       "refreshFailed": "Tokenの更新に失敗しました：{{error}}",
       "badge": "認証エラー",
       "refreshTokenReused": "Codex の認証が無効です。refresh_token は別のクライアントまたはインスタンスで既に使用されています。再ログインし、公式 Codex、他のインスタンス、外部ツールで同じアカウントを同時に更新しないでください。",

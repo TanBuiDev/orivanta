@@ -491,6 +491,16 @@ use super::*;
     #[test]
     fn quick_sqlite_repair_targets_official_sidebar_rows_only() {
         let data_dir = make_temp_dir("codex-session-sidebar-visible-test");
+        for path in [
+            "sessions/visible.jsonl",
+            "sessions/preview.jsonl",
+            "archived_sessions/archived.jsonl",
+            "sessions/subagent.jsonl",
+        ] {
+            let path = data_dir.join(path);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(path, b"{}\n").unwrap();
+        }
         let db_path = data_dir.join(STATE_DB_FILE);
         let connection = Connection::open(&db_path).expect("open sqlite");
         connection
@@ -563,7 +573,7 @@ use super::*;
                 .expect("read hidden provider");
             assert_eq!(provider, "old");
         }
-
+        drop(connection);
         fs::remove_dir_all(&data_dir).expect("cleanup temp dir");
     }
 

@@ -3073,6 +3073,7 @@
     "switched": "Przełączono na {{email}}",
     "switchFailed": "Nie udało się przełączyć: {{error}}",
     "authError": {
+      "reauthEmailInUse": "Adres e-mail {{email}} należy już do innego konta Codex.",
       "refreshFailed": "Nie udało się odświeżyć Tokenu: {{error}}",
       "badge": "Problem z autoryzacją",
       "refreshTokenReused": "Autoryzacja Codex jest nieprawidłowa: refresh_token został już użyty przez innego klienta lub inną instancję. Zaloguj się ponownie i unikaj jednoczesnego odświeżania tego samego konta z oficjalnego Codexu, innych instancji lub narzędzi zewnętrznych.",

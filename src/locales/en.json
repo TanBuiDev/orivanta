@@ -3315,6 +3315,7 @@
     "switched": "Switched to {{email}}",
     "switchFailed": "Switch failed: {{error}}",
     "authError": {
+      "reauthEmailInUse": "The email address {{email}} already belongs to another Codex account.",
       "refreshFailed": "Token refresh failed: {{error}}",
       "badge": "Auth Issue",
       "refreshTokenReused": "Codex authorization is invalid: the refresh_token was already used by another client or instance. Sign in again, and avoid refreshing the same account from official Codex, other instances, or external tools at the same time.",

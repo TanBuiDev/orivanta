@@ -56,3 +56,22 @@
 - Đã chạy riêng `git apply --check` trên cây làm việc cho chín commit, bỏ hai changelog upstream. Cả chín khớp ngữ cảnh mã nguồn: `fbfae616`, `173b3338`, `3818828a`, `631f7bc0`, `cf853450`, `182366b0` (launchMode), `8982ba97` (nhóm xuống dòng), `074ae99d` (systemError) và `59d7525a` (preview JSON). Kết quả chỉ kiểm tra từng patch độc lập. Các điều kiện gọi hàm, phụ thuộc giữa patch và hành vi runtime vẫn cần xác minh ở nhánh tích hợp.
 - 94 đường dẫn trùng tính cả công việc chưa commit tại lần đối chiếu. Diff upstream thay đổi cả locale, lệnh Tauri và workflow đã được di chuyển ở Orivanta. Git áp dụng được một patch giao diện vẫn cần kiểm tra xem Meridian có dùng component đó.
 - Thứ tự đề xuất: danh tính và tính toàn vẹn dữ liệu → ổn định Windows/giao thức → UI Meridian → quyết định riêng cho tích hợp dịch vụ mới. Chỉ thực hiện trên worktree sau phê duyệt. Đây là đánh giá tĩnh. Kiểm thử frontend, Rust và desktop Windows của mã kết hợp còn chờ.
+
+## 2026-11-28 · Tích hợp thử bảo vệ tài khoản và phiên Codex
+
+Nhánh `upstream-sync/codex-account-session-integrity` tách từ `25000be1`. Năm commit được chọn từ dải upstream kết thúc ở `0bf3578b`. Các chỉnh sửa đang dở ở cây làm việc main nằm ngoài phép kiểm thử này.
+
+| Upstream | Commit nhánh thử | Hành vi |
+| --- | --- | --- |
+| `fbfae616` | `ce577000` | Đối chiếu danh tính từ token đã lưu khi tái xác thực và từ chối đổi sang email thuộc bản ghi khác. |
+| `3818828a` | `e22bb6a3` | Sửa nhanh chỉ mục bỏ qua tệp lịch sử đã mất, vẫn nhận dạng phiên nén. |
+| `631f7bc0` | `a7b164b4` | Migration model catalog bỏ qua đường dẫn hồ sơ chưa tồn tại. |
+| `cf853450` | `510653e8` | Kiểm tra vị trí và thứ tự bản ghi khi sao chép phiên có lịch sử tiếp nối hoặc phân trang. |
+| `173b3338` | `a43cf295` | Dừng bước dò quota trước khi đọc danh sách tài khoản nếu người dùng đã tắt nền tảng Codex. |
+
+Hai changelog của Cockpit Tools xung đột ở bản vá quota. Giữ nội dung Orivanta và ghi nhận thay đổi tại đây. Các điều chỉnh riêng gồm bản dịch thông báo email đã có chủ, sửa biến môi trường fixture thành `ORIVANTA_TEST_DATA_DIR` và bổ sung trường hợp hồi quy về danh tính cũ, email đã dùng ở workspace khác và đường dẫn hồ sơ chưa tồn tại.
+
+- Frontend Windows: typecheck đạt, 16/16 test controller OAuth đạt, kiểm tra key và biến email trên 18 locale đạt.
+- Rust Windows x64 MSVC: biên dịch từ bản xuất Git sạch của main tại 25000be1 và từ nhánh thử, chạy cùng bộ lọc, một test thread, hồ sơ tổng hợp, thư mục tạm ngắn. Harness dùng manifest Common Controls v6 cạnh bản sao executable để nạp TaskDialogIndirect. Main đạt 113/138, nhánh thử đạt 124/143. Cả năm ca mới đều đạt. Mười chín ca thất bại trên nhánh thử cũng thất bại trên main. Sáu ca chuyển từ thất bại sang đạt, trong đó bốn ca ở main bị ảnh hưởng dây chuyền vì mutex của fixture bị poison. Test tái xác thực kiểm tra thông báo theo locale và test lọc sidebar dựng tệp rollout của các dòng có lịch sử.
+- Các thất bại còn lại gồm đường dẫn phiên cha nén, phục hồi dự án và cấu hình SSH, khóa SQLite khi dọn fixture và quyền đặt mtime trên Windows. Kết quả hiện tại giới hạn ở các module đã chọn.
+- Desktop: chưa kiểm chứng đầu-cuối bằng ứng dụng Tauri. Khi chạy đầy đủ, ứng dụng đăng ký deep link trên Windows, dò nhập tài khoản local và khôi phục các profile client. Máy thử không có Windows Sandbox và chưa xác định được môi trường Windows riêng cho các hành vi này. Giữ nhánh thử để xác minh trên hồ sơ Windows dùng riêng trước quyết định đưa vào main.

@@ -438,8 +438,12 @@ fn resolve_reauth_target_account_id(
                 && item.email.trim().eq_ignore_ascii_case(email.trim())
         }) {
             return Err(format!(
-                "CODEX_OAUTH_RESTART_REQUIRED: Codex 账号已存在: {}",
-                email
+                "CODEX_OAUTH_RESTART_REQUIRED: {}",
+                crate::modules::i18n::translate(
+                    &crate::modules::config::get_user_config().language,
+                    "codex.authError.reauthEmailInUse",
+                    &[("email", email)],
+                )
             ));
         }
         // 重新授权会清理衍生 ID 下的重复记录，换邮箱时先确认该记录的身份。

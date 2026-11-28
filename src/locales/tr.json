@@ -3073,6 +3073,7 @@
     "switched": "{{email}} hesabına geçildi",
     "switchFailed": "Değiştirme başarısız: {{error}}",
     "authError": {
+      "reauthEmailInUse": "{{email}} e-posta adresi zaten başka bir Codex hesabına ait.",
       "refreshFailed": "Token yenilenemedi: {{error}}",
       "badge": "Yetki sorunu",
       "refreshTokenReused": "Codex yetkilendirmesi geçersiz: refresh_token başka bir istemci veya örnek tarafından zaten kullanılmış. Yeniden oturum açın ve aynı hesabı resmi Codex, diğer örnekler veya harici araçlarla aynı anda yenilemeyin.",

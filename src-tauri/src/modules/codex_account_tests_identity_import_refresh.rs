@@ -3237,7 +3237,12 @@ fn reauth_email_change_never_deletes_a_conflicting_account() {
     let error = upsert_account_for_reauth(make_codex_tokens(
         "after@example.com", "workspace", "org", "stable-user", "rt-after",
     ), &original.id).unwrap_err();
-    assert!(error.contains("已存在"));
+    let reason = crate::modules::i18n::translate(
+        &crate::modules::config::get_user_config().language,
+        "codex.authError.reauthEmailInUse",
+        &[("email", "after@example.com")],
+    );
+    assert_eq!(error, format!("CODEX_OAUTH_RESTART_REQUIRED: {reason}"));
     assert_eq!(load_account(&original.id).unwrap().tokens.refresh_token.as_deref(), Some("rt-before"));
     assert_eq!(load_account(&conflict.id).unwrap().tokens.refresh_token.as_deref(), Some("rt-conflict"));
     assert_eq!(load_account_index().accounts.len(), 2);

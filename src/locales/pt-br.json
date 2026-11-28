@@ -3073,6 +3073,7 @@
     "switched": "Alternado para {{email}}",
     "switchFailed": "Falha ao alternar: {{error}}",
     "authError": {
+      "reauthEmailInUse": "O endereço de e-mail {{email}} já pertence a outra conta do Codex.",
       "refreshFailed": "Falha ao atualizar o Token: {{error}}",
       "badge": "Problema de autorização",
       "refreshTokenReused": "A autorização do Codex é inválida: o refresh_token já foi usado por outro cliente ou instância. Entre novamente e evite atualizar a mesma conta ao mesmo tempo pelo Codex oficial, outras instâncias ou ferramentas externas.",

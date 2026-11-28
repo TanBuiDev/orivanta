@@ -3315,6 +3315,7 @@
     "switched": "已切换至 {{email}}",
     "switchFailed": "切换失败: {{error}}",
     "authError": {
+      "reauthEmailInUse": "邮箱 {{email}} 已属于另一个 Codex 账号。",
       "refreshFailed": "Token 刷新失败：{{error}}",
       "badge": "授权异常",
       "refreshTokenReused": "Codex 授权已失效：refresh_token 已被其它客户端或实例使用过。请重新登录，并避免官方 Codex、其它实例或外部工具同时刷新同一账号。",

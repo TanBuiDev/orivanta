@@ -3073,6 +3073,7 @@
     "switched": "已切換至 {{email}}",
     "switchFailed": "切換失敗: {{error}}",
     "authError": {
+      "reauthEmailInUse": "電子郵件地址 {{email}} 已屬於另一個 Codex 帳號。",
       "refreshFailed": "Token 重新整理失敗：{{error}}",
       "badge": "授權異常",
       "refreshTokenReused": "Codex 授權已失效：refresh_token 已被其他客戶端或實例使用過。請重新登入，並避免官方 Codex、其他實例或外部工具同時刷新同一帳號。",

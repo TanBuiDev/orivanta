@@ -275,7 +275,7 @@ fn discover_skips_account_store_when_codex_platform_is_disabled() {
         .lock()
         .unwrap_or_else(|error| error.into_inner());
     let dir = tempfile::tempdir().unwrap();
-    const KEY: &str = "COCKPIT_TOOLS_TEST_DATA_DIR";
+    const KEY: &str = "ORIVANTA_TEST_DATA_DIR";
     struct Restore(Option<std::ffi::OsString>);
     impl Drop for Restore {
         fn drop(&mut self) {
