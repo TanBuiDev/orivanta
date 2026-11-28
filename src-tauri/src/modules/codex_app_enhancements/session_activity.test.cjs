@@ -95,3 +95,13 @@ test("an unconfirmed turn, incomplete list, or broken bridge gives no idle signa
     pages: new Map([[null, { data: [], nextCursor: "same" }], ["same", { data: [], nextCursor: "same" }]]),
   })).state, "unknown");
 });
+
+test("a terminal error does not hide an active or unconfirmed thread on another page", async () => {
+  for (const [second, expected] of [["active", "busy"], ["notLoaded", "unknown"], ["idle", "idle"]]) {
+    const { state } = await probe({
+      pages: twoPages,
+      states: { first: "systemError", second },
+    });
+    assert.equal(state, expected, second);
+  }
+});

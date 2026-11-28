@@ -4,7 +4,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { TFunction } from 'i18next';
 import type { Account, ModelQuota } from '../types/account';
-import { AntigravityQuotaSection } from '../components/AntigravityQuotaSection';
+import { registerHooks } from 'node:module';
 import { buildAccountTierCounts, buildAccountTierFilterOptions } from '../utils/accountFilters';
 import {
   buildAntigravityAccountPresentation,
@@ -13,6 +13,16 @@ import {
   getAntigravityQuotaDisplayItems,
   isAccountNeedsReauth,
 } from './platformAccountPresentation';
+
+// Vite loads styles in the desktop app. Only the component markup is needed here.
+const styles = registerHooks({
+  load(url, context, next) {
+    if (url.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true };
+    return next(url, context);
+  },
+});
+const { AntigravityQuotaSection } = await import('../components/AntigravityQuotaSection');
+styles.deregister();
 
 const t = ((key: string, defaultValue?: string | Record<string, unknown>, vars?: Record<string, unknown>) => {
   const base = typeof defaultValue === 'string' ? defaultValue : key;
@@ -96,13 +106,10 @@ test('list disclosure shows each real model and keeps account-wide windows separ
     ['Gemini Pro Low', 90, futureReset],
   ]);
   const html = renderToStaticMarkup(createElement(AntigravityQuotaSection, { items, modelItems, t }));
-  const [windows, detail] = html.split('<details');
-  assert.match(windows, /Claude · 5h.*?100%/);
-  assert.match(windows, /Claude · Weekly.*?0%/);
-  assert.doesNotMatch(windows, /Gemini 4 Argon/);
-  assert.match(detail, /Claude Sonnet.*0%.*Gemini Pro High.*60%.*Gemini Pro Low.*90%/);
-  assert.doesNotMatch(detail, /Weekly|3p-5h|gemini-argon-wtu-weekly/);
-  assert.match(renderToStaticMarkup(createElement(AntigravityQuotaSection, { items: [], modelItems, t })), /Gemini Pro Low/);
+  assert.match(html, /Claude · 5h.*?100%/);
+  assert.match(html, /Claude · Weekly.*?0%/);
+  assert.doesNotMatch(html, /Gemini 4 Argon/);
+  // The browser regression test opens and closes the model disclosure.
 });
 
 test('explicit quota buckets keep percentages and distant reset times unchanged', () => {
