@@ -249,7 +249,7 @@ fn reconcile_account_index_with_details_if_needed(
         Ok(ids) => ids,
         Err(error) => {
             logger::log_warn(&format!(
-                "[Codex Account][Repair] 检查账号详情目录失败，保留当前索引: reason={}, error={}",
+                "[Codex Account][Repair] Failed to inspect account details directory, keeping current index: reason={}, error={}",
                 reason, error
             ));
             return index;
@@ -262,7 +262,7 @@ fn reconcile_account_index_with_details_if_needed(
             || index.current_account_id.is_some()
         {
             logger::log_warn(&format!(
-                "[Codex Account][Repair] 账号详情目录为空，已清空索引缓存: reason={}, indexed_accounts={}",
+                "[Codex Account][Repair] Account details directory is empty, cleared index cache: reason={}, indexed_accounts={}",
                 reason,
                 index.accounts.len()
             ));
@@ -270,7 +270,7 @@ fn reconcile_account_index_with_details_if_needed(
             empty.storage_revision = index.storage_revision;
             if let Err(error) = save_account_index(&empty) {
                 logger::log_warn(&format!(
-                    "[Codex Account][Repair] 清空 Codex 索引缓存失败: reason={}, error={}",
+                    "[Codex Account][Repair] Failed to clear Codex index cache: reason={}, error={}",
                     reason, error
                 ));
                 return index;
@@ -285,7 +285,7 @@ fn reconcile_account_index_with_details_if_needed(
     }
 
     logger::log_warn(&format!(
-        "[Codex Account][Repair] 检测到索引缓存与详情文件不一致，准备按详情重建: reason={}, indexed_accounts={}, detail_files={}, detail_schema_version={}",
+        "[Codex Account][Repair] Detected mismatch between index cache and detail files, preparing rebuild from details: reason={}, indexed_accounts={}, detail_files={}, detail_schema_version={}",
         reason,
         index.accounts.len(),
         detail_ids.len(),
@@ -325,7 +325,7 @@ pub fn load_account_index() -> CodexAccountIndex {
     match load_account_index_inner(false) {
         Ok(index) => index,
         Err(error) => {
-            logger::log_warn(&format!("[Codex Account] 读取账号索引失败: {error}"));
+            logger::log_warn(&format!("[Codex Account] Failed to read account index: {error}"));
             CodexAccountIndex::new()
         }
     }
@@ -414,7 +414,7 @@ fn repair_account_index_from_details_with_previous(
         })
         .unwrap_or_default();
     logger::log_warn(&format!(
-        "[Codex Account][Repair] 检测到索引异常，开始按详情文件重建: reason={}, index_path={}, accounts_dir={}",
+        "[Codex Account][Repair] Index anomaly detected, rebuilding from detail files: reason={}, index_path={}, accounts_dir={}",
         reason,
         index_path.display(),
         accounts_dir.display()
@@ -424,7 +424,7 @@ fn repair_account_index_from_details_with_previous(
         Ok(ids) => ids,
         Err(err) => {
             logger::log_warn(&format!(
-                "[Codex Account][Repair] 扫描账号详情文件失败，无法自动修复: reason={}, accounts_dir={}, error={}",
+                "[Codex Account][Repair] Failed to scan account detail files, cannot auto-repair: reason={}, accounts_dir={}, error={}",
                 reason,
                 accounts_dir.display(),
                 err
@@ -435,7 +435,7 @@ fn repair_account_index_from_details_with_previous(
 
     if detail_ids.is_empty() {
         logger::log_warn(&format!(
-            "[Codex Account][Repair] 账号详情目录中未发现可恢复账号，放弃自动修复: reason={}, accounts_dir={}",
+            "[Codex Account][Repair] No recoverable accounts found in details directory, aborting auto-repair: reason={}, accounts_dir={}",
             reason,
             accounts_dir.display()
         ));
@@ -456,7 +456,7 @@ fn repair_account_index_from_details_with_previous(
 
     if !failed.is_empty() {
         logger::log_warn(&format!(
-            "[Codex Account][Repair] 部分详情文件无法恢复，已跳过: reason={}, failed={}",
+            "[Codex Account][Repair] Some detail files could not be recovered and were skipped: reason={}, failed={}",
             reason,
             failed.join("; ")
         ));
@@ -464,7 +464,7 @@ fn repair_account_index_from_details_with_previous(
 
     if summaries.is_empty() {
         logger::log_warn(&format!(
-            "[Codex Account][Repair] 账号详情目录中未发现可恢复账号，放弃自动修复: reason={}, accounts_dir={}",
+            "[Codex Account][Repair] No recoverable accounts found in details directory, aborting auto-repair: reason={}, accounts_dir={}",
             reason,
             accounts_dir.display()
         ));
@@ -472,7 +472,7 @@ fn repair_account_index_from_details_with_previous(
     }
 
     logger::log_info(&format!(
-        "[Codex Account][Repair] 已扫描到 {} 个账号详情，准备重建索引",
+        "[Codex Account][Repair] Scanned {} account details, preparing to rebuild index",
         summaries.len()
     ));
 
@@ -480,14 +480,14 @@ fn repair_account_index_from_details_with_previous(
     index.storage_revision = previous_index.and_then(|index| index.storage_revision);
 
     logger::log_info(&format!(
-        "[Codex Account][Repair] 索引重建完成，准备写入本地数据库: recovered_accounts={}, current_account_id={}",
+        "[Codex Account][Repair] Index rebuild completed, writing to local database: recovered_accounts={}, current_account_id={}",
         index.accounts.len(),
         index.current_account_id.as_deref().unwrap_or("-")
     ));
 
     if let Err(err) = save_account_index(&index) {
         logger::log_warn(&format!(
-            "[Codex Account] 自动修复索引保存失败: reason={}, recovered_accounts={}, error={}",
+            "[Codex Account] Failed to save auto-repaired index: reason={}, recovered_accounts={}, error={}",
             reason,
             index.accounts.len(),
             err
@@ -496,7 +496,7 @@ fn repair_account_index_from_details_with_previous(
     }
 
     logger::log_info(&format!(
-        "[Codex Account][Repair] 已根据详情文件自动重建账号索引: reason={}, recovered_accounts={}",
+        "[Codex Account][Repair] Auto-rebuilt account index from detail files: reason={}, recovered_accounts={}",
         reason,
         index.accounts.len(),
     ));
@@ -858,7 +858,7 @@ fn load_account_after_index_repair(account_id: &str) -> Option<CodexAccount> {
     }
 
     logger::log_warn(&format!(
-        "[Codex Account][Repair] 切号目标账号详情缺失，尝试按详情文件重建索引后重试: account_id={}",
+        "[Codex Account][Repair] Switch target account details missing, attempting index rebuild from detail files before retry: account_id={}",
         account_id
     ));
     let repaired = repair_account_index_from_details("切号目标账号不存在")?;
@@ -868,7 +868,7 @@ fn load_account_after_index_repair(account_id: &str) -> Option<CodexAccount> {
         .any(|summary| summary.id == account_id)
     {
         logger::log_warn(&format!(
-            "[Codex Account][Repair] 重建索引后仍未找到切号目标账号: account_id={}",
+            "[Codex Account][Repair] Switch target account still not found after index rebuild: account_id={}",
             account_id
         ));
         return None;
@@ -1172,7 +1172,7 @@ fn load_codex_account_group_records() -> Vec<CodexAccountGroupRecord> {
         .and_then(|store| store.snapshot())
         .and_then(|snapshot| serde_json::from_str(&snapshot.data).map_err(|error| error.to_string()));
     result.unwrap_or_else(|error| {
-        logger::log_warn(&format!("[Codex Groups] 读取分组额度策略失败: {error}"));
+        logger::log_warn(&format!("[Codex Groups] Failed to read group quota policy: {error}"));
         Vec::new()
     })
 }
@@ -1207,7 +1207,7 @@ pub fn is_quota_refresh_enabled_for_account(account_id: &str) -> bool {
     match records {
         Ok(groups) => !groups.iter().any(|group| group.policy() == CodexGroupQuotaRefreshPolicy::Disabled),
         Err(error) => {
-            logger::log_warn(&format!("[Codex Groups] 读取账号分组额度策略失败: {error}"));
+            logger::log_warn(&format!("[Codex Groups] Failed to read account group quota policy: {error}"));
             true
         }
     }
@@ -1241,7 +1241,7 @@ fn load_indexed_account_detail(summary: &CodexAccountSummary) -> Option<CodexAcc
         Ok(account) => account,
         Err(error) => {
             logger::log_warn(&format!(
-                "[Codex Account] 跳过无法读取的账号详情: account_id={}, error={}",
+                "[Codex Account] Skipping unreadable account details: account_id={}, error={}",
                 summary.id, error
             ));
             None
@@ -1271,7 +1271,7 @@ pub fn list_accounts() -> Vec<CodexAccount> {
     if sync_loaded_accounts_to_index_cache(&mut index, &accounts) {
         if let Err(error) = save_account_index(&index) {
             logger::log_warn(&format!(
-                "[Codex Account] 同步账号详情摘要到索引缓存失败: error={}",
+                "[Codex Account] Failed to sync account detail summary to index cache: error={}",
                 error
             ));
         }
@@ -1303,7 +1303,7 @@ pub fn list_accounts_checked() -> Result<Vec<CodexAccount>, String> {
     if !index.accounts.is_empty() && accounts.is_empty() {
         if !has_non_missing_failure && missing_detail_ids.len() == index.accounts.len() {
             logger::log_warn(&format!(
-                "[Codex Account] 账号索引仅剩缺失详情文件的孤儿记录，已清空索引: {}",
+                "[Codex Account] Account index contained only orphan records missing detail files, cleared index: {}",
                 missing_detail_ids.join(", ")
             ));
             index.accounts.clear();
@@ -1320,7 +1320,7 @@ pub fn list_accounts_checked() -> Result<Vec<CodexAccount>, String> {
 
     if !failed.is_empty() {
         logger::log_warn(&format!(
-            "[Codex Account] 部分账号详情无法读取，已保留可读取账号: loaded={}, failed={}",
+            "[Codex Account] Some account details could not be read, kept readable accounts: loaded={}, failed={}",
             accounts.len(),
             failed.join("; ")
         ));

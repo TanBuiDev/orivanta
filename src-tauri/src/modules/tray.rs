@@ -163,8 +163,8 @@ fn configure_macos_status_item_identity<R: Runtime>(tray: &TrayIcon<R>) {
     });
 
     match result {
-        Ok(detail) => logger::log_info(&format!("[Tray] macOS 状态栏项目身份已设置: {}", detail)),
-        Err(err) => logger::log_warn(&format!("[Tray] macOS 状态栏项目身份设置失败: {}", err)),
+        Ok(detail) => logger::log_info(&format!("[Tray] macOS status bar item identity set: {}", detail)),
+        Err(err) => logger::log_warn(&format!("[Tray] Failed to set macOS status bar item identity: {}", err)),
     }
 }
 
@@ -189,7 +189,7 @@ pub fn apply_tray_icon_style<R: Runtime>(app: &tauri::AppHandle<R>) -> Result<()
             Err(err) => format!("rect_error={}", err),
         };
         logger::log_info(&format!(
-            "[Tray] macOS 菜单栏图标样式已应用: style={}, icon={}x{}, template={}, {}",
+            "[Tray] macOS menu bar icon style applied: style={}, icon={}x{}, template={}, {}",
             style.as_str(),
             icon_width,
             icon_height,
@@ -573,7 +573,7 @@ pub fn create_tray_skeleton<R: Runtime>(
             Err(err) => format!("rect_error={}", err),
         };
         logger::log_info(&format!(
-            "[Tray] macOS 骨架托盘状态: {}, {}",
+            "[Tray] macOS skeleton tray state: {}, {}",
             tray_icon_log, rect_log
         ));
     }
@@ -3776,12 +3776,12 @@ fn format_reset_time(lang: &str, reset_time: &str) -> String {
 /// 处理菜单事件
 fn handle_menu_event<R: Runtime>(app: &tauri::AppHandle<R>, event: tauri::menu::MenuEvent) {
     let id = event.id().as_ref();
-    logger::log_info(&format!("[Tray] 菜单点击: {}", id));
+    logger::log_info(&format!("[Tray] Menu clicked: {}", id));
 
     match id {
         menu_ids::SHOW_WINDOW => {
             if let Err(err) = crate::modules::floating_card_window::show_main_window(app) {
-                logger::log_warn(&format!("[Tray] 显示主窗口失败: {}", err));
+                logger::log_warn(&format!("[Tray] Failed to show main window: {}", err));
             }
         }
         menu_ids::REFRESH_QUOTA => {
@@ -3794,7 +3794,7 @@ fn handle_menu_event<R: Runtime>(app: &tauri::AppHandle<R>, event: tauri::menu::
             if let Err(err) =
                 crate::modules::floating_card_window::show_main_window_and_navigate(app, "settings")
             {
-                logger::log_warn(&format!("[Tray] 打开设置页失败: {}", err));
+                logger::log_warn(&format!("[Tray] Failed to open settings page: {}", err));
             }
         }
         menu_ids::QUIT => {
@@ -3811,7 +3811,7 @@ fn handle_menu_event<R: Runtime>(app: &tauri::AppHandle<R>, event: tauri::menu::
                     )
                 {
                     logger::log_warn(&format!(
-                        "[Tray] 打开平台页面失败: platform={}, err={}",
+                        "[Tray] Failed to open platform page: platform={}, err={}",
                         platform.as_str(),
                         err
                     ));
@@ -3822,7 +3822,7 @@ fn handle_menu_event<R: Runtime>(app: &tauri::AppHandle<R>, event: tauri::menu::
                         app, "overview",
                     )
                 {
-                    logger::log_warn(&format!("[Tray] 打开 Antigravity IDE 总览失败: {}", err));
+                    logger::log_warn(&format!("[Tray] Failed to open Antigravity IDE overview: {}", err));
                 }
             } else if id.starts_with("codex_") {
                 if let Err(err) =
@@ -3830,7 +3830,7 @@ fn handle_menu_event<R: Runtime>(app: &tauri::AppHandle<R>, event: tauri::menu::
                         app, "codex",
                     )
                 {
-                    logger::log_warn(&format!("[Tray] 打开 Codex 页面失败: {}", err));
+                    logger::log_warn(&format!("[Tray] Failed to open Codex page: {}", err));
                 }
             }
         }

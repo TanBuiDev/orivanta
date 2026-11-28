@@ -80,7 +80,7 @@ impl InjectionUsagePoller {
                 }
                 if let Some(error) = failure {
                     if self.last_warning.elapsed() >= Duration::from_secs(30) {
-                        logger::log_warn(&format!("[Codex Usage] 本地用量读取失败: {}", error));
+                        logger::log_warn(&format!("[Codex Usage] Failed to read local usage: {}", error));
                         self.last_warning = Instant::now();
                     }
                 }

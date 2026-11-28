@@ -13,7 +13,7 @@ async fn refresh_kiro_account_after_login(account: KiroAccount) -> KiroAccount {
         Ok(refreshed) => refreshed,
         Err(e) => {
             logger::log_warn(&format!(
-                "[Kiro OAuth] 登录后自动刷新失败: account_id={}, error={}",
+                "[Kiro OAuth] Auto-refresh after login failed: account_id={}, error={}",
                 account_id, e
             ));
             account
@@ -72,18 +72,18 @@ pub fn export_kiro_accounts(account_ids: Vec<String>) -> Result<String, String> 
 pub async fn refresh_kiro_token(app: AppHandle, account_id: String) -> Result<KiroAccount, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Kiro Command] 手动刷新账号开始: account_id={}",
+        "[Kiro Command] Manual account refresh started: account_id={}",
         account_id
     ));
 
     match kiro_account::refresh_account_token(&account_id).await {
         Ok(account) => {
             if let Err(e) = kiro_account::run_quota_alert_if_needed() {
-                logger::log_warn(&format!("[QuotaAlert][Kiro] 预警检查失败: {}", e));
+                logger::log_warn(&format!("[QuotaAlert][Kiro] Alert check failed: {}", e));
             }
             let _ = crate::modules::tray::update_tray_menu(&app);
             logger::log_info(&format!(
-                "[Kiro Command] 手动刷新账号完成: account_id={}, email={}, elapsed={}ms",
+                "[Kiro Command] Manual account refresh completed: account_id={}, email={}, elapsed={}ms",
                 account.id,
                 account.email,
                 started_at.elapsed().as_millis()
@@ -92,7 +92,7 @@ pub async fn refresh_kiro_token(app: AppHandle, account_id: String) -> Result<Ki
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[Kiro Command] 手动刷新账号失败: account_id={}, elapsed={}ms, error={}",
+                "[Kiro Command] Manual account refresh failed: account_id={}, elapsed={}ms, error={}",
                 account_id,
                 started_at.elapsed().as_millis(),
                 err
@@ -105,14 +105,14 @@ pub async fn refresh_kiro_token(app: AppHandle, account_id: String) -> Result<Ki
 #[tauri::command]
 pub async fn refresh_all_kiro_tokens(app: AppHandle) -> Result<i32, String> {
     let started_at = Instant::now();
-    logger::log_info("[Kiro Command] 手动批量刷新开始");
+    logger::log_info("[Kiro Command] Manual batch refresh started");
 
     let results = kiro_account::refresh_all_tokens().await?;
     let success_count = results.iter().filter(|(_, item)| item.is_ok()).count();
     let failed_count = results.len().saturating_sub(success_count);
 
     logger::log_info(&format!(
-        "[Kiro Command] 手动批量刷新完成: success={}, failed={}, elapsed={}ms",
+        "[Kiro Command] Manual batch refresh completed: success={}, failed={}, elapsed={}ms",
         success_count,
         failed_count,
         started_at.elapsed().as_millis()
@@ -120,7 +120,7 @@ pub async fn refresh_all_kiro_tokens(app: AppHandle) -> Result<i32, String> {
 
     if success_count > 0 {
         if let Err(e) = kiro_account::run_quota_alert_if_needed() {
-            logger::log_warn(&format!("[QuotaAlert][Kiro] 全量刷新后预警检查失败: {}", e));
+            logger::log_warn(&format!("[QuotaAlert][Kiro] Alert check failed after full refresh: {}", e));
         }
     }
 
@@ -132,7 +132,7 @@ pub async fn refresh_all_kiro_tokens(app: AppHandle) -> Result<i32, String> {
 pub async fn kiro_oauth_login_start(
     options: Option<KiroOAuthLoginStartOptions>,
 ) -> Result<KiroOAuthStartResponse, String> {
-    logger::log_info("Kiro OAuth start 命令触发");
+    logger::log_info("Kiro OAuth start command triggered");
     kiro_oauth::start_login(options).await
 }
 
@@ -142,14 +142,14 @@ pub async fn kiro_oauth_login_complete(
     login_id: String,
 ) -> Result<KiroAccount, String> {
     logger::log_info(&format!(
-        "Kiro OAuth complete 命令触发: login_id={}",
+        "Kiro OAuth complete command triggered: login_id={}",
         login_id
     ));
     let payload = kiro_oauth::complete_login(&login_id).await?;
     let account = kiro_account::upsert_account(payload)?;
     let account = refresh_kiro_account_after_login(account).await;
     logger::log_info(&format!(
-        "Kiro OAuth complete 成功: account_id={}, email={}",
+        "Kiro OAuth complete succeeded: account_id={}, email={}",
         account.id, account.email
     ));
     let _ = crate::modules::tray::update_tray_menu(&app);
@@ -159,7 +159,7 @@ pub async fn kiro_oauth_login_complete(
 #[tauri::command]
 pub fn kiro_oauth_login_cancel(login_id: Option<String>) -> Result<(), String> {
     logger::log_info(&format!(
-        "Kiro OAuth cancel 命令触发: login_id={}",
+        "Kiro OAuth cancel command triggered: login_id={}",
         login_id.as_deref().unwrap_or("<none>")
     ));
     kiro_oauth::cancel_login(login_id.as_deref())
@@ -201,7 +201,7 @@ pub fn get_kiro_accounts_index_path() -> Result<String, String> {
 pub async fn inject_kiro_to_vscode(app: AppHandle, account_id: String) -> Result<String, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Kiro Switch] 开始切换账号: account_id={}",
+        "[Kiro Switch] Starting account switch: account_id={}",
         account_id
     ));
 
@@ -214,7 +214,7 @@ pub async fn inject_kiro_to_vscode(app: AppHandle, account_id: String) -> Result
         None,
         Some(false),
     ) {
-        logger::log_warn(&format!("更新 Kiro 默认实例绑定账号失败: {}", err));
+        logger::log_warn(&format!("Failed to update Kiro default instance bound account: {}", err));
     }
     crate::modules::provider_current_state::set_current_account_id(
         "kiro",
@@ -229,7 +229,7 @@ pub async fn inject_kiro_to_vscode(app: AppHandle, account_id: String) -> Result
         Ok(_) => None,
         Err(err) => {
             if err.starts_with("APP_PATH_NOT_FOUND:") || err.contains("启动 Kiro 失败") {
-                logger::log_warn(&format!("Kiro 默认实例启动失败: {}", err));
+                logger::log_warn(&format!("Failed to start Kiro default instance: {}", err));
                 if err.starts_with("APP_PATH_NOT_FOUND:") {
                     let _ = app.emit(
                         "app:path_missing",
@@ -248,7 +248,7 @@ pub async fn inject_kiro_to_vscode(app: AppHandle, account_id: String) -> Result
 
     if let Some(err) = launch_warning {
         logger::log_warn(&format!(
-            "[Kiro Switch] 切号完成但启动失败: account_id={}, email={}, elapsed={}ms, error={}",
+            "[Kiro Switch] Account switch completed but launch failed: account_id={}, email={}, elapsed={}ms, error={}",
             account.id,
             account.email,
             started_at.elapsed().as_millis(),
@@ -257,7 +257,7 @@ pub async fn inject_kiro_to_vscode(app: AppHandle, account_id: String) -> Result
         Ok(format!("切换完成，但 Kiro 启动失败: {}", err))
     } else {
         logger::log_info(&format!(
-            "[Kiro Switch] 切号成功: account_id={}, email={}, elapsed={}ms",
+            "[Kiro Switch] Account switch succeeded: account_id={}, email={}, elapsed={}ms",
             account.id,
             account.email,
             started_at.elapsed().as_millis()

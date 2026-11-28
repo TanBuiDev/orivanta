@@ -216,7 +216,7 @@ fn replace_provider_entry(provider_key: &str, payload: serde_json::Value) -> Res
         }
         if let Err(err) = atomic_write(extra_path, &content) {
             logger::log_warn(&format!(
-                "同步 OpenCode 备用 auth.json 失败 ({}): {}",
+                "Failed to sync fallback OpenCode auth.json ({}): {}",
                 extra_path.display(),
                 err
             ));
@@ -226,7 +226,7 @@ fn replace_provider_entry(provider_key: &str, payload: serde_json::Value) -> Res
     if let Some(source_path) = source_auth_path {
         if source_path != target_auth_path {
             logger::log_info(&format!(
-                "OpenCode auth.json 已迁移: {} -> {}",
+                "OpenCode auth.json migrated: {} -> {}",
                 source_path.display(),
                 target_auth_path.display()
             ));
@@ -234,7 +234,7 @@ fn replace_provider_entry(provider_key: &str, payload: serde_json::Value) -> Res
     }
 
     logger::log_info(&format!(
-        "已更新 OpenCode auth.json 中的 {} 记录: {}",
+        "Updated {} entry in OpenCode auth.json: {}",
         provider_key,
         target_auth_path.display()
     ));
@@ -256,7 +256,7 @@ fn replace_openai_entry_from_codex(
     if let Some(cli) = v2::detect_cli(app_path, data_dir)? {
         let applied = v2::sync(&cli, data_dir, &account.id, openai_payload, is_current)?;
         if applied {
-            logger::log_info("[OpenCode] 已激活从 Codex 同步的 OpenAI 登录");
+            logger::log_info("[OpenCode] Activated OpenAI login synced from Codex");
         }
         return Ok(applied);
     }
@@ -308,14 +308,14 @@ fn run_codex_sync_queue() {
             Ok(true) => {}
             Ok(false) => continue,
             Err(error) => {
-                logger::log_warn(&format!("[OpenCode] Codex 登录同步失败: {error}"));
+                logger::log_warn(&format!("[OpenCode] Codex login sync failed: {error}"));
                 continue;
             }
         }
         if is_current() && config::get_user_config().opencode_sync_on_switch {
             if process::is_opencode_running() {
                 if let Err(error) = process::close_opencode(20) {
-                    logger::log_warn(&format!("[OpenCode] 关闭失败: {error}"));
+                    logger::log_warn(&format!("[OpenCode] Close failed: {error}"));
                 }
             }
             launch_after_account_sync(&settings.opencode_app_path);
@@ -325,7 +325,7 @@ fn run_codex_sync_queue() {
 
 pub fn launch_after_account_sync(path: &str) {
     if let Err(error) = process::start_opencode_with_path(Some(path)) {
-        logger::log_warn(&format!("[OpenCode] 启动失败: {error}"));
+        logger::log_warn(&format!("[OpenCode] Launch failed: {error}"));
         if error == "APP_PATH_NOT_FOUND:opencode" {
             use tauri::Emitter;
             if let Some(app) = crate::get_app_handle() {

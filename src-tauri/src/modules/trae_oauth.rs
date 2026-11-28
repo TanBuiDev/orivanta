@@ -258,7 +258,7 @@ fn load_pending_login_from_disk_for_platform(
                 }
                 if state.platform() != platform {
                     logger::log_warn(&format!(
-                        "[Trae OAuth] pending 平台与文件不匹配，已忽略: file={}, state_platform={}, expected={}",
+                        "[Trae OAuth] Pending platform does not match file, ignored: file={}, state_platform={}, expected={}",
                         file_name,
                         state.platform_id,
                         platform.provider_key()
@@ -271,7 +271,7 @@ fn load_pending_login_from_disk_for_platform(
             Ok(None) => {}
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Trae OAuth] 读取持久化登录状态失败，已忽略: file={}, error={}",
+                    "[Trae OAuth] Failed to read persisted login state, ignored: file={}, error={}",
                     file_name, err
                 ));
                 let _ = crate::modules::oauth_pending_state::clear(file_name.as_str());
@@ -295,7 +295,7 @@ fn persist_pending_login(state: &PendingOAuthState) {
     let file_name = oauth_state_file_for_platform(state.platform());
     if let Err(err) = crate::modules::oauth_pending_state::save(file_name.as_str(), state) {
         logger::log_warn(&format!(
-            "[Trae OAuth] 持久化登录状态失败，已忽略: file={}, error={}",
+            "[Trae OAuth] Failed to persist login state, ignored: file={}, error={}",
             file_name, err
         ));
     }
@@ -305,7 +305,7 @@ fn clear_pending_login_file(platform: trae_account::TraePlatformKind) {
     for file_name in oauth_state_files_for_platform(platform) {
         if let Err(err) = crate::modules::oauth_pending_state::clear(file_name.as_str()) {
             logger::log_warn(&format!(
-                "[Trae OAuth] 清理持久化登录状态失败，已忽略: file={}, error={}",
+                "[Trae OAuth] Failed to clean up persisted login state, ignored: file={}, error={}",
                 file_name, err
             ));
         }
@@ -1710,7 +1710,7 @@ fn spawn_callback_server(login_id: String, callback_port: u16, fallback_login_ho
         if let Err(err) = run_callback_server(login_id.clone(), callback_port, fallback_login_host)
         {
             logger::log_warn(&format!(
-                "[Trae OAuth] 回调服务异常: login_id={}, error={}",
+                "[Trae OAuth] Callback server error: login_id={}, error={}",
                 login_id, err
             ));
         }
@@ -1735,19 +1735,19 @@ fn ensure_callback_server_for_state(state: &PendingOAuthState) {
                 state.login_host.clone(),
             );
             logger::log_info(&format!(
-                "[Trae OAuth] 已恢复本地回调服务: login_id={}, port={}",
+                "[Trae OAuth] Restored local callback server: login_id={}, port={}",
                 state.login_id, state.callback_port
             ));
         }
         Err(err) if err.kind() == ErrorKind::AddrInUse => {
             logger::log_info(&format!(
-                "[Trae OAuth] 本地回调端口已占用，视为监听中: login_id={}, port={}",
+                "[Trae OAuth] Local callback port already in use, treating as listening: login_id={}, port={}",
                 state.login_id, state.callback_port
             ));
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[Trae OAuth] 本地回调恢复失败: login_id={}, port={}, error={}",
+                "[Trae OAuth] Failed to restore local callback: login_id={}, port={}, error={}",
                 state.login_id, state.callback_port, err
             ));
         }
@@ -1850,7 +1850,7 @@ async fn request_login_guidance(
 
     if platform.is_cn() {
         logger::log_warn(&format!(
-            "[Trae OAuth] 获取 {} 登录引导地址失败，回退到默认授权域名: {}",
+            "[Trae OAuth] Failed to get {} login bootstrap URL, falling back to default auth domain: {}",
             platform.display_name(),
             errors.join(" | ")
         ));
@@ -2545,7 +2545,7 @@ pub async fn start_login(
     spawn_callback_server(login_id.clone(), callback_port, login_host.clone());
 
     logger::log_info(&format!(
-        "[Trae OAuth] 登录会话已创建: platform={}, login_id={}, trace_id={}, callback_url={}, plugin_version={}, x_app_version={}, x_app_type={}, machine_id={}, device_id={}",
+        "[Trae OAuth] Login session created: platform={}, login_id={}, trace_id={}, callback_url={}, plugin_version={}, x_app_version={}, x_app_type={}, machine_id={}, device_id={}",
         platform.provider_key(),
         login_id,
         login_trace_id,
@@ -2616,7 +2616,7 @@ pub async fn complete_login(
         if let Some(trace) = callback_payload.login_trace_id.as_deref() {
             if trace != login_trace_id {
                 logger::log_warn(&format!(
-                    "[Trae OAuth] 回调 trace 不匹配，继续处理: callback_trace={}, expected_trace={}",
+                    "[Trae OAuth] Callback trace mismatch, continuing anyway: callback_trace={}, expected_trace={}",
                     trace, login_trace_id
                 ));
             }
@@ -2695,7 +2695,7 @@ pub async fn complete_login(
             Ok(response) => Some(response),
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Trae OAuth] GetUserInfo 失败，将使用降级信息保存账号: {}",
+                    "[Trae OAuth] GetUserInfo failed, saving account with degraded info: {}",
                     err
                 ));
                 None
@@ -2901,7 +2901,7 @@ pub fn cancel_login(
     }
 
     logger::log_info(&format!(
-        "[Trae OAuth] 取消登录会话: platform={}, login_id={}",
+        "[Trae OAuth] Cancelled login session: platform={}, login_id={}",
         platform.provider_key(),
         current.login_id
     ));
@@ -3036,7 +3036,7 @@ pub fn submit_callback_url(
 
     set_callback_result_if_matches(login_id, Ok(payload));
     logger::log_info(&format!(
-        "[Trae OAuth] 已接收手动回调链接: platform={}, login_id={}",
+        "[Trae OAuth] Received manual callback URL: platform={}, login_id={}",
         platform.provider_key(),
         login_id
     ));

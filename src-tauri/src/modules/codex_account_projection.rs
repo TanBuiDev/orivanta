@@ -24,7 +24,7 @@ fn get_current_account_from_loaded(
     if account.is_api_key_auth() {
         let original = account.clone();
         if let Err(error) = sync_api_key_account_from_local_state(&mut account, base_dir) {
-            logger::log_warn(&format!("同步当前 API Key 账号本地状态失败，保留已有账号: {error}"));
+            logger::log_warn(&format!("Failed to sync local state of current API Key account, keeping existing account: {error}"));
             account = original;
         }
     }
@@ -266,7 +266,7 @@ pub(crate) fn delete_codex_keychain_entry_for_dir(base_dir: &Path) -> Result<boo
             .map_err(|e| format!("执行 security 命令失败: {}", e))?;
         if output.status.success() {
             logger::log_info(&format!(
-                "[Codex临时登录] 已清理 keychain 登录信息: service={}, account={}",
+                "[CodexTempLogin] Cleared keychain login info: service={}, account={}",
                 CODEX_KEYCHAIN_SERVICE, keychain_account
             ));
             return Ok(true);
@@ -339,7 +339,7 @@ fn write_codex_keychain_value_to_dir(
     }
 
     logger::log_info(&format!(
-        "[Codex切号] 已更新 keychain 登录信息: service={}, account={}",
+        "[CodexSwitch] Updated keychain login info: service={}, account={}",
         CODEX_KEYCHAIN_SERVICE, keychain_account
     ));
     Ok(())
@@ -525,14 +525,14 @@ fn persist_managed_projection_credential_owner_best_effort(
 ) {
     match persist_managed_projection_credential_owner(base_dir, account) {
         Ok(true) => logger::log_info(&format!(
-            "Codex 已记录受管投影凭据所有者: account_id={}, source_dir={}, context={}",
+            "Codex recorded managed projection credential owner: account_id={}, source_dir={}, context={}",
             account.id,
             base_dir.display(),
             context
         )),
         Ok(false) => {}
         Err(error) => logger::log_warn(&format!(
-            "Codex 记录受管投影凭据所有者失败，继续使用已读取凭据: account_id={}, source_dir={}, context={}, error={}",
+            "Codex failed to record managed projection credential owner, continuing with loaded credentials: account_id={}, source_dir={}, context={}, error={}",
             account.id,
             base_dir.display(),
             context,
@@ -693,7 +693,7 @@ fn restrict_auth_file_permissions(auth_path: &Path) {
         }
         if let Err(error) = fs::set_permissions(&path, fs::Permissions::from_mode(0o600)) {
             logger::log_warn(&format!(
-                "[Codex切号] 收敛凭据文件权限失败: path={}, error={}",
+                "[CodexSwitch] Failed to restrict credential file permissions: path={}, error={}",
                 path.display(),
                 error
             ));
@@ -707,12 +707,12 @@ fn restrict_auth_file_permissions(_auth_path: &Path) {}
 fn remove_auth_json_after_keyring_write(auth_path: &Path) {
     match fs::remove_file(auth_path) {
         Ok(()) => logger::log_info(&format!(
-            "[Codex切号] keyring 写入成功，已移除 auth.json fallback: {}",
+            "[CodexSwitch] keyring write succeeded, removed auth.json fallback: {}",
             auth_path.display()
         )),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
         Err(error) => logger::log_warn(&format!(
-            "[Codex切号] keyring 写入成功，但移除 auth.json fallback 失败: path={}, error={}",
+            "[CodexSwitch] keyring write succeeded, but failed to remove auth.json fallback: path={}, error={}",
             auth_path.display(),
             error
         )),
@@ -780,7 +780,7 @@ fn write_auth_file_to_dir_with_after_commit_and_bridge(
 ) -> Result<(), String> {
     let auth_path = base_dir.join("auth.json");
     logger::log_info(&format!(
-        "[Codex切号] 准备写入登录信息: account_id={}, email={}, target_dir={}, target_file={}",
+        "[CodexSwitch] Preparing to write login info: account_id={}, email={}, target_dir={}, target_file={}",
         account.id,
         account.email,
         base_dir.display(),
@@ -826,7 +826,7 @@ fn write_auth_file_to_dir_with_after_commit_and_bridge(
     let login_method_aligned = apply_forced_login_method_to_config_toml(base_dir, account)?;
 
     logger::log_info(&format!(
-        "[Codex切号] 已写入登录信息: account_id={}, auth_store={}, target_file={}, has_base_url={}, forced_login_method={}, login_method_aligned={}",
+        "[CodexSwitch] Login info written: account_id={}, auth_store={}, target_file={}, has_base_url={}, forced_login_method={}, login_method_aligned={}",
         account.id,
         auth_store,
         auth_path.display(),
@@ -1041,7 +1041,7 @@ pub(crate) fn write_api_key_account_bundle_with_oauth_to_dir(
     if oauth_account.tokens.id_token.trim().is_empty() {
         write_prepared_account_bundle_to_dir(base_dir, api_key_account)?;
         logger::log_info(&format!(
-            "[Codex切号] 已写入 API Key 账号配置，绑定 OAuth 缺少 id_token，跳过 OAuth 登录态投影: api_account_id={}, oauth_account_id={}, target_dir={}",
+            "[CodexSwitch] API Key account config written; bound OAuth is missing id_token, skipping OAuth login state projection: api_account_id={}, oauth_account_id={}, target_dir={}",
             api_key_account.id,
             oauth_account.id,
             base_dir.display()
@@ -1063,7 +1063,7 @@ pub(crate) fn write_api_key_account_bundle_with_oauth_to_dir(
             )?;
             sync_or_cleanup_managed_model_catalog_for_dir(base_dir, api_key_account)?;
             logger::log_info(&format!(
-            "[Codex切号] 已写入 API Key 账号绑定 OAuth 的组合配置: api_account_id={}, oauth_account_id={}, target_dir={}, has_base_url={}",
+            "[CodexSwitch] Combined API Key account with bound OAuth config written: api_account_id={}, oauth_account_id={}, target_dir={}, has_base_url={}",
             api_key_account.id,
             oauth_account.id,
             base_dir.display(),
@@ -1183,7 +1183,7 @@ pub(crate) fn build_projection_bundle_for_remote(
 
     if let Err(err) = fs::remove_dir_all(&temp_dir) {
         logger::log_warn(&format!(
-            "[Codex SSH] 清理远程投影临时目录失败: path={}, error={}",
+            "[Codex SSH] Failed to clean up remote projection temp directory: path={}, error={}",
             temp_dir.display(),
             err
         ));
@@ -1222,12 +1222,12 @@ where
 
     match write_bundle(&wsl_dir) {
         Ok(()) => logger::log_info(&format!(
-            "[Codex切号] 已同步默认账号到 WSL 配置目录: account_id={}, target_dir={}",
+            "[CodexSwitch] Synced default account to WSL config directory: account_id={}, target_dir={}",
             account_id,
             wsl_dir.display()
         )),
         Err(err) => logger::log_warn(&format!(
-            "[Codex切号] 同步默认账号到 WSL 配置目录失败，默认实例切号已完成: account_id={}, target_dir={}, error={}",
+            "[CodexSwitch] Failed to sync default account to WSL config directory; default instance switch completed: account_id={}, target_dir={}, error={}",
             account_id,
             wsl_dir.display(),
             err
@@ -1310,7 +1310,7 @@ fn managed_projection_dirs_for_account(account_id: &str) -> Vec<PathBuf> {
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "读取 Codex 实例绑定失败，跳过投影写穿: account_id={}, error={}",
+                "Failed to read Codex instance binding, skipping projection write-through: account_id={}, error={}",
                 account_id, err
             ));
         }
@@ -1456,7 +1456,7 @@ fn projection_dirs_equal(left: &Path, right: &Path) -> bool {
 fn sync_managed_account_sidecar(account: &CodexAccount) {
     if let Err(err) = sync_managed_account_sidecar_checked(account) {
         logger::log_warn(&format!(
-            "Codex Token 同步 API Service sidecar 未完成，后续会重试: account_id={}, error={}",
+            "Codex Token sync to API Service sidecar incomplete, will retry later: account_id={}, error={}",
             account.id, err
         ));
     }

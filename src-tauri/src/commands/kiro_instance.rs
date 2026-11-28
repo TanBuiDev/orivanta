@@ -31,14 +31,14 @@ fn inject_bound_account_for_instance_start(
         .ok_or_else(|| format!("绑定账号不存在: {}", bind_id))?;
 
     modules::logger::log_info(&format!(
-        "实例启动检测到绑定 Kiro 账号，准备注入: bind_account_id={}, email={}, user_data_dir={}",
+        "Bound Kiro account detected on instance launch, preparing injection: bind_account_id={}, email={}, user_data_dir={}",
         bind_id, account.email, user_data_dir
     ));
 
     modules::kiro_instance::close_kiro(&[user_data_dir.to_string()], 20)?;
     modules::kiro_instance::inject_account_to_profile(Path::new(user_data_dir), bind_id)?;
 
-    modules::logger::log_info(&format!("Kiro 账号注入完成: {}", account.email));
+    modules::logger::log_info(&format!("Kiro account injection completed: {}", account.email));
     modules::kiro_account::touch_last_used(bind_id)?;
     Ok(())
 }
@@ -215,7 +215,7 @@ pub async fn kiro_delete_instance(instance_id: String) -> Result<(), String> {
 
 #[tauri::command]
 pub async fn kiro_start_instance(instance_id: String) -> Result<InstanceProfileView, String> {
-    modules::logger::log_info(&format!("开始启动 Kiro 实例: {}", instance_id));
+    modules::logger::log_info(&format!("Starting Kiro instance: {}", instance_id));
     modules::kiro_instance::ensure_kiro_launch_path_configured()?;
 
     if instance_id == DEFAULT_INSTANCE_ID {

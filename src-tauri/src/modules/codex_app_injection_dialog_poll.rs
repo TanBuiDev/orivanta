@@ -226,7 +226,7 @@ impl InjectionDialogPoller {
         }
         if expired && self.last_warning.elapsed() >= Duration::from_secs(30) {
             logger::log_warn(
-                "[Codex Usage Dialog] 本地统计读取超时，已返回失败并保留未结束的后台任务槽位",
+                "[Codex Usage Dialog] Local stats read timed out, returned failure and kept unfinished background task slot",
             );
             self.last_warning = now;
         }
@@ -260,7 +260,7 @@ impl InjectionDialogPoller {
                 Err(error) => {
                     if self.last_warning.elapsed() >= Duration::from_secs(30) {
                         logger::log_warn(&format!(
-                            "[Codex Usage Dialog] 本地统计读取失败: {error}"
+                            "[Codex Usage Dialog] Local stats read failed: {error}"
                         ));
                         self.last_warning = Instant::now();
                     }

@@ -12,7 +12,7 @@ async fn refresh_workbuddy_account_after_login(account: WorkbuddyAccount) -> Wor
         Ok(refreshed) => refreshed,
         Err(e) => {
             logger::log_warn(&format!(
-                "[WorkBuddy OAuth] 登录后刷新失败，保留原账号信息：account_id={}, error={}",
+                "[WorkBuddy OAuth] Post-login refresh failed, keeping original account info: account_id={}, error={}",
                 account_id, e
             ));
             account
@@ -111,7 +111,7 @@ pub async fn import_workbuddy_from_local(app: AppHandle) -> Result<Vec<Workbuddy
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[WorkBuddy Import Local] 拉取账号资料失败，将保留本地导入结果：{}",
+                "[WorkBuddy Import Local] Failed to fetch account profile, keeping local import result: {}",
                 err
             ));
         }
@@ -136,7 +136,7 @@ pub async fn import_workbuddy_from_local(app: AppHandle) -> Result<Vec<Workbuddy
         if is_placeholder {
             if let Err(err) = workbuddy_account::remove_account(&existing.id) {
                 logger::log_warn(&format!(
-                    "[WorkBuddy Import Local] 清理占位账号失败：id={}, error={}",
+                    "[WorkBuddy Import Local] Failed to clean up placeholder account: id={}, error={}",
                     existing.id, err
                 ));
             }
@@ -160,18 +160,18 @@ pub async fn refresh_workbuddy_token(
 ) -> Result<WorkbuddyAccount, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[WorkBuddy Command] 手动刷新账号开始：account_id={}",
+        "[WorkBuddy Command] Manual account refresh started: account_id={}",
         account_id
     ));
 
     match workbuddy_account::refresh_account_token(&account_id).await {
         Ok(account) => {
             if let Err(e) = workbuddy_account::run_quota_alert_if_needed() {
-                logger::log_warn(&format!("[QuotaAlert][WorkBuddy] 预警检查失败：{}", e));
+                logger::log_warn(&format!("[QuotaAlert][WorkBuddy] Alert check failed: {}", e));
             }
             let _ = crate::modules::tray::update_tray_menu(&app);
             logger::log_info(&format!(
-                "[WorkBuddy Command] 手动刷新账号完成：account_id={}, email={}, elapsed={}ms",
+                "[WorkBuddy Command] Manual account refresh completed: account_id={}, email={}, elapsed={}ms",
                 account.id,
                 account.email,
                 started_at.elapsed().as_millis()
@@ -180,7 +180,7 @@ pub async fn refresh_workbuddy_token(
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[WorkBuddy Command] 手动刷新账号失败：account_id={}, elapsed={}ms, error={}",
+                "[WorkBuddy Command] Manual account refresh failed: account_id={}, elapsed={}ms, error={}",
                 account_id,
                 started_at.elapsed().as_millis(),
                 err
@@ -193,14 +193,14 @@ pub async fn refresh_workbuddy_token(
 #[tauri::command]
 pub async fn refresh_all_workbuddy_tokens(app: AppHandle) -> Result<i32, String> {
     let started_at = Instant::now();
-    logger::log_info("[WorkBuddy Command] 手动批量刷新开始");
+    logger::log_info("[WorkBuddy Command] Manual batch refresh started");
 
     let results = workbuddy_account::refresh_all_tokens().await?;
     let success_count = results.iter().filter(|(_, item)| item.is_ok()).count();
     let failed_count = results.len().saturating_sub(success_count);
 
     logger::log_info(&format!(
-        "[WorkBuddy Command] 手动批量刷新完成：success={}, failed={}, elapsed={}ms",
+        "[WorkBuddy Command] Manual batch refresh completed: success={}, failed={}, elapsed={}ms",
         success_count,
         failed_count,
         started_at.elapsed().as_millis()
@@ -209,7 +209,7 @@ pub async fn refresh_all_workbuddy_tokens(app: AppHandle) -> Result<i32, String>
     if success_count > 0 {
         if let Err(e) = workbuddy_account::run_quota_alert_if_needed() {
             logger::log_warn(&format!(
-                "[QuotaAlert][WorkBuddy] 全量刷新后预警检查失败：{}",
+                "[QuotaAlert][WorkBuddy] Alert check failed after full refresh: {}",
                 e
             ));
         }
@@ -221,7 +221,7 @@ pub async fn refresh_all_workbuddy_tokens(app: AppHandle) -> Result<i32, String>
 
 #[tauri::command]
 pub async fn workbuddy_oauth_login_start() -> Result<WorkbuddyOAuthStartResponse, String> {
-    logger::log_info("WorkBuddy OAuth start 命令触发");
+    logger::log_info("WorkBuddy OAuth start command triggered");
     workbuddy_oauth::start_login().await
 }
 
@@ -231,7 +231,7 @@ pub async fn workbuddy_oauth_login_complete(
     login_id: String,
 ) -> Result<WorkbuddyAccount, String> {
     logger::log_info(&format!(
-        "WorkBuddy OAuth complete 命令触发：login_id={}",
+        "WorkBuddy OAuth complete command triggered: login_id={}",
         login_id
     ));
 
@@ -245,7 +245,7 @@ pub async fn workbuddy_oauth_login_complete(
 
     if let Err(err) = workbuddy_oauth::clear_pending_oauth_login(&login_id) {
         logger::log_warn(&format!(
-            "[WorkBuddy OAuth] 清理待处理登录状态失败：login_id={}, error={}",
+            "[WorkBuddy OAuth] Failed to clean up pending login state: login_id={}, error={}",
             login_id, err
         ));
     }
@@ -253,14 +253,14 @@ pub async fn workbuddy_oauth_login_complete(
     let account = result?;
     if let Err(err) = workbuddy_account::run_quota_alert_if_needed() {
         logger::log_warn(&format!(
-            "[QuotaAlert][WorkBuddy] 登录后预警检查失败：{}",
+            "[QuotaAlert][WorkBuddy] Alert check failed after login: {}",
             err
         ));
     }
     let _ = crate::modules::tray::update_tray_menu(&app);
 
     logger::log_info(&format!(
-        "WorkBuddy OAuth complete 成功：account_id={}, email={}",
+        "WorkBuddy OAuth complete succeeded: account_id={}, email={}",
         account.id, account.email
     ));
     Ok(account)
@@ -269,7 +269,7 @@ pub async fn workbuddy_oauth_login_complete(
 #[tauri::command]
 pub fn workbuddy_oauth_login_cancel(login_id: Option<String>) -> Result<(), String> {
     logger::log_info(&format!(
-        "WorkBuddy OAuth cancel 命令触发：login_id={}",
+        "WorkBuddy OAuth cancel command triggered: login_id={}",
         login_id.as_deref().unwrap_or("<none>")
     ));
     workbuddy_oauth::cancel_login(login_id.as_deref())
@@ -306,7 +306,7 @@ pub async fn inject_workbuddy_to_vscode(
 ) -> Result<String, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[WorkBuddy Switch] 开始切换账号：account_id={}",
+        "[WorkBuddy Switch] Starting account switch: account_id={}",
         account_id
     ));
 
@@ -319,7 +319,7 @@ pub async fn inject_workbuddy_to_vscode(
         None,
         Some(false),
     ) {
-        logger::log_warn(&format!("更新 WorkBuddy 默认实例绑定账号失败：{}", err));
+        logger::log_warn(&format!("Failed to update WorkBuddy default instance bound account: {}", err));
     }
     let launch_warning = match crate::commands::workbuddy_instance::workbuddy_start_instance(
         "__default__".to_string(),
@@ -329,7 +329,7 @@ pub async fn inject_workbuddy_to_vscode(
         Ok(_) => None,
         Err(err) => {
             if err.starts_with("APP_PATH_NOT_FOUND:") || err.contains("启动 WorkBuddy 失败") {
-                logger::log_warn(&format!("WorkBuddy 默认实例启动失败：{}", err));
+                logger::log_warn(&format!("Failed to start WorkBuddy default instance: {}", err));
                 // 保持既有行为：即使应用路径异常，认证切换仍然落盘。由于此时无法
                 // 确认官方进程已退出，不在这里执行可能较慢的会话目录合并。
                 let account_to_write = account.clone();
@@ -361,7 +361,7 @@ pub async fn inject_workbuddy_to_vscode(
 
     if let Some(err) = launch_warning {
         logger::log_warn(&format!(
-            "[WorkBuddy Switch] 切号完成但启动失败：account_id={}, email={}, elapsed={}ms, error={}",
+            "[WorkBuddy Switch] Account switch completed but launch failed: account_id={}, email={}, elapsed={}ms, error={}",
             account.id,
             account.email,
             started_at.elapsed().as_millis(),
@@ -370,7 +370,7 @@ pub async fn inject_workbuddy_to_vscode(
         Ok(format!("切换完成，但 WorkBuddy 启动失败：{}", err))
     } else {
         logger::log_info(&format!(
-            "[WorkBuddy Switch] 切号成功：account_id={}, email={}, elapsed={}ms",
+            "[WorkBuddy Switch] Account switch succeeded: account_id={}, email={}, elapsed={}ms",
             account.id,
             account.email,
             started_at.elapsed().as_millis()
@@ -382,14 +382,14 @@ pub async fn inject_workbuddy_to_vscode(
 #[tauri::command]
 pub async fn sync_workbuddy_to_codebuddy_cn(app: AppHandle) -> Result<i32, String> {
     let started_at = Instant::now();
-    logger::log_info("[WorkBuddy -> CodeBuddy CN] 开始同步账号");
+    logger::log_info("[WorkBuddy -> CodeBuddy CN] Starting account sync");
 
     let synced_count = workbuddy_account::sync_accounts_to_codebuddy_cn()?;
 
     let _ = crate::modules::tray::update_tray_menu(&app);
 
     logger::log_info(&format!(
-        "[WorkBuddy -> CodeBuddy CN] 同步完成: count={}, elapsed={}ms",
+        "[WorkBuddy -> CodeBuddy CN] Sync completed: count={}, elapsed={}ms",
         synced_count,
         started_at.elapsed().as_millis()
     ));
@@ -422,7 +422,7 @@ pub async fn checkin_workbuddy(
 
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[WorkBuddy Checkin] 执行签到开始: account_id={}",
+        "[WorkBuddy Checkin] Check-in started: account_id={}",
         account_id
     ));
 
@@ -451,7 +451,7 @@ pub async fn checkin_workbuddy(
         workbuddy_account::update_checkin_info(&account_id, Some(now), streak, reward.clone())
             .map_err(|e| {
                 logger::log_warn(&format!(
-                    "[WorkBuddy Checkin] 更新签到信息失败: account_id={}, error={}",
+                    "[WorkBuddy Checkin] Failed to update check-in info: account_id={}, error={}",
                     account_id, e
                 ));
                 format!("签到成功但更新状态失败: {}", e)
@@ -473,7 +473,7 @@ pub async fn checkin_workbuddy(
     }
 
     logger::log_info(&format!(
-        "[WorkBuddy Checkin] 执行签到完成: account_id={}, success={}, elapsed={}ms",
+        "[WorkBuddy Checkin] Check-in completed: account_id={}, success={}, elapsed={}ms",
         account_id,
         response.success,
         started_at.elapsed().as_millis()

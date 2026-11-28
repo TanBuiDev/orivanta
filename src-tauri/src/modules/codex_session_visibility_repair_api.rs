@@ -1188,7 +1188,7 @@ fn collect_session_visibility_repair_providers_for_instances(
                 }
             }
             Err(error) => modules::logger::log_warn(&format!(
-                "读取 Codex provider 候选配置失败 ({}): {}",
+                "Failed to read Codex provider candidate config ({}): {}",
                 instance.data_dir.display(),
                 error
             )),
@@ -1206,7 +1206,7 @@ fn collect_session_visibility_repair_providers_for_instances(
                     }
                 }
                 Err(error) => modules::logger::log_warn(&format!(
-                    "读取 Codex SQLite provider 候选失败 ({}): {}",
+                    "Failed to read Codex SQLite provider candidate ({}): {}",
                     db_path.display(),
                     error
                 )),

@@ -743,7 +743,7 @@ pub(crate) fn backfill_account_user_id_if_missing(
         }
     }
     logger::log_info(&format!(
-        "[Trae Account] 回填官方用户 ID: account_id={}, user_id={}",
+        "[Trae Account] Backfilled official user ID: account_id={}, user_id={}",
         account_id, uid
     ));
     Ok(true)
@@ -774,7 +774,7 @@ pub fn import_from_local_for_platform(
     attach_platform_metadata_to_payload(&mut payload, platform);
     let account = upsert_account(payload)?;
     logger::log_info(&format!(
-        "[Trae Account] 本地导入成功: platform={}, id={}, email={}",
+        "[Trae Account] Local import succeeded: platform={}, id={}, email={}",
         platform.provider_key(),
         account.id,
         account.email
@@ -852,7 +852,7 @@ pub(crate) fn resolve_running_account_refresh_protection_map(
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[Trae Refresh] 读取运行中实例绑定账号失败，跳过实例保护名单: {}",
+                "[Trae Refresh] Failed to read accounts bound to running instances, skipping instance protection list: {}",
                 err
             ));
         }
@@ -931,7 +931,7 @@ pub fn inject_to_trae_at_path(storage_path: &Path, account_id: &str) -> Result<(
     {
         if let Err(err) = upsert_account_record(account.clone()) {
             logger::log_warn(&format!(
-                "[Trae Account] 注入前同步 storage 后落盘失败: account_id={}, error={}",
+                "[Trae Account] Failed to persist after syncing storage before injection: account_id={}, error={}",
                 account_id, err
             ));
         }
@@ -994,7 +994,7 @@ pub fn inject_to_trae_at_path(storage_path: &Path, account_id: &str) -> Result<(
     touch_last_used(account_id)?;
 
     logger::log_info(&format!(
-        "[Trae Account] 注入成功: id={}, email={}, path={}",
+        "[Trae Account] Injection succeeded: id={}, email={}, path={}",
         account.id,
         account.email,
         storage_path.display()
@@ -2005,13 +2005,13 @@ pub async fn check_login_token(account_id: &str) -> Result<TraeCheckLoginVerdict
     account.last_used = now_ts();
     if let Err(err) = upsert_account_record(account) {
         logger::log_warn(&format!(
-            "[Trae CheckLogin] 同步检查结果到账号存储失败: account_id={}, error={}",
+            "[Trae CheckLogin] Failed to sync check result to account storage: account_id={}, error={}",
             existing.id, err
         ));
     }
 
     logger::log_info(&format!(
-        "[Trae CheckLogin] 检查完成: account_id={}, valid={}, error_code={}, is_login={}",
+        "[Trae CheckLogin] Check completed: account_id={}, valid={}, error_code={}, is_login={}",
         existing.id,
         verdict.is_valid,
         verdict.error_code.as_deref().unwrap_or("-"),
@@ -2033,7 +2033,7 @@ pub async fn check_login_then_refresh_if_needed(account_id: &str) -> Result<bool
         let protection_map = resolve_running_account_refresh_protection_map(&accounts);
         if let Some(storage_path) = protection_map.get(account_id) {
             logger::log_warn(&format!(
-                "[Trae CheckLogin] 账号处于运行中实例，跳过 Token 刷新，改为仅额度刷新: account_id={}, storage_path={}",
+                "[Trae CheckLogin] Account is in a running instance, skipping token refresh and doing quota-only refresh: account_id={}, storage_path={}",
                 account_id,
                 storage_path
                     .as_ref()
@@ -2046,7 +2046,7 @@ pub async fn check_login_then_refresh_if_needed(account_id: &str) -> Result<bool
     }
 
     logger::log_warn(&format!(
-        "[Trae CheckLogin] 检测到账号状态异常，开始静默刷新: account_id={}, error_code={}, is_login={}",
+        "[Trae CheckLogin] Abnormal account status detected, starting silent refresh: account_id={}, error_code={}, is_login={}",
         account_id,
         verdict.error_code.as_deref().unwrap_or("-"),
         verdict
@@ -2109,7 +2109,7 @@ fn sync_account_tokens_from_storage_path(
         && !storage_is_newer_than_saved_account(account, storage_path)
     {
         logger::log_info(&format!(
-            "[Trae Refresh] {} storage 不晚于账号凭据，跳过本地会话同步: account_id={}, path={}",
+            "[Trae Refresh] {} storage is not newer than account credentials, skipping local session sync: account_id={}, path={}",
             source_label,
             account.id,
             storage_path.display()
@@ -2122,7 +2122,7 @@ fn sync_account_tokens_from_storage_path(
         Ok(None) => return None,
         Err(err) => {
             logger::log_warn(&format!(
-                "[Trae Refresh] 读取{} storage 失败，跳过本地会话同步: path={}, error={}",
+                "[Trae Refresh] Failed to read {} storage, skipping local session sync: path={}, error={}",
                 source_label,
                 storage_path.display(),
                 err
@@ -2139,7 +2139,7 @@ fn sync_account_tokens_from_storage_path(
         payload_email.as_deref(),
     ) {
         logger::log_warn(&format!(
-            "[Trae Refresh] {} storage 与目标账号不匹配，跳过本地会话同步: account_id={}, path={}",
+            "[Trae Refresh] {} storage does not match target account, skipping local session sync: account_id={}, path={}",
             source_label,
             account.id,
             storage_path.display()
@@ -2151,7 +2151,7 @@ fn sync_account_tokens_from_storage_path(
     let payload_platform = resolve_payload_platform_kind(&payload);
     if !runtime_payload_matches_account_platform(account, &payload) {
         logger::log_warn(&format!(
-            "[Trae Refresh] {} storage 平台与目标账号不匹配，拒绝同步 Token 与认证上下文: account_id={}, expected_platform={}, resolved_platform={}, path={}",
+            "[Trae Refresh] {} storage platform does not match target account, refusing to sync token and auth context: account_id={}, expected_platform={}, resolved_platform={}, path={}",
             source_label,
             account.id,
             account_platform.provider_key(),
@@ -2167,7 +2167,7 @@ fn sync_account_tokens_from_storage_path(
     let token_changed = previous_access_token != account.access_token
         || previous_refresh_token != account.refresh_token;
     logger::log_info(&format!(
-        "[Trae Refresh] 已从{}同步会话快照: account_id={}, path={}, token_changed={}",
+        "[Trae Refresh] Synced session snapshot from {}: account_id={}, path={}, token_changed={}",
         source_label,
         account.id,
         storage_path.display(),
@@ -2249,12 +2249,12 @@ fn prepare_account_tokens_before_exchange(account: &mut TraeAccount) -> bool {
     if any_changed {
         if let Err(err) = upsert_account_record(account.clone()) {
             logger::log_warn(&format!(
-                "[Trae Refresh] 同步 storage 后落盘失败: account_id={}, error={}",
+                "[Trae Refresh] Failed to persist after syncing storage: account_id={}, error={}",
                 account.id, err
             ));
         } else {
             logger::log_info(&format!(
-                "[Trae Refresh] 已落盘 storage 同步后的会话，避免互刷使用过期 RefreshToken: account_id={}",
+                "[Trae Refresh] Persisted session synced from storage to avoid mutual refresh using expired RefreshToken: account_id={}",
                 account.id
             ));
         }
@@ -2372,7 +2372,7 @@ async fn refresh_quota_snapshot(
             }
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Trae Refresh] ide_user_pay_status 失败 ({}): {}",
+                    "[Trae Refresh] ide_user_pay_status failed ({}): {}",
                     path, err
                 ));
                 quota_query_errors.push(format!("{}: {}", path, err));
@@ -2403,7 +2403,7 @@ async fn refresh_quota_snapshot(
             }
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Trae Refresh] ide_user_ent_usage 失败 ({}): {}",
+                    "[Trae Refresh] ide_user_ent_usage failed ({}): {}",
                     path, err
                 ));
                 quota_query_errors.push(format!("{}: {}", path, err));
@@ -2432,7 +2432,7 @@ async fn refresh_quota_snapshot(
             }
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Trae Refresh] user_current_entitlement_list 失败: {}",
+                    "[Trae Refresh] user_current_entitlement_list failed: {}",
                     err
                 ));
                 // 已有 usage 时仅记录，不把整次刷新判失败
@@ -2461,7 +2461,7 @@ async fn refresh_quota_snapshot(
 async fn refresh_account_async_once(account_id: &str) -> Result<TraeAccount, String> {
     let existing = load_account(account_id).ok_or_else(|| "账号不存在".to_string())?;
     logger::log_info(&format!(
-        "[Trae Refresh] 开始刷新账号: id={}, email={}",
+        "[Trae Refresh] Starting account refresh: id={}, email={}",
         existing.id, existing.email
     ));
 
@@ -2472,7 +2472,7 @@ async fn refresh_account_async_once(account_id: &str) -> Result<TraeAccount, Str
         is_account_protected_from_token_refresh(account_id, snapshot.as_slice())
     {
         logger::log_warn(&format!(
-            "[Trae Refresh] 账号正在官方客户端中使用，跳过 ExchangeToken，改为仅额度刷新: account_id={}, storage_path={}",
+            "[Trae Refresh] Account is in use by official client, skipping ExchangeToken and doing quota-only refresh: account_id={}, storage_path={}",
             account_id,
             storage_path
                 .as_ref()
@@ -2494,7 +2494,7 @@ async fn refresh_account_async_once(account_id: &str) -> Result<TraeAccount, Str
     let cookie = pick_cookie_from_account(&account);
     let routing_context = build_refresh_routing_context(&account);
     logger::log_info(&format!(
-        "[Trae Refresh] 使用路由: id={}, platform={}, host={}, login_region={}, store_region={}, ai_region={}",
+        "[Trae Refresh] Using route: id={}, platform={}, host={}, login_region={}, store_region={}, ai_region={}",
         account.id,
         routing_context.platform.provider_key(),
         routing_context.login_host,
@@ -2518,7 +2518,7 @@ async fn refresh_account_async_once(account_id: &str) -> Result<TraeAccount, Str
         Ok(response) => response,
         Err(official_err) => {
             logger::log_warn(&format!(
-                "[Trae Refresh] 官方新版 ExchangeToken 失败，尝试旧接口 fallback: {}",
+                "[Trae Refresh] Official new ExchangeToken failed, trying legacy endpoint fallback: {}",
                 official_err
             ));
             let exchange_body = serde_json::json!({
@@ -2558,7 +2558,7 @@ async fn refresh_account_async_once(account_id: &str) -> Result<TraeAccount, Str
     .await
     {
         Ok(response) => apply_profile_response(&mut account, &response),
-        Err(err) => logger::log_warn(&format!("[Trae Refresh] GetUserInfo 失败: {}", err)),
+        Err(err) => logger::log_warn(&format!("[Trae Refresh] GetUserInfo failed: {}", err)),
     }
 
     let check_login_urls = build_refresh_api_urls(&account, TRAE_CHECK_LOGIN_PATH);
@@ -2578,14 +2578,14 @@ async fn refresh_account_async_once(account_id: &str) -> Result<TraeAccount, Str
             let check_login_context = build_refresh_routing_context(&account);
             apply_check_login_response(&mut account, &response, &check_login_context);
         }
-        Err(err) => logger::log_warn(&format!("[Trae Refresh] CheckLogin 失败: {}", err)),
+        Err(err) => logger::log_warn(&format!("[Trae Refresh] CheckLogin failed: {}", err)),
     }
 
     refresh_quota_snapshot(&mut account, &client, cookie.as_deref()).await;
     let updated = account.clone();
     upsert_account_record(account)?;
     logger::log_info(&format!(
-        "[Trae Refresh] 刷新完成: id={}, email={}",
+        "[Trae Refresh] Refresh completed: id={}, email={}",
         updated.id, updated.email
     ));
     Ok(updated)
@@ -2605,7 +2605,7 @@ async fn refresh_account_usage_only_async_once(
 ) -> Result<TraeAccount, String> {
     let existing = load_account(account_id).ok_or_else(|| "账号不存在".to_string())?;
     logger::log_info(&format!(
-        "[Trae Refresh] 开始仅额度刷新: id={}, email={}",
+        "[Trae Refresh] Starting quota-only refresh: id={}, email={}",
         existing.id, existing.email
     ));
 
@@ -2625,7 +2625,7 @@ async fn refresh_account_usage_only_async_once(
     let cookie = pick_cookie_from_account(&account);
     let routing_context = build_refresh_routing_context(&account);
     logger::log_info(&format!(
-        "[Trae Refresh] 仅额度刷新使用路由: id={}, host={}, login_region={}, store_region={}, ai_region={}",
+        "[Trae Refresh] Quota-only refresh using route: id={}, host={}, login_region={}, store_region={}, ai_region={}",
         account.id,
         routing_context.login_host,
         routing_context.login_region.as_deref().unwrap_or("-"),
@@ -2638,7 +2638,7 @@ async fn refresh_account_usage_only_async_once(
     let updated = account.clone();
     upsert_account_record(account)?;
     logger::log_info(&format!(
-        "[Trae Refresh] 仅额度刷新完成: id={}, email={}",
+        "[Trae Refresh] Quota-only refresh completed: id={}, email={}",
         updated.id, updated.email
     ));
     Ok(updated)
@@ -2664,7 +2664,7 @@ async fn refresh_accounts(
         let account_id = account.id.clone();
         if let Some(storage_path) = protection_map.get(account_id.as_str()) {
             logger::log_info(&format!(
-                "[Trae Refresh] 运行中实例账号走仅额度刷新: account_id={}, storage_path={}",
+                "[Trae Refresh] Running instance account using quota-only refresh: account_id={}, storage_path={}",
                 account_id,
                 storage_path
                     .as_ref()
@@ -2844,7 +2844,7 @@ pub async fn get_trae_checkin_status(
 
     if data.code != 0 {
         logger::log_warn(&format!(
-            "[Trae Checkin] 状态查询失败: account_id={}, {}",
+            "[Trae Checkin] Status query failed: account_id={}, {}",
             account_id,
             trae_checkin_code_message(data.code, &data.message)
         ));
@@ -2855,7 +2855,7 @@ pub async fn get_trae_checkin_status(
     }
 
     logger::log_info(&format!(
-        "[Trae Checkin] 状态查询完成: account_id={}, checked_in={}, credits={}, enable={}",
+        "[Trae Checkin] Status query completed: account_id={}, checked_in={}, credits={}, enable={}",
         account_id, data.checked_in, data.credits, data.enable
     ));
 
@@ -2902,7 +2902,7 @@ pub async fn claim_trae_checkin(
 
     if !status.is_success() {
         logger::log_warn(&format!(
-            "[Trae Checkin] 领取失败 (HTTP {}): account_id={}, body={}",
+            "[Trae Checkin] Claim failed (HTTP {}): account_id={}, body={}",
             status, account_id, body
         ));
         return Err(format!("签到领取失败 ({}): {}", status, body));
@@ -2914,7 +2914,7 @@ pub async fn claim_trae_checkin(
     // 9095：今日已签到，幂等成功；其余非 0 业务码按失败处理
     if claim_data.code != 0 && claim_data.code != 9095 {
         logger::log_warn(&format!(
-            "[Trae Checkin] 领取失败 (code={}): account_id={}, message={}",
+            "[Trae Checkin] Claim failed (code={}): account_id={}, message={}",
             claim_data.code, account_id, claim_data.message
         ));
         return Err(format!(
@@ -2924,7 +2924,7 @@ pub async fn claim_trae_checkin(
     }
 
     logger::log_info(&format!(
-        "[Trae Checkin] 领取完成: account_id={}, code={}, message={}",
+        "[Trae Checkin] Claim completed: account_id={}, code={}, message={}",
         account_id, claim_data.code, claim_data.message
     ));
 
@@ -2933,7 +2933,7 @@ pub async fn claim_trae_checkin(
         Ok(result) => (result, true),
         Err(err) => {
             logger::log_warn(&format!(
-                "[Trae Checkin] 领取后状态复查失败（不影响领取结果）: account_id={}, {}",
+                "[Trae Checkin] Post-claim status recheck failed (does not affect claim result): account_id={}, {}",
                 account_id, err
             ));
             (

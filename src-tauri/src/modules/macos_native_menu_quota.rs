@@ -280,7 +280,7 @@
                 };
 
                 if let Err(err) = tray.set_title(Some(plain_title)) {
-                    modules::logger::log_warn(&format!("[Tray] 同步菜单栏额度标题失败: {}", err));
+                    modules::logger::log_warn(&format!("[Tray] Failed to sync menu bar quota title: {}", err));
                 }
 
                 let status_item_ptr = tray

@@ -51,7 +51,7 @@ pub(super) fn schedule(app: &AppHandle, ids: impl IntoIterator<Item = String>) {
             .and_then(|result| result);
             if let Err(error) = result {
                 crate::modules::logger::log_warn(&format!(
-                    "[WakeupTasks] 唤醒后刷新配额失败: account_id={id}, error={error}"
+                    "[WakeupTasks] Failed to refresh quota after wakeup: account_id={id}, error={error}"
                 ));
             }
             tokio::task::yield_now().await;

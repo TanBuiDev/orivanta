@@ -457,7 +457,7 @@ fn mock_reset_credits_payload() -> Option<serde_json::Value> {
             match serde_json::from_str(trimmed) {
                 Ok(payload) => return Some(payload),
                 Err(error) => {
-                    logger::log_warn(&format!("Codex reset credit mock JSON 解析失败: {}", error))
+                    logger::log_warn(&format!("Codex reset credit mock JSON parse failed: {}", error))
                 }
             }
         }
@@ -796,7 +796,7 @@ async fn fetch_subscription_account_check(
     let body_len = body.len();
 
     logger::log_info(&format!(
-        "Codex 订阅账号信息响应: url={}, status={}, request-id={}, x-request-id={}, cf-ray={}, body_len={}",
+        "Codex subscription account info response: url={}, status={}, request-id={}, x-request-id={}, cf-ray={}, body_len={}",
         SUBSCRIPTION_ACCOUNTS_CHECK_URL,
         status,
         get_header_value(&headers, "request-id"),
@@ -848,7 +848,7 @@ async fn fetch_subscriptions_snapshot(
     let body_len = body.len();
 
     logger::log_info(&format!(
-        "Codex 订阅信息响应: url={}, status={}, request-id={}, x-request-id={}, cf-ray={}, body_len={}",
+        "Codex subscription info response: url={}, status={}, request-id={}, x-request-id={}, cf-ray={}, body_len={}",
         SUBSCRIPTIONS_URL,
         status,
         get_header_value(&headers, "request-id"),
@@ -951,7 +951,7 @@ fn apply_subscription_snapshot(account: &mut CodexAccount, snapshot: Subscriptio
 
 async fn refresh_account_tokens(account: &mut CodexAccount, reason: &str) -> Result<(), String> {
     logger::log_info(&format!(
-        "Codex 账号 {} 触发强制 Token 刷新: {}",
+        "Codex account {} triggered forced Token refresh: {}",
         account.email, reason
     ));
 
@@ -971,7 +971,7 @@ pub async fn fetch_quota(account: &CodexAccount) -> Result<FetchQuotaResult, Str
     });
 
     logger::log_info(&format!(
-        "Codex 配额请求: {} (account_id: {:?})",
+        "Codex quota request: {} (account_id: {:?})",
         USAGE_URL, account_id
     ));
     crate::modules::codex_auth_diagnostic::log_event(
@@ -996,7 +996,7 @@ pub async fn fetch_quota(account: &CodexAccount) -> Result<FetchQuotaResult, Str
     let body_len = body.len();
 
     logger::log_info(&format!(
-        "Codex 配额响应元信息: url={}, status={}, request-id={}, x-request-id={}, cf-ray={}, body_len={}",
+        "Codex quota response metadata: url={}, status={}, request-id={}, x-request-id={}, cf-ray={}, body_len={}",
         USAGE_URL, status, request_id, x_request_id, cf_ray, body_len
     ));
 
@@ -1024,7 +1024,7 @@ pub async fn fetch_quota(account: &CodexAccount) -> Result<FetchQuotaResult, Str
         );
 
         logger::log_error(&format!(
-            "Codex 配额接口返回非成功状态: url={}, status={}, request-id={}, x-request-id={}, cf-ray={}, detail_code={:?}, body_len={}, body={}",
+            "Codex quota endpoint returned non-success status: url={}, status={}, request-id={}, x-request-id={}, cf-ray={}, detail_code={:?}, body_len={}, body={}",
             USAGE_URL,
             status,
             request_id,
@@ -1519,7 +1519,7 @@ async fn send_codex_api_request_with_agent_auth_base_url(
 
 pub(crate) async fn fetch_reset_credits(account: &CodexAccount) -> Result<CodexResetCreditsSnapshot, String> {
     if let Some(payload) = mock_reset_credits_payload() {
-        logger::log_info("Codex reset credit 查询使用显式 mock JSON");
+        logger::log_info("Codex reset credit query using explicit mock JSON");
         return Ok(parse_reset_credits_snapshot(payload));
     }
 
@@ -1531,7 +1531,7 @@ pub(crate) async fn fetch_reset_credits(account: &CodexAccount) -> Result<CodexR
     let body = response.body;
 
     logger::log_info(&format!(
-        "Codex 主动重置次数明细响应: url={}, status={}, request-id={}, x-request-id={}, cf-ray={}, body_len={}",
+        "Codex active reset count detail response: url={}, status={}, request-id={}, x-request-id={}, cf-ray={}, body_len={}",
         RESET_CREDITS_URL,
         status,
         get_header_value(&headers, "request-id"),
@@ -1668,7 +1668,7 @@ async fn post_reset_credit_once(
     let body = response.body;
 
     logger::log_info(&format!(
-        "Codex 主动重置响应: url={}, status={}, request-id={}, x-request-id={}, cf-ray={}, body_len={}",
+        "Codex active reset response: url={}, status={}, request-id={}, x-request-id={}, cf-ray={}, body_len={}",
         RESET_CREDITS_CONSUME_URL,
         status,
         get_header_value(&headers, "request-id"),
@@ -1710,7 +1710,7 @@ pub(crate) async fn consume_reset_credit_with_request_id(
     }
     if mock_reset_credits_payload().is_some() {
         logger::log_info(&format!(
-            "Codex 主动重置使用显式 mock JSON 空操作: account_id={}",
+            "Codex active reset using explicit mock JSON no-op: account_id={}",
             account_id
         ));
         return Ok(ResetCreditConsumeResponse {
@@ -1750,7 +1750,7 @@ fn sync_subscription_from_token(
         let old_plan = account.plan_type.clone();
         if account.plan_type.as_deref() != Some(new_plan) {
             logger::log_info(&format!(
-                "Codex 账号 {} 订阅标识已更新: {:?} -> {:?}",
+                "Codex account {} subscription tier updated: {:?} -> {:?}",
                 account.email, old_plan, plan_type
             ));
             account.plan_type = plan_type;
@@ -1771,7 +1771,7 @@ fn sync_subscription_from_token(
             &account.plan_type,
             &account.subscription_active_until,
         ) {
-            logger::log_warn(&format!("更新索引 plan_type 失败: {}", e));
+            logger::log_warn(&format!("Failed to update index plan_type: {}", e));
         }
     }
 }
@@ -1805,7 +1805,7 @@ async fn refresh_account_quota_once(
         Err(error) => {
             if codex_account::is_refresh_ownership_deferred_error(&error) {
                 logger::log_warn(&format!(
-                    "Codex 额度查询暂缓 Token 轮换，保留已有额度: account_id={}, reason={}",
+                    "Codex quota query deferred Token rotation, keeping existing quota: account_id={}, reason={}",
                     account_id, error
                 ));
                 if let Some(existing_quota) =
@@ -1819,7 +1819,7 @@ async fn refresh_account_quota_once(
                 if write_quota_error(&mut stored_account, error.clone()) {
                     if let Err(save_error) = codex_account::save_account_preserving_egress_proxy(&stored_account) {
                         logger::log_warn(&format!(
-                            "准备 Codex 账号失败后写入配额错误失败: {}",
+                            "Failed to write quota error after preparing Codex account failed: {}",
                             save_error
                         ));
                     }
@@ -1838,7 +1838,7 @@ async fn refresh_account_quota_once(
                 Err(e) => {
                     if write_quota_error(&mut account, e.clone()) {
                         if let Err(save_err) = codex_account::save_account_preserving_egress_proxy(&account) {
-                            logger::log_warn(&format!("写入 Cockpit Api 配额错误失败: {}", save_err));
+                            logger::log_warn(&format!("Failed to write Cockpit Api quota error: {}", save_err));
                         }
                     }
                     return Err(e);
@@ -1888,18 +1888,18 @@ async fn refresh_account_quota_once(
     if crate::modules::codex_oauth::is_token_expired(&account.tokens.access_token) {
         match refresh_account_tokens(&mut account, "Token 已过期").await {
             Ok(()) => {
-                logger::log_info(&format!("账号 {} 的 Token 刷新成功", account.email));
+                logger::log_info(&format!("Token refresh succeeded for account {}", account.email));
 
                 sync_subscription_expiry_from_current_id_token(&mut account);
 
                 codex_account::save_account_preserving_egress_proxy(&account)?;
             }
             Err(e) => {
-                logger::log_error(&format!("账号 {} Token 刷新失败: {}", account.email, e));
+                logger::log_error(&format!("Token refresh failed for account {}: {}", account.email, e));
                 let message = e;
                 if write_quota_error(&mut account, message.clone()) {
                     if let Err(save_err) = codex_account::save_account_preserving_egress_proxy(&account) {
-                        logger::log_warn(&format!("写入 Codex 配额错误失败: {}", save_err));
+                        logger::log_warn(&format!("Failed to write Codex quota error: {}", save_err));
                     }
                 }
                 return Err(message);
@@ -2051,7 +2051,7 @@ pub async fn refresh_freshly_authorized_account_quota(
                     if write_quota_error(&mut latest, error.clone()) {
                         if let Err(save_error) = codex_account::save_account_preserving_egress_proxy(&latest) {
                             logger::log_warn(&format!(
-                                "写入 OAuth 授权后配额错误失败: account_id={}, error={}",
+                                "Failed to write post-OAuth-authorization quota error: account_id={}, error={}",
                                 account_id, save_error
                             ));
                         }
@@ -2135,7 +2135,7 @@ pub(crate) async fn query_and_save_subscription(
     .map_err(|error| error.to_string())?;
     if let Err(error) = result {
         if let Err(save_error) = saved {
-            logger::log_warn(&format!("写入订阅刷新状态失败: {save_error}"));
+            logger::log_warn(&format!("Failed to write subscription refresh status: {save_error}"));
         }
         return Err(error);
     }
@@ -2314,7 +2314,7 @@ async fn refresh_all_quotas_with_options(
             .map(|account_ids| account_ids.clone())
             .unwrap_or_else(|error| {
                 logger::log_warn(&format!(
-                    "[Codex配额] 无法确认运行中账号，自动刷新将跳过 OAuth 账号: {}",
+                    "[CodexQuota] Unable to confirm running account, auto-refresh will skip OAuth accounts: {}",
                     error
                 ));
                 codex_account::list_accounts()

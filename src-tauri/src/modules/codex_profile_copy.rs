@@ -324,7 +324,7 @@ fn copy_tree(
             *copied += 1;
             if last_progress.elapsed() >= Duration::from_secs(15) {
                 crate::modules::logger::log_info(&format!(
-                    "[Codex Instance] 复制完整实例已写入 {copied} 个文件"
+                    "[Codex Instance] Copied full instance, wrote {copied} files"
                 ));
                 *last_progress = Instant::now();
             }

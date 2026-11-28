@@ -174,11 +174,11 @@ fn repair_account_index_from_details(reason: &str) -> Option<CodebuddyAccountInd
     index.accounts = accounts.iter().map(|account| account.summary()).collect();
 
     if let Err(error) = save_account_index(&index) {
-        logger::log_warn(&format!("[Codebuddy Account] 保存恢复索引失败: reason={reason}, error={error}"));
+        logger::log_warn(&format!("[Codebuddy Account] Failed to save recovered index: reason={reason}, error={error}"));
         return None;
     }
     logger::log_info(&format!(
-        "[Codebuddy Account] 已恢复账号索引: reason={reason}, accounts={}",
+        "[Codebuddy Account] Recovered account index: reason={reason}, accounts={}",
         index.accounts.len()
     ));
     Some(index)
@@ -467,7 +467,7 @@ fn normalize_account_index(index: &mut CodebuddyAccountIndex) -> Vec<CodebuddyAc
             let _ = delete_account_file(id);
         }
         logger::log_warn(&format!(
-            "[CodeBuddy Account] 检测到重复账号并已合并: removed_ids={}",
+            "[CodeBuddy Account] Duplicate accounts detected and merged: removed_ids={}",
             removed_ids.join(",")
         ));
     }
@@ -483,7 +483,7 @@ pub fn list_accounts() -> Vec<CodebuddyAccount> {
     let accounts = normalize_account_index(&mut index);
     if had_index_accounts && accounts.is_empty() {
         logger::log_warn(
-            "[CodeBuddy CN Account] 账号索引中存在账号，但详情文件均无法读取，已跳过空索引写回",
+            "[CodeBuddy CN Account] Accounts exist in index, but none of the detail files could be read; skipped writing empty index",
         );
         return accounts;
     }
@@ -493,7 +493,7 @@ pub fn list_accounts() -> Vec<CodebuddyAccount> {
         .unwrap_or(true);
     if index_changed {
         if let Err(err) = save_account_index(&index) {
-            logger::log_warn(&format!("[CodeBuddy Account] 保存账号索引失败: {}", err));
+            logger::log_warn(&format!("[CodeBuddy Account] Failed to save account index: {}", err));
         }
     }
     accounts
@@ -513,7 +513,7 @@ pub fn list_accounts_checked() -> Result<Vec<CodebuddyAccount>, String> {
         .unwrap_or(true);
     if index_changed {
         if let Err(err) = save_account_index(&index) {
-            logger::log_warn(&format!("[CodeBuddy Account] 保存账号索引失败: {}", err));
+            logger::log_warn(&format!("[CodeBuddy Account] Failed to save account index: {}", err));
         }
     }
     Ok(accounts)
@@ -659,7 +659,7 @@ pub fn upsert_account(payload: CodebuddyOAuthCompletePayload) -> Result<Codebudd
     save_account_index(&index)?;
 
     logger::log_info(&format!(
-        "CodeBuddy 账号已保存: id={}, email={}",
+        "CodeBuddy account saved: id={}, email={}",
         account.id, account.email
     ));
     Ok(account)
@@ -669,7 +669,7 @@ async fn refresh_account_token_once(account_id: &str) -> Result<CodebuddyAccount
     let started_at = Instant::now();
     let mut account = load_account(account_id).ok_or_else(|| "账号不存在".to_string())?;
     logger::log_info(&format!(
-        "[CodeBuddy Refresh] 开始刷新账号: id={}, email={}",
+        "[CodeBuddy Refresh] Starting account refresh: id={}, email={}",
         account.id, account.email
     ));
 
@@ -698,7 +698,7 @@ async fn refresh_account_token_once(account_id: &str) -> Result<CodebuddyAccount
     let updated = account.clone();
     upsert_account_record(account)?;
     logger::log_info(&format!(
-        "[CodeBuddy Refresh] 刷新完成: id={}, email={}, elapsed={}ms",
+        "[CodeBuddy Refresh] Refresh complete: id={}, email={}, elapsed={}ms",
         updated.id,
         updated.email,
         started_at.elapsed().as_millis()
@@ -1453,13 +1453,13 @@ pub fn sync_accounts_to_workbuddy() -> Result<usize, String> {
             Ok(_) => {
                 synced_count += 1;
                 logger::log_info(&format!(
-                    "[CodeBuddy CN -> WorkBuddy] 同步账号成功: email={}",
+                    "[CodeBuddy CN -> WorkBuddy] Account sync succeeded: email={}",
                     cn_account.email
                 ));
             }
             Err(e) => {
                 logger::log_warn(&format!(
-                    "[CodeBuddy CN -> WorkBuddy] 同步账号失败: email={}, error={}",
+                    "[CodeBuddy CN -> WorkBuddy] Account sync failed: email={}, error={}",
                     cn_account.email, e
                 ));
             }

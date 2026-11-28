@@ -157,13 +157,13 @@ fn write_pending_cleanup_entries(entries: &[PendingCleanupEntry]) {
         Ok(serialized) => {
             if let Err(error) = fs::write(&path, serialized) {
                 logger::log_warn(&format!(
-                    "[Codex临时登录] 写入待清理清单失败: path={}, error={}",
+                    "[CodexTempLogin] Failed to write pending cleanup manifest: path={}, error={}",
                     path.display(),
                     error
                 ));
             }
         }
-        Err(error) => logger::log_warn(&format!("[Codex临时登录] 序列化待清理清单失败: {}", error)),
+        Err(error) => logger::log_warn(&format!("[CodexTempLogin] Failed to serialize pending cleanup manifest: {}", error)),
     }
 }
 
@@ -203,7 +203,7 @@ fn emit_progress(
     });
     if let Err(err) = app.emit(PROGRESS_EVENT, payload) {
         logger::log_warn(&format!(
-            "[Codex临时登录] 进度事件发送失败: session_id={}, phase={}, error={}",
+            "[CodexTempLogin] Failed to emit progress event: session_id={}, phase={}, error={}",
             session_id, phase, err
         ));
     }
@@ -255,7 +255,7 @@ pub fn start(app: AppHandle) -> Result<CodexTempLoginSession, String> {
     });
 
     logger::log_info(&format!(
-        "[Codex临时登录] 会话已开始: session_id={}, profile_dir={}",
+        "[CodexTempLogin] Session started: session_id={}, profile_dir={}",
         session_id,
         profile_dir.display()
     ));
@@ -276,7 +276,7 @@ pub fn cancel(session_id: &str) -> Result<(), String> {
     }
     session.cancel.store(true, Ordering::SeqCst);
     logger::log_info(&format!(
-        "[Codex临时登录] 收到取消请求: session_id={}",
+        "[CodexTempLogin] Cancellation requested: session_id={}",
         session_id
     ));
     Ok(())
@@ -433,7 +433,7 @@ async fn run_session(app: AppHandle, session_id: String, recover: bool) {
                 cleanup_warning.as_deref(),
             );
             logger::log_info(&format!(
-                "[Codex临时登录] 已导入账号: session_id={}, account_id={}, email={}",
+                "[CodexTempLogin] Account imported: session_id={}, account_id={}, email={}",
                 session_id, account.id, account.email
             ));
             // 额度/资料刷新放在后台，不阻塞登录结果回传。
@@ -456,14 +456,14 @@ async fn run_session(app: AppHandle, session_id: String, recover: bool) {
                 cleanup_warning.as_deref(),
             );
             logger::log_info(&format!(
-                "[Codex临时登录] 已取消: session_id={}",
+                "[CodexTempLogin] Cancelled: session_id={}",
                 session_id
             ));
         }
         SessionOutcome::Failed(error) => {
             emit_progress(&app, &session_id, "failed", 100, None, Some(error.as_str()));
             logger::log_warn(&format!(
-                "[Codex临时登录] 登录失败: session_id={}, error={}",
+                "[CodexTempLogin] Login failed: session_id={}, error={}",
                 session_id, error
             ));
         }
@@ -531,7 +531,7 @@ async fn run_session_flow(app: &AppHandle, session_id: &str) -> SessionOutcome {
         Err(error) => return SessionOutcome::Failed(error),
     };
     logger::log_info(&format!(
-        "[Codex临时登录] 官方客户端已启动（官方原生登录）: session_id={}, pid={}",
+        "[CodexTempLogin] Official client launched (native login): session_id={}, pid={}",
         session_id, client_pid
     ));
     emit_progress(app, session_id, "waiting-login", 24, None, None);
@@ -883,13 +883,13 @@ fn log_cleanup_report(report: CodexTempLoginCleanupReport) {
         return;
     }
     logger::log_info(&format!(
-        "[Codex临时登录] 残留巡检完成: removed={}, failed={}",
+        "[CodexTempLogin] Residual cleanup sweep finished: removed={}, failed={}",
         report.removed.len(),
         report.failed.len()
     ));
     for failure in report.failed {
         logger::log_warn(&format!(
-            "[Codex临时登录] 残留清理失败: path={}, error={}",
+            "[CodexTempLogin] Residual cleanup failed: path={}, error={}",
             failure.path, failure.error
         ));
     }
@@ -900,7 +900,7 @@ pub fn ensure_cleanup_loop_started() {
     if CLEANUP_LOOP_STARTED.swap(true, Ordering::SeqCst) {
         return;
     }
-    logger::log_info("[Codex临时登录] 残留清理巡检已启动");
+    logger::log_info("[CodexTempLogin] Residual cleanup sweep started");
     tauri::async_runtime::spawn(async move {
         tokio::time::sleep(CLEANUP_STARTUP_DELAY).await;
         loop {
@@ -910,7 +910,7 @@ pub fn ensure_cleanup_loop_started() {
             match tauri::async_runtime::spawn_blocking(cleanup_stale_sessions).await {
                 Ok(report) => log_cleanup_report(report),
                 Err(error) => {
-                    logger::log_warn(&format!("[Codex临时登录] 残留巡检任务执行失败: {}", error))
+                    logger::log_warn(&format!("[CodexTempLogin] Residual cleanup sweep task failed: {}", error))
                 }
             }
             tokio::time::sleep(CLEANUP_SWEEP_INTERVAL).await;

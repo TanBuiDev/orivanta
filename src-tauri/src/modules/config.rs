@@ -1609,13 +1609,13 @@ fn restore_inherited_proxy_env() {
 
     if restored_keys.is_empty() {
         crate::modules::logger::log_info(
-            "[Proxy] 应用内未启用全局代理，已恢复启动时继承环境（未携带代理变量）",
+            "[Proxy] Global proxy disabled in app, restored startup inherited environment (no proxy variables)",
         );
         return;
     }
 
     crate::modules::logger::log_info(&format!(
-        "[Proxy] 应用内未启用全局代理，已恢复启动时继承环境 keys={}",
+        "[Proxy] Global proxy disabled in app, restored startup inherited environment keys={}",
         restored_keys.join(",")
     ));
 }
@@ -1639,7 +1639,7 @@ pub fn sync_global_proxy_env(config: &UserConfig) {
     }
 
     crate::modules::logger::log_info(&format!(
-        "[Proxy] 应用内全局代理环境已同步 keys={}",
+        "[Proxy] Synced in-app global proxy environment keys={}",
         applied_keys.join(",")
     ));
 }
@@ -1706,18 +1706,18 @@ pub fn load_user_config() -> Result<UserConfig, String> {
         Err(error) => {
             match crate::modules::atomic_write::quarantine_file(&config_path, "invalid-json") {
                 Ok(Some(backup_path)) => crate::modules::logger::log_warn(&format!(
-                    "配置文件解析失败，已隔离并使用默认配置: path={}, backup={}, error={}",
+                    "Failed to parse config file, quarantined and using default config: path={}, backup={}, error={}",
                     config_path.display(),
                     backup_path.display(),
                     error
                 )),
                 Ok(None) => crate::modules::logger::log_warn(&format!(
-                    "配置文件解析失败，文件已不存在，使用默认配置: path={}, error={}",
+                    "Failed to parse config file, file no longer exists, using default config: path={}, error={}",
                     config_path.display(),
                     error
                 )),
                 Err(backup_error) => crate::modules::logger::log_warn(&format!(
-                    "配置文件解析失败，隔离失败，使用默认配置: path={}, parse_error={}, backup_error={}",
+                    "Failed to parse config file, quarantine failed, using default config: path={}, parse_error={}, backup_error={}",
                     config_path.display(),
                     error,
                     backup_error
@@ -2476,18 +2476,18 @@ pub fn load_user_config() -> Result<UserConfig, String> {
         Err(error) => {
             match crate::modules::atomic_write::quarantine_file(&config_path, "invalid-shape") {
                 Ok(Some(backup_path)) => crate::modules::logger::log_warn(&format!(
-                    "配置文件结构无效，已隔离并使用默认配置: path={}, backup={}, error={}",
+                    "Invalid config file structure, quarantined and using default config: path={}, backup={}, error={}",
                     config_path.display(),
                     backup_path.display(),
                     error
                 )),
                 Ok(None) => crate::modules::logger::log_warn(&format!(
-                    "配置文件结构无效，文件已不存在，使用默认配置: path={}, error={}",
+                    "Invalid config file structure, file no longer exists, using default config: path={}, error={}",
                     config_path.display(),
                     error
                 )),
                 Err(backup_error) => crate::modules::logger::log_warn(&format!(
-                    "配置文件结构无效，隔离失败，使用默认配置: path={}, parse_error={}, backup_error={}",
+                    "Invalid config file structure, quarantine failed, using default config: path={}, parse_error={}, backup_error={}",
                     config_path.display(),
                     error,
                     backup_error
@@ -2529,7 +2529,7 @@ pub fn load_user_config() -> Result<UserConfig, String> {
     if startup_minimized_migrated {
         if let Err(error) = persist_user_config(&config) {
             crate::modules::logger::log_warn(&format!(
-                "关闭启动后自动最小化失败，已在本次运行生效，下次启动将重试: {}",
+                "Failed to disable minimize-on-launch, applied for current session and will retry on next launch: {}",
                 error
             ));
         }
@@ -2644,7 +2644,7 @@ fn finish_user_config_update(config: &UserConfig) {
     sync_global_proxy_env(config);
 
     crate::modules::logger::log_info(&format!(
-        "[Config] 用户配置已保存: ws_enabled={}, ws_port={}, report_enabled={}, report_port={}",
+        "[Config] User config saved: ws_enabled={}, ws_port={}, report_enabled={}, report_port={}",
         config.ws_enabled, config.ws_port, config.report_enabled, config.report_port
     ));
 }
@@ -2673,7 +2673,7 @@ pub(crate) fn persist_codex_native_predictions_default() {
     // Reuse the settings transaction so a concurrent user change is preserved.
     if let Err(error) = patch_user_config(|_| Ok(())) {
         crate::modules::logger::log_warn(&format!(
-            "[Config] 保存 Codex 下一步预测默认值失败，下次启动将重试: {error}"
+            "[Config] Failed to save Codex next-step prediction defaults, will retry on next launch: {error}"
         ));
     }
 }
@@ -2765,7 +2765,7 @@ pub fn save_server_status(status: &ServerStatus) -> Result<(), String> {
         .map_err(|e| format!("写入状态文件失败: {}", e))?;
 
     crate::modules::logger::log_info(&format!(
-        "[Config] 服务状态已保存: ws_port={}, pid={}",
+        "[Config] Service state saved: ws_port={}, pid={}",
         status.ws_port, status.pid
     ));
 

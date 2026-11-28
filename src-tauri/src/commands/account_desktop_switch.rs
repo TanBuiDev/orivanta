@@ -27,7 +27,7 @@ pub(crate) async fn switch_account_desktop(
         modules::account::ensure_antigravity_proxy_no_restart_switch(&account_id).await?;
     }
     modules::logger::log_info(&format!(
-        "[Antigravity] 开始桌面切号: account_id={}, launch={}",
+        "[Antigravity] Starting desktop account switch: account_id={}, launch={}",
         account_id, launch_on_switch
     ));
     let account = tokio::time::timeout(
@@ -83,7 +83,7 @@ pub(crate) async fn switch_account_desktop(
                 ) {
                     // Preserve the UI's existing best-effort binding behavior.
                     modules::logger::log_warn(&format!(
-                        "更新 Antigravity 默认实例绑定账号失败: {error}"
+                        "Failed to update Antigravity default instance bound account: {error}"
                     ));
                 }
                 Ok(switched_account)
@@ -101,7 +101,7 @@ pub(crate) async fn switch_account_desktop(
                     modules::antigravity_legacy_instance::update_default_pid(Some(pid))
                 {
                     modules::logger::log_warn(&format!(
-                        "更新 Antigravity 默认实例 PID 失败: {}",
+                        "Failed to update Antigravity default instance PID: {}",
                         error
                     ));
                 }

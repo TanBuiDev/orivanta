@@ -2286,13 +2286,13 @@ $pkgs |
         powershell_output_with_timeout(&["-Command", script], WINDOWS_PROCESS_PROBE_TIMEOUT)
     else {
         crate::modules::logger::log_warn(
-            "[Path Detect] 读取商店包注册信息失败（PowerShell 调用失败）",
+            "[Path Detect] Failed to read Store package registration info (PowerShell call failed)",
         );
         return packages;
     };
     if !output.status.success() {
         crate::modules::logger::log_warn(&format!(
-            "[Path Detect] 读取商店包注册信息失败: status={}, stderr={}",
+            "[Path Detect] Failed to read Store package registration info: status={}, stderr={}",
             output.status,
             String::from_utf8_lossy(&output.stderr).trim()
         ));
@@ -2337,7 +2337,7 @@ fn detect_codex_store_gui_exe() -> Option<std::path::PathBuf> {
             return Some(exe);
         }
         crate::modules::logger::log_warn(&format!(
-            "[Path Detect] 商店包 {} 的安装目录里没有可用的 ChatGPT.exe: {}",
+            "[Path Detect] No usable ChatGPT.exe found in Store package {} install directory: {}",
             package.family_name,
             package.install_location.to_string_lossy()
         ));
@@ -3042,7 +3042,7 @@ fn resolve_codex_launch_path() -> Result<std::path::PathBuf, String> {
             return Ok(path.to_path_buf());
         }
         crate::modules::logger::log_warn(&format!(
-            "[Codex Start] 配置路径已失效或不是桌面主程序，准备重新探测: {}",
+            "[Codex Start] Configured path is invalid or not the desktop main executable, re-detecting: {}",
             path.to_string_lossy()
         ));
     }
@@ -3050,7 +3050,7 @@ fn resolve_codex_launch_path() -> Result<std::path::PathBuf, String> {
     if let Some(detected) = detect_codex_store_gui_exe() {
         update_app_path_in_config("codex", &detected, &configured);
         crate::modules::logger::log_info(&format!(
-            "[Codex Start] 已自动探测并写回 Codex 启动路径: {}",
+            "[Codex Start] Auto-detected and saved Codex launch path: {}",
             detected.to_string_lossy()
         ));
         return Ok(detected);

@@ -1352,7 +1352,7 @@ pub fn detect_and_save_claude_launch_path(force: bool) -> Option<String> {
                 }
                 Ok(())
             }) {
-                modules::logger::log_warn(&format!("保存 Claude 启动路径失败（已忽略）: {}", err));
+                modules::logger::log_warn(&format!("Failed to save Claude launch path (ignored): {}", err));
             }
         }
         Some(normalized)
@@ -1418,7 +1418,7 @@ fn resolve_expected_claude_launch_path_for_match() -> Option<String> {
         Ok(path) => path,
         Err(err) => {
             modules::logger::log_warn(&format!(
-                "[Claude Resolve] 启动路径未配置或无效，跳过 PID 匹配: {}",
+                "[Claude Resolve] Launch path not configured or invalid, skipping PID matching: {}",
                 err
             ));
             return None;
@@ -1426,7 +1426,7 @@ fn resolve_expected_claude_launch_path_for_match() -> Option<String> {
     };
     let normalized = normalize_path_for_compare(launch_path.to_string_lossy().as_ref());
     if normalized.is_empty() {
-        modules::logger::log_warn("[Claude Resolve] 启动路径为空，跳过 PID 匹配");
+        modules::logger::log_warn("[Claude Resolve] Launch path is empty, skipping PID matching");
         return None;
     }
     Some(normalized)
@@ -1662,7 +1662,7 @@ pub fn resolve_claude_pid_from_entries(
         if modules::process::is_pid_running(pid) {
             let target_label = target.as_deref().unwrap_or("<default>");
             modules::logger::log_warn(&format!(
-                "[Claude Resolve] 忽略不匹配的 last_pid={}，target={}，matched_pids={}",
+                "[Claude Resolve] Ignoring mismatched last_pid={}, target={}, matched_pids={}",
                 pid,
                 modules::process::summarize_text_for_process_log(target_label, 96),
                 modules::process::summarize_pid_list_for_log(&matches)
@@ -1856,7 +1856,7 @@ fn spawn_claude_macos_open(
 
     let pid =
         spawn_command_with_trace(&mut cmd).map_err(|e| format!("启动 Claude 失败: {}", e))?;
-    modules::logger::log_info("Claude 启动命令已发送（open -n -a）");
+    modules::logger::log_info("Claude launch command sent (open -n -a)");
     let probe_started = std::time::Instant::now();
     let timeout = std::time::Duration::from_secs(6);
     while probe_started.elapsed() < timeout {
@@ -1866,7 +1866,7 @@ fn spawn_claude_macos_open(
         std::thread::sleep(std::time::Duration::from_millis(200));
     }
     modules::logger::log_warn(&format!(
-        "[Claude Start] 启动后 6s 内未匹配到实例 PID，回退 open pid={}",
+        "[Claude Start] No instance PID matched within 6s after launch, falling back to open pid={}",
         pid
     ));
     Ok(pid)

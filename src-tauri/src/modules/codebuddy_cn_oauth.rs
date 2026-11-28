@@ -177,7 +177,7 @@ async fn start_login_with_platform(platform: &str) -> Result<CodebuddyOAuthStart
         CODEBUDDY_API_ENDPOINT, CODEBUDDY_API_PREFIX, platform
     );
 
-    logger::log_info(&format!("[CodeBuddy OAuth] 请求 auth/state: {}", url));
+    logger::log_info(&format!("[CodeBuddy OAuth] Requesting auth/state: {}", url));
 
     let resp = client
         .post(&url)
@@ -255,7 +255,7 @@ async fn start_login_with_platform(platform: &str) -> Result<CodebuddyOAuthStart
     }
 
     logger::log_info(&format!(
-        "[CodeBuddy OAuth] 登录已启动: login_id={}, state={}",
+        "[CodeBuddy OAuth] Login started: login_id={}, state={}",
         login_id, state
     ));
 
@@ -326,7 +326,7 @@ pub async fn complete_login(login_id: &str) -> Result<CodebuddyOAuthCompletePayl
                                 .to_string();
 
                             if !access_token.is_empty() {
-                                logger::log_info("[CodeBuddy OAuth] 获取 token 成功");
+                                logger::log_info("[CodeBuddy OAuth] Obtained token successfully");
 
                                 let refresh_token = data
                                     .get("refreshToken")
@@ -368,7 +368,7 @@ pub async fn complete_login(login_id: &str) -> Result<CodebuddyOAuthCompletePayl
                                     Ok(info) => info,
                                     Err(e) => {
                                         logger::log_warn(&format!(
-                                            "[CodeBuddy OAuth] 获取账号信息失败: {}",
+                                            "[CodeBuddy OAuth] Failed to fetch account info: {}",
                                             e
                                         ));
                                         (None, None, String::new(), None, None, None)
@@ -407,7 +407,7 @@ pub async fn complete_login(login_id: &str) -> Result<CodebuddyOAuthCompletePayl
                 }
             }
             Err(e) => {
-                logger::log_warn(&format!("[CodeBuddy OAuth] 轮询 token 请求失败: {}", e));
+                logger::log_warn(&format!("[CodeBuddy OAuth] Token polling request failed: {}", e));
             }
         }
 
@@ -999,7 +999,7 @@ async fn refresh_payload_for_account_inner(
             }
             Err(e) => {
                 logger::log_warn(&format!(
-                    "[CodeBuddy] Token 刷新失败，将使用现有 token 查询配额: {}",
+                    "[CodeBuddy] Token refresh failed, using existing token to query quota: {}",
                     e
                 ));
             }
@@ -1034,7 +1034,7 @@ async fn refresh_payload_for_account_inner(
 
     let mut quota_refresh_error: Option<String> = None;
     logger::log_info(&format!(
-        "[CodeBuddy][IDE Token] 尝试刷新 user_resource: has_uid={}, has_enterprise_id={}, has_domain={}",
+        "[CodeBuddy][IDE Token] Attempting to refresh user_resource: has_uid={}, has_enterprise_id={}, has_domain={}",
         resolved_uid.is_some(),
         resolved_enterprise_id.is_some(),
         new_domain.is_some()
@@ -1048,12 +1048,12 @@ async fn refresh_payload_for_account_inner(
     .await
     {
         Ok(payload) => {
-            logger::log_info("[CodeBuddy][IDE Token] 刷新额度成功");
+            logger::log_info("[CodeBuddy][IDE Token] Quota refreshed successfully");
             Some(payload)
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[CodeBuddy][IDE Token] 刷新 user_resource 失败: {}",
+                "[CodeBuddy][IDE Token] Failed to refresh user_resource: {}",
                 err
             ));
             quota_refresh_error = Some(err.clone());

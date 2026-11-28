@@ -561,11 +561,11 @@ fn repair_account_index_from_details(reason: &str) -> Option<TraeAccountIndex> {
     index.accounts = accounts.iter().map(|account| account.summary()).collect();
 
     if let Err(error) = save_account_index(&index) {
-        logger::log_warn(&format!("[Trae Account] 保存恢复索引失败: reason={reason}, error={error}"));
+        logger::log_warn(&format!("[Trae Account] Failed to save recovery index: reason={reason}, error={error}"));
         return None;
     }
     logger::log_info(&format!(
-        "[Trae Account] 已恢复账号索引: reason={reason}, accounts={}",
+        "[Trae Account] Recovered account index: reason={reason}, accounts={}",
         index.accounts.len()
     ));
     Some(index)
@@ -1490,7 +1490,7 @@ pub fn upsert_account(payload: TraeImportPayload) -> Result<TraeAccount, String>
     save_account_index(&index)?;
 
     logger::log_info(&format!(
-        "[Trae Account] 账号已保存: id={}, email={}",
+        "[Trae Account] Account saved: id={}, email={}",
         account.id, account.email
     ));
     Ok(account)

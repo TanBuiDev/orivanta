@@ -45,7 +45,7 @@ pub async fn import_trae_from_local(
                 Ok(refreshed) => account = refreshed,
                 Err(err) => {
                     logger::log_warn(&format!(
-                        "[Trae Import] 本地导入后自动刷新配额失败: {}",
+                        "[Trae Import] Failed to auto-refresh quota after local import: {}",
                         err
                     ));
                 }
@@ -63,7 +63,7 @@ pub async fn trae_oauth_login_start(
 ) -> Result<TraeOAuthStartResponse, String> {
     let platform = trae_account::TraePlatformKind::parse(platform_id.as_deref())?;
     logger::log_info(&format!(
-        "[Trae OAuth] start 命令触发: platform={}",
+        "[Trae OAuth] start command triggered: platform={}",
         platform.provider_key()
     ));
     trae_oauth::start_login(platform).await
@@ -77,7 +77,7 @@ pub async fn trae_oauth_login_complete(
 ) -> Result<TraeAccount, String> {
     let platform = trae_account::TraePlatformKind::parse(platform_id.as_deref())?;
     logger::log_info(&format!(
-        "[Trae OAuth] complete 命令触发: platform={}, login_id={}",
+        "[Trae OAuth] complete command triggered: platform={}, login_id={}",
         platform.provider_key(),
         login_id
     ));
@@ -88,7 +88,7 @@ pub async fn trae_oauth_login_complete(
     match trae_account::refresh_account_async(account.id.as_str()).await {
         Ok(refreshed) => account = refreshed,
         Err(err) => {
-            logger::log_warn(&format!("[Trae OAuth] 登录后自动刷新配额失败: {}", err));
+            logger::log_warn(&format!("[Trae OAuth] Failed to auto-refresh quota after login: {}", err));
         }
     }
 
@@ -103,7 +103,7 @@ pub fn trae_oauth_login_cancel(
 ) -> Result<(), String> {
     let platform = trae_account::TraePlatformKind::parse(platform_id.as_deref())?;
     logger::log_info(&format!(
-        "[Trae OAuth] cancel 命令触发: platform={}, login_id={}",
+        "[Trae OAuth] cancel command triggered: platform={}, login_id={}",
         platform.provider_key(),
         login_id.as_deref().unwrap_or("<none>")
     ));
@@ -129,7 +129,7 @@ pub fn export_trae_accounts(account_ids: Vec<String>) -> Result<String, String> 
 pub async fn refresh_trae_token(app: AppHandle, account_id: String) -> Result<TraeAccount, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Trae Command] 手动刷新账号开始: account_id={}",
+        "[Trae Command] Manual account refresh started: account_id={}",
         account_id
     ));
 
@@ -137,7 +137,7 @@ pub async fn refresh_trae_token(app: AppHandle, account_id: String) -> Result<Tr
         let protection_map = resolve_trae_refresh_protection_map(&accounts);
         if let Some(storage_path) = protection_map.get(account_id.as_str()) {
             logger::log_info(&format!(
-                "[Trae Command] 命中运行中实例账号，改为仅额度刷新: account_id={}, storage_path={}",
+                "[Trae Command] Running instance account matched, switching to quota-only refresh: account_id={}, storage_path={}",
                 account_id,
                 storage_path
                     .as_ref()
@@ -153,7 +153,7 @@ pub async fn refresh_trae_token(app: AppHandle, account_id: String) -> Result<Tr
                 Ok(account) => {
                     let _ = crate::modules::tray::update_tray_menu(&app);
                     logger::log_info(&format!(
-                        "[Trae Command] 仅额度刷新完成: account_id={}, email={}, elapsed={}ms",
+                        "[Trae Command] Quota-only refresh completed: account_id={}, email={}, elapsed={}ms",
                         account.id,
                         account.email,
                         started_at.elapsed().as_millis()
@@ -161,7 +161,7 @@ pub async fn refresh_trae_token(app: AppHandle, account_id: String) -> Result<Tr
                 }
                 Err(err) => {
                     logger::log_warn(&format!(
-                        "[Trae Command] 仅额度刷新失败: account_id={}, elapsed={}ms, error={}",
+                        "[Trae Command] Quota-only refresh failed: account_id={}, elapsed={}ms, error={}",
                         account_id,
                         started_at.elapsed().as_millis(),
                         err
@@ -176,7 +176,7 @@ pub async fn refresh_trae_token(app: AppHandle, account_id: String) -> Result<Tr
         Ok(account) => {
             let _ = crate::modules::tray::update_tray_menu(&app);
             logger::log_info(&format!(
-                "[Trae Command] 刷新完成: account_id={}, email={}, elapsed={}ms",
+                "[Trae Command] Refresh completed: account_id={}, email={}, elapsed={}ms",
                 account.id,
                 account.email,
                 started_at.elapsed().as_millis()
@@ -185,7 +185,7 @@ pub async fn refresh_trae_token(app: AppHandle, account_id: String) -> Result<Tr
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[Trae Command] 刷新失败: account_id={}, elapsed={}ms, error={}",
+                "[Trae Command] Refresh failed: account_id={}, elapsed={}ms, error={}",
                 account_id,
                 started_at.elapsed().as_millis(),
                 err
@@ -198,7 +198,7 @@ pub async fn refresh_trae_token(app: AppHandle, account_id: String) -> Result<Tr
 #[tauri::command]
 pub async fn refresh_all_trae_tokens(app: AppHandle) -> Result<i32, String> {
     let started_at = Instant::now();
-    logger::log_info("[Trae Command] 批量刷新开始");
+    logger::log_info("[Trae Command] Batch refresh started");
 
     let accounts = trae_account::list_accounts_checked()?;
     let protection_map = resolve_trae_refresh_protection_map(&accounts);
@@ -207,7 +207,7 @@ pub async fn refresh_all_trae_tokens(app: AppHandle) -> Result<i32, String> {
     for account in accounts {
         if let Some(storage_path) = protection_map.get(account.id.as_str()) {
             logger::log_info(&format!(
-                "[Trae Command] 批量刷新命中运行中实例账号，改为仅额度刷新: account_id={}, storage_path={}",
+                "[Trae Command] Batch refresh matched running instance account, switching to quota-only refresh: account_id={}, storage_path={}",
                 account.id,
                 storage_path
                     .as_ref()
@@ -225,7 +225,7 @@ pub async fn refresh_all_trae_tokens(app: AppHandle) -> Result<i32, String> {
                 }
                 Err(err) => {
                     logger::log_warn(&format!(
-                        "[Trae Command] 批量仅额度刷新失败: account_id={}, error={}",
+                        "[Trae Command] Batch quota-only refresh failed: account_id={}, error={}",
                         account.id, err
                     ));
                 }
@@ -239,7 +239,7 @@ pub async fn refresh_all_trae_tokens(app: AppHandle) -> Result<i32, String> {
             }
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Trae Command] 批量刷新失败: account_id={}, error={}",
+                    "[Trae Command] Batch refresh failed: account_id={}, error={}",
                     account.id, err
                 ));
             }
@@ -249,7 +249,7 @@ pub async fn refresh_all_trae_tokens(app: AppHandle) -> Result<i32, String> {
     let _ = crate::modules::tray::update_tray_menu(&app);
 
     logger::log_info(&format!(
-        "[Trae Command] 批量刷新完成: success={}, elapsed={}ms",
+        "[Trae Command] Batch refresh completed: success={}, elapsed={}ms",
         success_count,
         started_at.elapsed().as_millis()
     ));
@@ -345,14 +345,14 @@ pub async fn inject_trae_account(
     let platform_label = platform.display_name();
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Trae Switch] 开始切换账号: platform={}, account_id={}",
+        "[Trae Switch] Starting account switch: platform={}, account_id={}",
         platform_key, account_id
     ));
 
     let existing = trae_account::load_account(&account_id)
         .ok_or_else(|| format!("Trae account not found: {}", account_id))?;
     logger::log_info(&format!(
-        "[Trae Switch] 切号前刷新账号: account_id={}, email={}",
+        "[Trae Switch] Refreshing account before switch: account_id={}, email={}",
         existing.id, existing.email
     ));
     // Token refresh is best-effort on switch. Expired ExchangeToken must not block
@@ -363,7 +363,7 @@ pub async fn inject_trae_account(
             let protection_map = resolve_trae_refresh_protection_map(&accounts);
             if let Some(storage_path) = protection_map.get(account_id.as_str()) {
                 logger::log_info(&format!(
-                    "[Trae Switch] 切号前命中运行中账号保护，改为仅额度刷新: platform={}, account_id={}, storage_path={}",
+                    "[Trae Switch] Running account protection matched before switch, switching to quota-only refresh: platform={}, account_id={}, storage_path={}",
                     platform_key,
                     account_id,
                     storage_path
@@ -383,7 +383,7 @@ pub async fn inject_trae_account(
             Ok(account) => account,
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Trae Switch] 切号前刷新失败，继续用本地缓存注入并启动: platform={}, account_id={}, email={}, error={}",
+                    "[Trae Switch] Pre-switch refresh failed, continuing with local cache injection and launch: platform={}, account_id={}, email={}, error={}",
                     platform_key, existing.id, existing.email, err
                 ));
                 refresh_warning = Some(err);
@@ -394,7 +394,7 @@ pub async fn inject_trae_account(
 
     if let Err(err) = crate::modules::process::close_trae_platform_default(platform_key, 20) {
         logger::log_warn(&format!(
-            "[Trae Switch] 关闭 {} 旧进程失败，切号中止: {}",
+            "[Trae Switch] Failed to close old {} process, aborting switch: {}",
             platform_label, err
         ));
         return Err(format!(
@@ -416,7 +416,7 @@ pub async fn inject_trae_account(
             Some(false),
         ) {
             logger::log_warn(&format!(
-                "更新 {} 默认实例绑定账号失败: {}",
+                "Failed to update {} default instance bound account: {}",
                 platform_label, err
             ));
         }
@@ -433,7 +433,7 @@ pub async fn inject_trae_account(
                     || err.contains("启动 Trae 失败")
                     || (err.contains("启动 ") && err.contains("失败"))
                 {
-                    logger::log_warn(&format!("{} 默认实例启动失败: {}", platform_label, err));
+                    logger::log_warn(&format!("Failed to start {} default instance: {}", platform_label, err));
                     if err.starts_with("APP_PATH_MISSING_AFTER_SWITCH:") {
                         let _ = app.emit(
                             "app:path_missing",
@@ -463,7 +463,7 @@ pub async fn inject_trae_account(
 
     if let Some(err) = launch_warning {
         logger::log_warn(&format!(
-            "[Trae Switch] 切号完成但启动失败: platform={}, account_id={}, email={}, elapsed={}ms, error={}, refresh={:?}",
+            "[Trae Switch] Account switch completed but launch failed: platform={}, account_id={}, email={}, elapsed={}ms, error={}, refresh={:?}",
             platform_key,
             account.id,
             account.email,
@@ -479,7 +479,7 @@ pub async fn inject_trae_account(
         Ok(msg)
     } else {
         logger::log_info(&format!(
-            "[Trae Switch] 切号成功: platform={}, account_id={}, email={}, elapsed={}ms, refresh={:?}",
+            "[Trae Switch] Account switch succeeded: platform={}, account_id={}, email={}, elapsed={}ms, refresh={:?}",
             platform_key,
             account.id,
             account.email,

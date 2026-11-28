@@ -297,11 +297,11 @@ async fn cached_models(path: PathBuf) -> Option<Vec<String>> {
     match tokio::task::spawn_blocking(move || read_cached_models(&path)).await {
         Ok(Ok(models)) => models,
         Ok(Err(error)) => {
-            super::logger::log_warn(&format!("[Codex] 读取供应商模型缓存失败: {error}"));
+            super::logger::log_warn(&format!("[Codex] Failed to read provider model cache: {error}"));
             None
         }
         Err(error) => {
-            super::logger::log_warn(&format!("[Codex] 供应商模型缓存任务失败: {error}"));
+            super::logger::log_warn(&format!("[Codex] Provider model cache task failed: {error}"));
             None
         }
     }
@@ -341,14 +341,14 @@ fn refresh(source: Source, fingerprint: String, path: PathBuf) -> RefreshReceive
                 {
                     Ok(Ok(())) => {}
                     Ok(Err(error)) => {
-                        super::logger::log_warn(&format!("[Codex] 保存供应商模型缓存失败: {error}"))
+                        super::logger::log_warn(&format!("[Codex] Failed to save provider model cache: {error}"))
                     }
                     Err(error) => {
-                        super::logger::log_warn(&format!("[Codex] 供应商模型缓存任务失败: {error}"))
+                        super::logger::log_warn(&format!("[Codex] Provider model cache task failed: {error}"))
                     }
                 }
             }
-            Err(error) => super::logger::log_warn(&format!("[Codex] 拉取供应商模型失败: {error}")),
+            Err(error) => super::logger::log_warn(&format!("[Codex] Failed to fetch provider models: {error}")),
         }
         sender.send_replace(Some(result.map(Arc::new)));
         REFRESHES

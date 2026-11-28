@@ -83,7 +83,7 @@ pub fn transfer_local_sessions(
     );
 
     logger::log_info(&format!(
-        "[CodeBuddy Session Transfer] 合并完成: source_uid={}, target_uid={}, workspaces={}, skipped_empty_index={}, added={}, replaced={}, db_rows={}",
+        "[CodeBuddy Session Transfer] Merge completed: source_uid={}, target_uid={}, workspaces={}, skipped_empty_index={}, added={}, replaced={}, db_rows={}",
         source_uid,
         target_uid,
         report.scanned_workspaces,
@@ -379,7 +379,7 @@ fn merge_workspace_history(
         let source_conversation_dir = source_workspace.join(id);
         if !source_conversation_dir.is_dir() {
             logger::log_warn(&format!(
-                "[CodeBuddy Session Transfer] 来源会话目录不存在，已跳过: {}",
+                "[CodeBuddy Session Transfer] Source session directory does not exist, skipped: {}",
                 source_conversation_dir.display()
             ));
             continue;
@@ -545,7 +545,7 @@ fn ensure_workspace_index_backup(
 
 fn skip_empty_workspace(path: &Path) -> CodebuddySessionTransferReport {
     logger::log_warn(&format!(
-        "[CodeBuddy Session Transfer] 工作区索引为零字节，保留原会话及账号归属: {}",
+        "[CodeBuddy Session Transfer] Workspace index is zero bytes, preserving original sessions and account ownership: {}",
         path.display()
     ));
     CodebuddySessionTransferReport {
@@ -604,7 +604,7 @@ fn read_workspace_recent(path: &Path) -> Result<Option<Map<String, Value>>, Stri
         Err(error) => {
             // CodeBuddy rebuilds this cache from index.json if it cannot decode it.
             logger::log_warn(&format!(
-                "CodeBuddy 最近会话索引损坏，按工作区索引合并: path={}, error={error}",
+                "CodeBuddy recent session index is corrupted, merging by workspace index: path={}, error={error}",
                 path.display()
             ));
             Ok(None)
@@ -860,7 +860,7 @@ fn replace_dir_atomic(source: &Path, target: &Path) -> Result<(), String> {
     if old.exists() {
         if let Err(error) = fs::remove_dir_all(&old) {
             logger::log_warn(&format!(
-                "[CodeBuddy Session Transfer] 清理旧会话临时目录失败: path={}, error={}",
+                "[CodeBuddy Session Transfer] Failed to clean up old session temp directory: path={}, error={}",
                 old.display(),
                 error
             ));

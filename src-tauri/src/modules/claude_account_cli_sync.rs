@@ -135,14 +135,14 @@ async fn read_bound_cli_oauth_before_refresh(account_id: &str) -> Result<ClaudeA
                         read_claude_code_credentials_for_sync,
                     ) {
                         logger::log_warn(&format!(
-                            "[Claude CLI] 刷新前读取绑定实例失败: account_id={}, error={error}",
+                            "[Claude CLI] Failed to read bound instance before refresh: account_id={}, error={error}",
                             account_id
                         ));
                     }
                 }
             }
             Err(error) => logger::log_warn(&format!(
-                "[Claude CLI] 刷新前读取实例配置失败: account_id={}, error={error}",
+                "[Claude CLI] Failed to read instance config before refresh: account_id={}, error={error}",
                 account_id
             )),
         }
@@ -182,7 +182,7 @@ fn sync_account_oauth_to_bound_cli_instances(account_id: &str) -> Result<(), Str
             Ok(value) => value,
             Err(error) => {
                 logger::log_warn(&format!(
-                    "[Claude CLI] 跳过凭证同步，实例凭证无法安全读取: account_id={}, error={}",
+                    "[Claude CLI] Skipping credential sync, instance credentials cannot be safely read: account_id={}, error={}",
                     account_id, error
                 ));
                 continue;
@@ -213,12 +213,12 @@ fn sync_account_oauth_to_bound_cli_instances(account_id: &str) -> Result<(), Str
         }
         match write_claude_code_credentials_for_sync(&config_dir, &merged) {
             Ok(()) => logger::log_info(&format!(
-                "[Claude CLI] 已同步账号凭证到绑定实例: account_id={}, config_dir={}",
+                "[Claude CLI] Synced account credentials to bound instance: account_id={}, config_dir={}",
                 account_id,
                 config_dir.display()
             )),
             Err(error) => logger::log_warn(&format!(
-                "[Claude CLI] 绑定实例凭证同步失败，下次刷新时重试: account_id={}, error={}",
+                "[Claude CLI] Failed to sync credentials to bound instance, will retry on next refresh: account_id={}, error={}",
                 account_id, error
             )),
         }
@@ -279,11 +279,11 @@ fn schedule_cli_oauth_credential_sync(account_id: &str) {
             match result {
                 Ok(Ok(())) => {}
                 Ok(Err(error)) => logger::log_warn(&format!(
-                    "[Claude CLI] 后台凭证同步失败，下次刷新时重试: account_id={}, error={}",
+                    "[Claude CLI] Background credential sync failed, will retry on next refresh: account_id={}, error={}",
                     account_id, error
                 )),
                 Err(error) => logger::log_warn(&format!(
-                    "[Claude CLI] 后台凭证同步任务失败: account_id={}, error={}",
+                    "[Claude CLI] Background credential sync task failed: account_id={}, error={}",
                     account_id, error
                 )),
             }

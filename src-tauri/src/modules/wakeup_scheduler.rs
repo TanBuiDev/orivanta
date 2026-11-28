@@ -187,7 +187,7 @@ fn lock_or_recover<'a, T>(mutex: &'a Mutex<T>, label: &str) -> std::sync::MutexG
         Ok(guard) => guard,
         Err(err) => {
             modules::logger::log_warn(&format!(
-                "[WakeupTasks] 检测到锁中毒，继续使用恢复数据: {}",
+                "[WakeupTasks] Detected poisoned lock, continuing with recovered data: {}",
                 label
             ));
             err.into_inner()
@@ -270,7 +270,7 @@ fn apply_saved_state(store: &store::WakeupStore) -> Result<PersistedWakeupState,
 pub fn restore_state_from_disk() {
     let _guard = lock_or_recover(&RULES_LOCK, "wakeup rules lock");
     if let Err(error) = wakeup_store().and_then(|store| apply_saved_state(&store)) {
-        modules::logger::log_warn(&format!("[WakeupTasks] 读取持久化任务失败: {error}"));
+        modules::logger::log_warn(&format!("[WakeupTasks] Failed to read persisted tasks: {error}"));
     }
 }
 
@@ -451,7 +451,7 @@ pub fn trigger_startup_tasks_if_needed(app: AppHandle) {
         let started = run_enabled_tasks_now(&app, "startup").await;
         if started > 0 {
             modules::logger::log_info(&format!(
-                "[WakeupTasks] 应用启动触发自启任务: started={}",
+                "[WakeupTasks] App startup triggered auto-start tasks: started={}",
                 started
             ));
         }
@@ -470,7 +470,7 @@ pub fn ensure_started(app: AppHandle) {
             run_scheduler_once(&app).await;
             // 检查确认超时，避免因前端未调用导致确认任务堆积
             if let Err(e) = check_and_handle_timeouts(&app).await {
-                modules::logger::log_warn(&format!("[WakeupTasks] 超时检查失败: {}", e));
+                modules::logger::log_warn(&format!("[WakeupTasks] Timeout check failed: {}", e));
             }
             sleep(Duration::from_secs(30)).await;
         }
@@ -1132,7 +1132,7 @@ async fn handle_weekly_reset_task(app: &AppHandle, task: &WakeupTask, now: i64, 
         }
         Ok(None) => {}
         Err(error) => {
-            modules::logger::log_warn(&format!("[WakeupTasks] 检查周配额重置失败: {error}"));
+            modules::logger::log_warn(&format!("[WakeupTasks] Failed to check weekly quota reset: {error}"));
         }
     }
 }
@@ -1339,7 +1339,7 @@ async fn run_task(app: &AppHandle, task: &WakeupTask, trigger_source: &str, due_
         emit_confirmation_mapping(app, task.id.clone(), notification_id);
 
         modules::logger::log_info(&format!(
-            "[WakeupTasks] 任务 {} 需要确认，已发送通知",
+            "[WakeupTasks] Task {} requires confirmation, notification sent",
             task.name
         ));
         return;
@@ -1388,7 +1388,7 @@ async fn send_confirmation_notification(
     {
         Ok(()) => 0,
         Err(e) => {
-            modules::logger::log_warn(&format!("[WakeupTasks] 发送通知失败: {}", e));
+            modules::logger::log_warn(&format!("[WakeupTasks] Failed to send notification: {}", e));
             0
         }
     }
@@ -1408,7 +1408,7 @@ fn emit_confirmation_mapping(app: &AppHandle, task_id: String, notification_id: 
     };
 
     if let Err(e) = app.emit("wakeup://notification-mapping", payload) {
-        modules::logger::log_warn(&format!("[WakeupTasks] 发射通知映射事件失败: {}", e));
+        modules::logger::log_warn(&format!("[WakeupTasks] Failed to emit notification mapping event: {}", e));
     }
 }
 
@@ -1497,7 +1497,7 @@ async fn record_task_history(
     .map_err(|error| error.to_string())
     .and_then(|result| result);
     if let Err(error) = result {
-        modules::logger::log_warn(&format!("[WakeupTasks] 记录历史失败: {error}"));
+        modules::logger::log_warn(&format!("[WakeupTasks] Failed to record history: {error}"));
     }
 }
 
@@ -1588,7 +1588,7 @@ async fn run_task_with_models(
         Ok(Some(run)) => run,
         Ok(None) => return,
         Err(error) => {
-            modules::logger::log_warn(&format!("[WakeupTasks] 唤醒任务认领失败: {error}"));
+            modules::logger::log_warn(&format!("[WakeupTasks] Failed to claim wakeup task: {error}"));
             return;
         }
     };
@@ -1639,7 +1639,7 @@ async fn run_task_with_models(
                     if let Ok(mut acc) = modules::load_account(&account.id) {
                         if acc.disabled {
                             modules::logger::log_info(&format!(
-                                "[WakeupScheduler] 唤醒成功，自动解除禁用状态: {}",
+                                "[WakeupScheduler] Wakeup succeeded, automatically clearing disabled status: {}",
                                 acc.email
                             ));
                             acc.clear_disabled();
@@ -1694,7 +1694,7 @@ async fn run_task_with_models(
     .map_err(|error| error.to_string())
     .and_then(|result| result);
     let persisted = completion.unwrap_or_else(|error| {
-        modules::logger::log_warn(&format!("[WakeupTasks] 保存唤醒任务结果失败: {error}"));
+        modules::logger::log_warn(&format!("[WakeupTasks] Failed to save wakeup task result: {error}"));
         false
     });
 
@@ -1706,7 +1706,7 @@ async fn run_task_with_models(
     .map_err(|error| error.to_string())
     .and_then(|result| result);
     if let Err(error) = result {
-        modules::logger::log_error(&format!("写入唤醒历史失败: {error}"));
+        modules::logger::log_error(&format!("Failed to write wakeup history: {error}"));
     }
 
     let payload = WakeupTaskResultPayload {

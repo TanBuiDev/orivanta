@@ -252,7 +252,7 @@ fn recover_interrupted_runs_with(
         record_dispatch_failure(task, "CODEX_WAKEUP_RUN_INTERRUPTED");
         persist(task)?;
         logger::log_warn(&format!(
-            "[CodexWakeup] 恢复中断任务，保留已认领事件并等待下次计划或手动重试: task_id={}",
+            "[CodexWakeup] Recovered interrupted task, keeping claimed event and awaiting next schedule or manual retry: task_id={}",
             task.id
         ));
         changed = true;

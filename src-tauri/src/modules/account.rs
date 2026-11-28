@@ -132,7 +132,7 @@ fn deserialize_account_from_storage(
             )?;
             if restored {
                 modules::logger::log_warn(&format!(
-                    "[Antigravity Account] 已从验证过的备份恢复账号: path={}",
+                    "[Antigravity Account] Restored account from verified backup: path={}",
                     account_path.display()
                 ));
                 source_content = backup;
@@ -274,7 +274,7 @@ fn repair_account_index_from_details(reason: &str) -> Result<Option<AccountIndex
 
     if let Err(err) = save_account_index_locked(&index) {
         modules::logger::log_warn(&format!(
-            "自动修复账号索引保存失败，将以内存结果继续运行: reason={}, recovered_accounts={}, error={}",
+            "Failed to save auto-repaired account index, continuing with in-memory result: reason={}, recovered_accounts={}, error={}",
             reason,
             index.accounts.len(),
             err
@@ -282,7 +282,7 @@ fn repair_account_index_from_details(reason: &str) -> Result<Option<AccountIndex
     }
 
     modules::logger::log_warn(&format!(
-        "已根据账号详情重建索引并保留旧文件: reason={}, recovered_accounts={}",
+        "Rebuilt index from account details and kept old file: reason={}, recovered_accounts={}",
         reason, index.accounts.len(),
     ));
 
@@ -559,7 +559,7 @@ pub fn list_accounts() -> Result<Vec<Account>, String> {
         return Ok(accounts);
     }
 
-    modules::logger::log_info("开始列出账号...");
+    modules::logger::log_info("Listing accounts...");
     let index = load_account_index()?;
     let mut accounts = Vec::new();
 
@@ -570,7 +570,7 @@ pub fn list_accounts() -> Result<Vec<Account>, String> {
                 accounts.push(account);
             }
             Err(e) => {
-                modules::logger::log_error(&format!("加载账号失败: {}", e));
+                modules::logger::log_error(&format!("Failed to load account: {}", e));
             }
         }
     }
@@ -638,7 +638,7 @@ fn find_matching_account_id(
             Ok(account) => account,
             Err(err) => {
                 modules::logger::log_warn(&format!(
-                    "账号匹配时跳过损坏账号文件: id={}, error={}",
+                    "Skipped corrupted account file during account matching: id={}, error={}",
                     summary.id, err
                 ));
                 continue;
@@ -656,7 +656,7 @@ fn find_matching_account_id(
 
     if email_matches.len() == 1 {
         modules::logger::log_info(&format!(
-            "账号匹配走单邮箱覆盖路径: email={}, id={}",
+            "Account matching using single-email override path: email={}, id={}",
             normalized_email, email_matches[0].id
         ));
         return Ok(Some(email_matches.remove(0).id));
@@ -1021,7 +1021,7 @@ fn save_current_account_file(email: &str) -> Result<(), String> {
     file.write_all(json.as_bytes())
         .map_err(|e| format!("写入文件失败: {}", e))?;
 
-    modules::logger::log_info("已保存当前账号");
+    modules::logger::log_info("Current account saved");
     Ok(())
 }
 
@@ -1054,7 +1054,7 @@ fn save_account_quota(mut account: Account, mut quota: QuotaData) -> Result<(), 
                 && existing_quota.subscription_tier == quota.subscription_tier
             {
                 modules::logger::log_warn(&format!(
-                    "⚠️ 新配额 models 为空，保留原有 {} 个模型数据",
+                    "⚠️ New quota models is empty, keeping existing {} model entries",
                     existing_quota.models.len()
                 ));
                 // 只更新非 models 字段（subscription_tier, is_forbidden 等）
@@ -2093,7 +2093,7 @@ pub fn send_quota_alert_native_notification(payload: &QuotaAlertPayload) {
         .body(body)
         .show()
     {
-        modules::logger::log_warn(&format!("[QuotaAlert] 原生通知发送失败: {}", e));
+        modules::logger::log_warn(&format!("[QuotaAlert] Failed to send native notification: {}", e));
     }
 }
 
@@ -2116,18 +2116,18 @@ pub fn send_quota_alert_native_notification(payload: &QuotaAlertPayload) {
             .asynchronous(true);
 
         if let Err(e) = mac_notification_sys::set_application(&bundle_identifier) {
-            modules::logger::log_warn(&format!("[QuotaAlert] 设置通知应用标识失败: {}", e));
+            modules::logger::log_warn(&format!("[QuotaAlert] Failed to set notification app ID: {}", e));
         }
 
         if let Err(e) = notification.send() {
-            modules::logger::log_warn(&format!("[QuotaAlert] 原生通知发送失败: {}", e));
+            modules::logger::log_warn(&format!("[QuotaAlert] Failed to send native notification: {}", e));
         }
     });
 }
 
 pub fn dispatch_quota_alert(payload: &QuotaAlertPayload) {
     modules::logger::log_warn(&format!(
-        "[QuotaAlert] 触发配额预警: platform={}, current_id={}, threshold={}%, lowest={}%",
+        "[QuotaAlert] Quota alert triggered: platform={}, current_id={}, threshold={}%, lowest={}%",
         payload.platform, payload.current_account_id, payload.threshold, payload.lowest_percentage
     ));
 
@@ -2233,7 +2233,7 @@ where
         &all_groups,
     );
     if monitored_groups.is_empty() {
-        modules::logger::log_warn("[AutoSwitch] 可监控模型分组为空，跳过自动切号");
+        modules::logger::log_warn("[AutoSwitch] Monitored model groups empty, skipping auto-switch");
         return Ok(None);
     }
     let current_id = match current_account_id {
@@ -2249,14 +2249,14 @@ where
     );
     if monitored_account_ids.is_empty() {
         modules::logger::log_warn(&format!(
-            "[AutoSwitch] 可监控账号范围为空(scope={})，跳过自动切号",
+            "[AutoSwitch] Monitored account scope is empty (scope={}), skipping auto-switch",
             account_scope_mode
         ));
         return Ok(None);
     }
     if !monitored_account_ids.contains(&current_id) {
         modules::logger::log_info(&format!(
-            "[AutoSwitch] 当前账号不在监控范围内(current_id={}, scope={})，跳过自动切号",
+            "[AutoSwitch] Current account not in monitored scope (current_id={}, scope={}), skipping auto-switch",
             current_id, account_scope_mode
         ));
         return Ok(None);
@@ -2299,7 +2299,7 @@ where
 
     if candidates.is_empty() {
         modules::logger::log_warn(&format!(
-            "[AutoSwitch] 命中自动切号条件(rule={}, threshold={}%, credits_enabled={}, credits_threshold={}, scope={})，但没有可切换候选账号",
+            "[AutoSwitch] Auto-switch condition met (rule={}, threshold={}%, credits_enabled={}, credits_threshold={}, scope={}), but no candidate accounts available",
             trigger_context.rule,
             threshold,
             credits_enabled,
@@ -2315,7 +2315,7 @@ where
 
     let target = &candidates[0];
     modules::logger::log_info(&format!(
-        "[AutoSwitch] 触发自动切号: current_id={}, target_id={}, threshold={}%, windows={:?}, credits_enabled={}, credits_threshold={}, current_credits={:?}, scope={}, rule={}",
+        "[AutoSwitch] Auto-switch triggered: current_id={}, target_id={}, threshold={}%, windows={:?}, credits_enabled={}, credits_threshold={}, current_credits={:?}, scope={}, rule={}",
         current_id,
         target.id,
         threshold,
@@ -2364,7 +2364,7 @@ where
     Fut: std::future::Future<Output = Result<Account, String>>,
 {
     let Some(_guard) = AutoSwitchGuard::acquire(&AUTO_SWITCH_IN_PROGRESS) else {
-        modules::logger::log_info("[AutoSwitch] 自动切号进行中，跳过本次检查");
+        modules::logger::log_info("[AutoSwitch] Auto-switch in progress, skipping check");
         return Ok(None);
     };
 
@@ -2412,7 +2412,7 @@ pub async fn refresh_all_quotas_logic(
         QuotaRefreshTrigger::Auto => AUTO_MAX_CONCURRENT,
     };
     modules::logger::log_info(&format!(
-        "开始批量刷新所有账号配额 (trigger={}, 并发模式, 最大并发: {})",
+        "Starting batch quota refresh for all accounts (trigger={}, concurrent mode, max concurrency: {})",
         trigger_label, max_concurrent
     ));
     let accounts = list_accounts()?;
@@ -2490,7 +2490,7 @@ pub async fn refresh_all_quotas_logic(
 
     let elapsed = start.elapsed();
     modules::logger::log_info(&format!(
-        "批量刷新完成: {} 成功, {} 失败, 耗时: {}ms",
+        "Batch refresh completed: {} succeeded, {} failed, elapsed: {}ms",
         success,
         failed,
         elapsed.as_millis()
@@ -2617,7 +2617,7 @@ pub async fn fetch_quota_with_fresh_token(
                 && (payload.error.is_none() || !payload.quota.models.is_empty())
             {
                 modules::logger::log_info(&format!(
-                    "账号配额获取成功，自动解除禁用状态: {}",
+                    "Account quota fetched successfully, automatically cleared disabled status: {}",
                     account.email
                 ));
                 account.clear_disabled();
@@ -2638,13 +2638,13 @@ pub async fn fetch_quota_with_fresh_token(
                     || err.message.contains("Verify your account")
                 {
                     modules::logger::log_warn(&format!(
-                        "账号需要重新授权/验证 (VALIDATION_REQUIRED): {}",
+                        "Account requires re-authorization/verification (VALIDATION_REQUIRED): {}",
                         account.email
                     ));
                     account.disabled_reason = Some("verification_required".to_string());
                 } else if err.reason.as_deref() == Some("SUBSCRIPTION_REQUIRED") {
                     modules::logger::log_warn(&format!(
-                        "账号需要有效订阅 (SUBSCRIPTION_REQUIRED): {}",
+                        "Account requires an active subscription (SUBSCRIPTION_REQUIRED): {}",
                         account.email
                     ));
                     account.disabled_reason = Some("subscription_required".to_string());
@@ -2656,7 +2656,7 @@ pub async fn fetch_quota_with_fresh_token(
                     || account.disabled_reason.as_deref() == Some("subscription_required")
                 {
                     modules::logger::log_info(&format!(
-                        "账号配额获取成功，自动解除状态: email={}, reason={:?}",
+                        "Account quota fetched successfully, automatically cleared status: email={}, reason={:?}",
                         account.email, account.disabled_reason
                     ));
                     account.disabled_reason = None;
@@ -2695,11 +2695,11 @@ pub async fn fetch_quota_with_fresh_token(
 /// 内部切换账号函数（供 WebSocket 调用）
 /// 完整流程：Token刷新 + 关闭程序 + 注入 + 重启
 pub async fn switch_account_internal(account_id: &str) -> Result<Account, String> {
-    modules::logger::log_info("[Switch] 开始切换账号");
+    modules::logger::log_info("[Switch] Starting account switch");
 
     if !modules::config::get_user_config().antigravity_launch_on_switch {
         modules::logger::log_info(
-            "[Switch] 切号启动 Antigravity IDE 已关闭，改为仅写入默认账号数据",
+            "[Switch] Launch Antigravity IDE on switch is disabled, writing default account data only",
         );
         return switch_account_local_no_restart(account_id).await;
     }
@@ -2716,7 +2716,7 @@ pub async fn switch_account_internal(account_id: &str) -> Result<Account, String
             modules::websocket::broadcast_account_switched(&account.id, &account.email);
             return Err(format!("账号已切换，但启动 Antigravity IDE 失败: {error}"));
         }
-        modules::logger::log_warn(&format!("[Switch] Antigravity IDE 启动失败: {error}"));
+        modules::logger::log_warn(&format!("[Switch] Failed to launch Antigravity IDE: {error}"));
     }
     Ok(account)
 }
@@ -2724,7 +2724,7 @@ pub async fn switch_account_internal(account_id: &str) -> Result<Account, String
 fn persist_switch_history(item: modules::antigravity_switch_history::AntigravitySwitchHistoryItem) {
     tauri::async_runtime::spawn_blocking(move || {
         if let Err(error) = modules::antigravity_switch_history::add_history_item(item) {
-            modules::logger::log_warn(&format!("保存 Antigravity 切号记录失败: {error}"));
+            modules::logger::log_warn(&format!("Failed to save Antigravity switch history: {error}"));
         }
     });
 }
@@ -2739,13 +2739,13 @@ fn ensure_antigravity_running_for_no_restart_switch(
             let _ = modules::instance::update_default_pid(Some(pid));
         }
         modules::logger::log_info(&format!(
-            "[Switch][NoRestart] 检测到 Antigravity IDE 已运行: pid={}",
+            "[Switch][NoRestart] Detected Antigravity IDE already running: pid={}",
             pid
         ));
         return Ok(false);
     }
 
-    modules::logger::log_info("[Switch][NoRestart] Antigravity IDE 未运行，尝试自动启动");
+    modules::logger::log_info("[Switch][NoRestart] Antigravity IDE not running, attempting auto-launch");
     let extra_args = modules::process::parse_extra_args(&default_settings.extra_args);
     let launch_result =
         modules::process::start_antigravity_with_args_proxy("", &extra_args, egress_proxy_url);
@@ -2753,12 +2753,12 @@ fn ensure_antigravity_running_for_no_restart_switch(
         Ok(pid) => {
             if let Err(err) = modules::instance::update_default_pid(Some(pid)) {
                 modules::logger::log_warn(&format!(
-                    "[Switch][NoRestart] 更新默认实例 PID 失败: {}",
+                    "[Switch][NoRestart] Failed to update default instance PID: {}",
                     err
                 ));
             }
             modules::logger::log_info(&format!(
-                "[Switch][NoRestart] Antigravity IDE 自动启动成功: pid={}",
+                "[Switch][NoRestart] Antigravity IDE auto-launched successfully: pid={}",
                 pid
             ));
             Ok(true)
@@ -2881,7 +2881,7 @@ pub async fn switch_account_dual_no_restart(
     let wait_timeout_ms = if was_started { 12_000 } else { 1_500 };
     if let Err(wait_error) = modules::websocket::wait_for_connected_clients(wait_timeout_ms).await {
         modules::logger::log_warn(&format!(
-            "[Switch][NoRestart] 扩展连接等待结束: {}",
+            "[Switch][NoRestart] Finished waiting for extension connection: {}",
             wait_error
         ));
     }
@@ -3145,7 +3145,7 @@ async fn perform_ide_switch(
                     modules::instance::inject_account_to_profile_with_account(&target_dir, &account)
                 {
                     modules::logger::log_warn(&format!(
-                        "[Switch] 注入目录 {} 失败: {error}",
+                        "[Switch] Failed to inject directory {}: {error}",
                         target_dir.display()
                     ));
                 }
@@ -3159,7 +3159,7 @@ async fn perform_ide_switch(
             None,
             Some(false),
         ) {
-            modules::logger::log_warn(&format!("[Switch] 更新默认实例绑定账号失败: {error}"));
+            modules::logger::log_warn(&format!("[Switch] Failed to update default instance bound account: {error}"));
         }
 
         let launch_error = if launch {
@@ -3170,7 +3170,7 @@ async fn perform_ide_switch(
             match result {
                 Ok(pid) => {
                     if let Err(error) = modules::instance::update_default_pid(Some(pid)) {
-                        modules::logger::log_warn(&format!("[Switch] 更新 IDE PID 失败: {error}"));
+                        modules::logger::log_warn(&format!("[Switch] Failed to update IDE PID: {error}"));
                     }
                     None
                 }
@@ -3224,7 +3224,7 @@ pub async fn prepare_account_for_injection(account_id: &str) -> Result<Account, 
     account.token = fresh_token;
     if account.token.lacks_aicode_scope() {
         modules::logger::log_warn(&format!(
-            "[Account] 账号 {} 的 refresh_token 缺少 https://www.googleapis.com/auth/aicode 权限，Antigravity 2.35+ 桌面端启动后可能会自动登出，请使用 OAuth 重新授权该账号",
+            "[Account] Account {} refresh_token is missing https://www.googleapis.com/auth/aicode scope; Antigravity 2.35+ desktop may log out automatically on startup, please re-authorize via OAuth",
             account.email
         ));
     }
@@ -3235,7 +3235,7 @@ pub async fn prepare_account_for_injection(account_id: &str) -> Result<Account, 
         || (account.token.is_gcp_tos == Some(true) && account.token.project_id.is_none());
     if needs_probe {
         modules::logger::log_info(&format!(
-            "[Account] 准备注入时发现缺少 GCP ToS 或 ProjectId 元数据，执行自动探测: {}",
+            "[Account] Missing GCP ToS or ProjectId metadata before injection, running auto-detection: {}",
             account.email
         ));
         let meta =

@@ -44,18 +44,18 @@ fn load_runtime_state() -> ZedRuntimeState {
             Err(error) => {
                 match crate::modules::atomic_write::quarantine_file(&path, "invalid-json") {
                     Ok(Some(backup_path)) => logger::log_warn(&format!(
-                        "[Zed] 运行时状态解析失败，已隔离并使用空状态: path={}, backup={}, error={}",
+                        "[Zed] Failed to parse runtime state, quarantined and using empty state: path={}, backup={}, error={}",
                         path.display(),
                         backup_path.display(),
                         error
                     )),
                     Ok(None) => logger::log_warn(&format!(
-                        "[Zed] 运行时状态解析失败，文件已不存在，使用空状态: path={}, error={}",
+                        "[Zed] Failed to parse runtime state, file no longer exists, using empty state: path={}, error={}",
                         path.display(),
                         error
                     )),
                     Err(backup_error) => logger::log_warn(&format!(
-                        "[Zed] 运行时状态解析失败，隔离失败，使用空状态: path={}, parse_error={}, backup_error={}",
+                        "[Zed] Failed to parse runtime state, quarantine failed, using empty state: path={}, parse_error={}, backup_error={}",
                         path.display(),
                         error,
                         backup_error
@@ -149,7 +149,7 @@ pub fn start_default_session() -> Result<ZedRuntimeStatus, String> {
 
     update_runtime_state(Some(pid), Some(now_ts()))?;
     logger::log_info(&format!(
-        "[Zed] 已启动默认会话: launch_path={}, pid={}",
+        "[Zed] Started default session: launch_path={}, pid={}",
         launch_path.display(),
         pid
     ));
@@ -180,7 +180,7 @@ pub fn stop_default_session() -> Result<ZedRuntimeStatus, String> {
     }
 
     update_runtime_state(None, state.last_started_at)?;
-    logger::log_info("[Zed] 已停止默认会话");
+    logger::log_info("[Zed] Stopped default session");
     Ok(get_runtime_status())
 }
 
@@ -223,6 +223,6 @@ pub fn focus_default_session() -> Result<ZedRuntimeStatus, String> {
         process::focus_process_pid(pid).map_err(|e| format!("聚焦 Zed 窗口失败: {}", e))?;
     }
 
-    logger::log_info(&format!("[Zed] 已聚焦默认会话: pid={}", pid));
+    logger::log_info(&format!("[Zed] Focused default session: pid={}", pid));
     Ok(get_runtime_status())
 }

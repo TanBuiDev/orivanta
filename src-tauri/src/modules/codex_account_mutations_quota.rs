@@ -11,7 +11,7 @@ pub async fn import_from_files(file_paths: Vec<String>) -> Result<CodexFileImpor
     ensure_storage_writable_for_import()?;
 
     logger::log_info(&format!(
-        "Codex: 开始从 {} 个文件导入账号...",
+        "Codex: Starting account import from {} files...",
         file_paths.len()
     ));
 
@@ -25,7 +25,7 @@ pub async fn import_from_files(file_paths: Vec<String>) -> Result<CodexFileImpor
         let content = match fs::read_to_string(path) {
             Ok(c) => c,
             Err(e) => {
-                logger::log_error(&format!("读取文件失败 {:?}: {}", file_path, e));
+                logger::log_error(&format!("Failed to read file {:?}: {}", file_path, e));
                 continue;
             }
         };
@@ -42,7 +42,7 @@ pub async fn import_from_files(file_paths: Vec<String>) -> Result<CodexFileImpor
             Ok(v) => v,
             Err(e) => {
                 logger::log_warn(&format!(
-                    "Codex 文件旧规则 JSON 解析失败，将尝试 Token/JSON 导入逻辑 {:?}: {}",
+                    "Failed to parse Codex file with legacy JSON rules, trying Token/JSON import logic {:?}: {}",
                     file_path, e
                 ));
                 fallback_files.push((content, filename_label, auth_file_plan_type));
@@ -79,7 +79,7 @@ pub async fn import_from_files(file_paths: Vec<String>) -> Result<CodexFileImpor
 
         if candidates.len() == before_count {
             logger::log_info(&format!(
-                "Codex 文件旧规则未找到账号，将尝试 Token/JSON 导入逻辑 {:?}",
+                "No accounts found with legacy rules in Codex file, trying Token/JSON import logic {:?}",
                 file_path
             ));
             fallback_files.push((content, filename_label, auth_file_plan_type));
@@ -94,7 +94,7 @@ pub async fn import_from_files(file_paths: Vec<String>) -> Result<CodexFileImpor
     }
 
     logger::log_info(&format!(
-        "Codex: 发现 {} 个旧格式候选账号，{} 个文件待尝试 Token/JSON 导入逻辑...",
+        "Codex: Found {} legacy-format candidate accounts, {} files pending Token/JSON import logic...",
         candidates.len(),
         fallback_files.len()
     ));
@@ -123,13 +123,13 @@ pub async fn import_from_files(file_paths: Vec<String>) -> Result<CodexFileImpor
                 if apply_auth_file_plan_type(&mut account, auth_file_plan_type) {
                     save_account(&account)?;
                 }
-                logger::log_info(&format!("Codex 导入成功: {}", account.email));
+                logger::log_info(&format!("Codex import succeeded: {}", account.email));
                 imported.push(account);
             }
             Err(e) => {
                 if is_disk_full_error_message(&e) {
                     logger::log_error(&format!(
-                        "Codex 导入因磁盘空间不足终止: label={}, imported={}, error={}",
+                        "Codex import aborted due to insufficient disk space: label={}, imported={}, error={}",
                         label,
                         imported.len(),
                         e
@@ -140,7 +140,7 @@ pub async fn import_from_files(file_paths: Vec<String>) -> Result<CodexFileImpor
                         e
                     ));
                 }
-                logger::log_error(&format!("Codex 导入失败 {}: {}", label, e));
+                logger::log_error(&format!("Codex import failed {}: {}", label, e));
                 failed.push(CodexFileImportFailure {
                     email: label,
                     error: e,
@@ -169,14 +169,14 @@ pub async fn import_from_files(file_paths: Vec<String>) -> Result<CodexFileImpor
                     if apply_auth_file_plan_type(&mut account, auth_file_plan_type.clone()) {
                         save_account(&account)?;
                     }
-                    logger::log_info(&format!("Codex 导入成功: {}", account.email));
+                    logger::log_info(&format!("Codex import succeeded: {}", account.email));
                     imported.push(account);
                 }
             }
             Err(e) => {
                 if is_disk_full_error_message(&e) {
                     logger::log_error(&format!(
-                        "Codex 导入因磁盘空间不足终止: label={}, imported={}, error={}",
+                        "Codex import aborted due to insufficient disk space: label={}, imported={}, error={}",
                         label,
                         imported.len(),
                         e
@@ -187,7 +187,7 @@ pub async fn import_from_files(file_paths: Vec<String>) -> Result<CodexFileImpor
                         e
                     ));
                 }
-                logger::log_error(&format!("Codex 导入失败 {}: {}", label, e));
+                logger::log_error(&format!("Codex import failed {}: {}", label, e));
                 failed.push(CodexFileImportFailure {
                     email: label,
                     error: e,
@@ -197,7 +197,7 @@ pub async fn import_from_files(file_paths: Vec<String>) -> Result<CodexFileImpor
     }
 
     logger::log_info(&format!(
-        "Codex 文件导入完成，成功 {} 个，失败 {} 个",
+        "Codex file import completed, succeeded {}, failed {}",
         imported.len(),
         failed.len()
     ));
@@ -278,7 +278,7 @@ pub fn update_account_note(
             crate::modules::codex_local_access::sync_sidecar_auth_file_for_account(&account)
         {
             logger::log_warn(&format!(
-                "同步 ChatGPT Workspace ID 到 API Service sidecar 失败: account_id={}, error={}",
+                "Failed to sync ChatGPT Workspace ID to API Service sidecar: account_id={}, error={}",
                 account.id, error
             ));
         }
@@ -359,7 +359,7 @@ pub fn create_pending_oauth_account(
     save_account_from_user_action(&mut account)?;
     save_account_index(&index)?;
     logger::log_info(&format!(
-        "Codex 待授权 OAuth 账号已保存: account_id={}, email={}",
+        "Codex pending OAuth account saved: account_id={}, email={}",
         account.id, account.email
     ));
 
@@ -577,7 +577,7 @@ pub fn update_api_key_credentials(
     commit_api_key_credential_index(&old_id, &account)?;
 
     logger::log_info(&format!(
-        "Codex API Key 账号凭据已更新: old_id={}, new_id={}, has_base_url={}",
+        "Codex API Key account credentials updated: old_id={}, new_id={}, has_base_url={}",
         old_id,
         account.id,
         normalize_optional_ref(account.api_base_url.as_deref()).is_some()
@@ -1018,7 +1018,7 @@ pub(crate) fn pick_auto_switch_target_if_needed() -> Result<Option<CodexAutoSwit
     }
 
     if CODEX_AUTO_SWITCH_IN_PROGRESS.swap(true, Ordering::SeqCst) {
-        logger::log_info("[AutoSwitch][Codex] 自动切号进行中，跳过本次检查");
+        logger::log_info("[AutoSwitch][Codex] Auto-switch in progress, skipping this check");
         return Ok(None);
     }
 
@@ -1043,7 +1043,7 @@ pub(crate) fn pick_auto_switch_target_if_needed() -> Result<Option<CodexAutoSwit
         );
         if monitored_account_ids.is_empty() {
             logger::log_warn(&format!(
-                "[AutoSwitch][Codex] 可监控账号范围为空(scope={})，跳过自动切号",
+                "[AutoSwitch][Codex] Monitored account scope is empty (scope={}), skipping auto-switch",
                 account_scope_mode
             ));
             return Ok(None);
@@ -1054,7 +1054,7 @@ pub(crate) fn pick_auto_switch_target_if_needed() -> Result<Option<CodexAutoSwit
         };
         if !monitored_account_ids.contains(&current_id) {
             logger::log_info(&format!(
-                "[AutoSwitch][Codex] 当前账号不在监控范围内(current_id={}, scope={})，跳过自动切号",
+                "[AutoSwitch][Codex] Current account is outside monitored scope (current_id={}, scope={}), skipping auto-switch",
                 current_id, account_scope_mode
             ));
             return Ok(None);
@@ -1088,7 +1088,7 @@ pub(crate) fn pick_auto_switch_target_if_needed() -> Result<Option<CodexAutoSwit
 
         if candidates.is_empty() {
             logger::log_warn(&format!(
-                "[AutoSwitch][Codex] 当前账号命中阈值 (short_cycle<={}%, weekly<={}%)，但没有可切换候选账号",
+                "[AutoSwitch][Codex] Current account hit threshold (short_cycle<={}%, weekly<={}%), but no candidate account is available to switch",
                 primary_threshold, secondary_threshold
             ));
             return Ok(None);

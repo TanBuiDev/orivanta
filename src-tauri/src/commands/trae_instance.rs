@@ -48,7 +48,7 @@ async fn inject_bound_account(
             modules::trae_account::resolve_running_account_refresh_protection_map(&accounts);
         if let Some(storage_path) = protection_map.get(account_id) {
             modules::logger::log_info(&format!(
-                "[Trae Instance] 启动前命中运行中账号保护，改为仅额度刷新: account_id={}, storage_path={}",
+                "[Trae Instance] Running account protection matched before launch, switching to quota-only refresh: account_id={}, storage_path={}",
                 account_id,
                 storage_path
                     .as_ref()
@@ -68,7 +68,7 @@ async fn inject_bound_account(
     };
     if let Err(err) = refresh_result {
         modules::logger::log_warn(&format!(
-            "[Trae Instance] 启动前刷新失败，继续注入本地缓存并启动: account_id={}, error={}",
+            "[Trae Instance] Pre-launch refresh failed, continuing with local cache injection and launch: account_id={}, error={}",
             account_id, err
         ));
     }
@@ -101,13 +101,13 @@ async fn verify_bound_account_after_start(user_data_dir: &str, bind_account_id: 
             {
                 Ok(()) => {
                     modules::logger::log_info(&format!(
-                        "[Trae Instance] 启动后严格校验触发静默刷新并回写: account_id={}",
+                        "[Trae Instance] Post-launch strict validation triggered silent refresh and write-back: account_id={}",
                         account_id
                     ));
                 }
                 Err(err) => {
                     modules::logger::log_warn(&format!(
-                        "[Trae Instance] 启动后静默刷新成功，但账号回写实例失败（运行中拒绝回写属预期）: account_id={}, error={}",
+                        "[Trae Instance] Post-launch silent refresh succeeded, but write-back to instance failed (rejecting write-back while running is expected): account_id={}, error={}",
                         account_id, err
                     ));
                 }
@@ -115,13 +115,13 @@ async fn verify_bound_account_after_start(user_data_dir: &str, bind_account_id: 
         }
         Ok(false) => {
             modules::logger::log_info(&format!(
-                "[Trae Instance] 启动后无需执行 Token 静默刷新: account_id={}",
+                "[Trae Instance] No silent token refresh needed after launch: account_id={}",
                 account_id
             ));
         }
         Err(err) => {
             modules::logger::log_warn(&format!(
-                "[Trae Instance] 启动后严格校验失败，跳过静默刷新: account_id={}, error={}",
+                "[Trae Instance] Post-launch strict validation failed, skipping silent refresh: account_id={}, error={}",
                 account_id, err
             ));
         }

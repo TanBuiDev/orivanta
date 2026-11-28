@@ -1341,7 +1341,7 @@ fn resolve_expected_windsurf_launch_path_for_match() -> Option<String> {
         Ok(path) => path,
         Err(err) => {
             modules::logger::log_warn(&format!(
-                "[Windsurf Resolve] 启动路径未配置或无效，跳过 PID 匹配: {}",
+                "[Windsurf Resolve] Launch path not configured or invalid, skipping PID match: {}",
                 err
             ));
             return None;
@@ -1349,7 +1349,7 @@ fn resolve_expected_windsurf_launch_path_for_match() -> Option<String> {
     };
     let normalized = normalize_path_for_compare(launch_path.to_string_lossy().as_ref());
     if normalized.is_empty() {
-        modules::logger::log_warn("[Windsurf Resolve] 启动路径为空，跳过 PID 匹配");
+        modules::logger::log_warn("[Windsurf Resolve] Launch path is empty, skipping PID match");
         return None;
     }
     Some(normalized)
@@ -1402,7 +1402,7 @@ fn filter_windsurf_entries_by_launch_path(
     }
     if result.is_empty() {
         modules::logger::log_warn(&format!(
-            "[Windsurf Resolve] 启动路径硬匹配未命中：expected={}, path_mismatch={}, missing_exe={}",
+            "[Windsurf Resolve] Launch path strict match missed: expected={}, path_mismatch={}, missing_exe={}",
             expected, path_mismatch, missing_exe
         ));
         return entries;
@@ -1563,7 +1563,7 @@ pub fn resolve_windsurf_pid_from_entries(
         }
         if modules::process::is_pid_running(pid) {
             modules::logger::log_warn(&format!(
-                "[Windsurf Resolve] 忽略不匹配的 last_pid={}，target={}，matched_pids={}",
+                "[Windsurf Resolve] Ignoring mismatched last_pid={}, target={}, matched_pids={}",
                 pid,
                 modules::process::summarize_text_for_process_log(&target, 96),
                 modules::process::summarize_pid_list_for_log(&matches)
@@ -1852,7 +1852,7 @@ pub fn detect_and_save_windsurf_launch_path(force: bool) -> Option<String> {
             }
             Ok(())
         }) {
-            modules::logger::log_warn(&format!("保存 Windsurf 启动路径失败（已忽略）: {}", err));
+            modules::logger::log_warn(&format!("Failed to save Windsurf launch path (ignored): {}", err));
         }
     }
     Some(normalized)
@@ -1866,7 +1866,7 @@ fn resolve_windsurf_launch_path() -> Result<PathBuf, String> {
                 return Ok(exec);
             }
             modules::logger::log_warn(&format!(
-                "忽略非 Windsurf 启动路径配置: {}",
+                "Ignoring non-Windsurf launch path config: {}",
                 exec.to_string_lossy()
             ));
         }
@@ -1952,9 +1952,9 @@ fn spawn_windsurf_macos_open(
     let pid =
         spawn_command_with_trace(&mut cmd).map_err(|e| format!("启动 Windsurf 失败: {}", e))?;
     modules::logger::log_info(if use_new_window {
-        "Windsurf 启动命令已发送（open -n -a）"
+        "Windsurf launch command sent (open -n -a)"
     } else {
-        "Windsurf 启动命令已发送（open -a，复用窗口）"
+        "Windsurf launch command sent (open -a, reusing window)"
     });
     let probe_started = std::time::Instant::now();
     let timeout = std::time::Duration::from_secs(6);
@@ -1965,7 +1965,7 @@ fn spawn_windsurf_macos_open(
         std::thread::sleep(std::time::Duration::from_millis(200));
     }
     modules::logger::log_warn(&format!(
-        "[Windsurf Start] 启动后 6s 内未匹配到实例 PID，回退 open pid={}",
+        "[Windsurf Start] Failed to match instance PID within 6s after launch, falling back to open pid={}",
         pid
     ));
     Ok(pid)
@@ -2126,13 +2126,13 @@ tell application \"System Events\" to keystroke \"q\" using command down",
             Ok(output) => {
                 if output.status.success() {
                     modules::logger::log_info(&format!(
-                        "[Windsurf Close] 已发送优雅退出请求 pid={}",
+                        "[Windsurf Close] Sent graceful exit request pid={}",
                         pid
                     ));
                 } else {
                     let stderr = String::from_utf8_lossy(&output.stderr);
                     modules::logger::log_warn(&format!(
-                        "[Windsurf Close] 优雅退出失败 pid={} err={}",
+                        "[Windsurf Close] Graceful exit failed pid={} err={}",
                         pid,
                         stderr.trim()
                     ));
@@ -2140,7 +2140,7 @@ tell application \"System Events\" to keystroke \"q\" using command down",
             }
             Err(err) => {
                 modules::logger::log_warn(&format!(
-                    "[Windsurf Close] 调用 osascript 失败 pid={} err={}",
+                    "[Windsurf Close] Failed to invoke osascript pid={} err={}",
                     pid, err
                 ));
             }
@@ -2194,14 +2194,14 @@ tell application \"System Events\" to keystroke \"q\" using command down",
 }
 
 pub fn close_windsurf(user_data_dirs: &[String], timeout_secs: u64) -> Result<(), String> {
-    modules::logger::log_info("正在关闭受管 Windsurf 实例...");
+    modules::logger::log_info("Closing managed Windsurf instance...");
     let target_dirs: HashSet<String> = user_data_dirs
         .iter()
         .map(|value| normalize_path_for_compare(value))
         .filter(|value| !value.is_empty())
         .collect();
     if target_dirs.is_empty() {
-        modules::logger::log_info("未提供可关闭的 Windsurf 实例目录");
+        modules::logger::log_info("No closable Windsurf instance directory provided");
         return Ok(());
     }
     let default_dir = get_default_windsurf_user_data_dir()
@@ -2221,7 +2221,7 @@ pub fn close_windsurf(user_data_dirs: &[String], timeout_secs: u64) -> Result<()
     pids.sort();
     pids.dedup();
     if pids.is_empty() {
-        modules::logger::log_info("受管 Windsurf 实例未在运行，无需关闭");
+        modules::logger::log_info("Managed Windsurf instance is not running, no need to close");
         return Ok(());
     }
     modules::logger::log_info(&format!(

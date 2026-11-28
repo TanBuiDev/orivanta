@@ -138,7 +138,7 @@ pub(crate) fn switch(
         .collect();
     let launch_error = (!errors.is_empty()).then(|| errors.join("\n"));
     if let (Err(_), Some(error)) = (&switched, &launch_error) {
-        modules::logger::log_warn(&format!("[Antigravity] 恢复客户端失败: {error}"));
+        modules::logger::log_warn(&format!("[Antigravity] Failed to restore client: {error}"));
     }
     Ok((switched?, launch_error))
 }

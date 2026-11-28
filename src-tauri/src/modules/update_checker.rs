@@ -260,18 +260,18 @@ fn load_update_settings_unlocked() -> Result<UpdateSettings, String> {
         Err(error) => {
             match crate::modules::atomic_write::quarantine_file(&settings_path, "invalid-json") {
                 Ok(Some(backup_path)) => logger::log_warn(&format!(
-                    "[UpdateChecker] 更新设置解析失败，已隔离并使用默认设置: path={}, backup={}, error={}",
+                    "[UpdateChecker] Update settings parse failed, quarantined and using default settings: path={}, backup={}, error={}",
                     settings_path.display(),
                     backup_path.display(),
                     error
                 )),
                 Ok(None) => logger::log_warn(&format!(
-                    "[UpdateChecker] 更新设置解析失败，文件已不存在，使用默认设置: path={}, error={}",
+                    "[UpdateChecker] Update settings parse failed, file no longer exists, using default settings: path={}, error={}",
                     settings_path.display(),
                     error
                 )),
                 Err(backup_error) => logger::log_warn(&format!(
-                    "[UpdateChecker] 更新设置解析失败，隔离失败，使用默认设置: path={}, parse_error={}, backup_error={}",
+                    "[UpdateChecker] Update settings parse failed, quarantine failed, using default settings: path={}, parse_error={}, backup_error={}",
                     settings_path.display(),
                     error,
                     backup_error
@@ -371,7 +371,7 @@ pub fn check_version_jump() -> Result<Option<VersionJumpInfo>, String> {
     settings.last_run_version = current.clone();
     save_update_settings_unlocked(&settings)?;
 
-    logger::log_info(&format!("检测到版本跳跃: {} -> {}", previous, current));
+    logger::log_info(&format!("Version jump detected: {} -> {}", previous, current));
 
     Ok(Some(VersionJumpInfo {
         previous_version: previous,

@@ -260,12 +260,12 @@ fn repair_account_index_from_details(reason: &str) -> Option<QoderAccountIndex> 
 
     if let Err(error) = save_account_index(&index) {
         logger::log_warn(&format!(
-            "[Qoder Account] 保存恢复索引失败: reason={reason}, error={error}"
+            "[Qoder Account] Failed to save recovery index: reason={reason}, error={error}"
         ));
         return None;
     }
     logger::log_info(&format!(
-        "[Qoder Account] 已恢复账号索引: reason={reason}, accounts={}",
+        "[Qoder Account] Recovered account index: reason={reason}, accounts={}",
         index.accounts.len()
     ));
     Some(index)
@@ -1097,7 +1097,7 @@ pub fn import_from_local() -> Result<Option<QoderAccount>, String> {
     }
     let account = merge_snapshot(snapshot)?;
     logger::log_info(&format!(
-        "[Qoder Account] 从本地导入成功: id={}, email={}, db={}",
+        "[Qoder Account] Imported from local successfully: id={}, email={}, db={}",
         account.id,
         account.email,
         db_path.to_string_lossy()
@@ -1127,7 +1127,7 @@ pub(crate) fn reconcile_current_account() -> Result<Option<String>, String> {
     let snapshot = match snapshot {
         Ok(snapshot) => snapshot,
         Err(error) => {
-            logger::log_warn(&format!("[Qoder Account] 无法读取当前会话: {error}"));
+            logger::log_warn(&format!("[Qoder Account] Failed to read current session: {error}"));
             return Ok(previous);
         }
     };
@@ -1316,7 +1316,7 @@ pub fn inject_to_qoder_at_path(db_path: &Path, account_id: &str) -> Result<(), S
     .ok_or("QODER_SESSION_CHANGED")?;
 
     logger::log_info(&format!(
-        "[Qoder Inject] 注入成功: account_id={}, email={}, db={}",
+        "[Qoder Inject] Injection succeeded: account_id={}, email={}, db={}",
         account.id,
         account.email,
         db_path.to_string_lossy()

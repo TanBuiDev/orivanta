@@ -90,7 +90,7 @@ fn apply_rollout_timestamp_if_unchanged(
         Ok(metadata) => metadata,
         Err(error) => {
             modules::logger::log_warn(&format!(
-                "跳过已不可读取的 Codex rollout 文件 ({}): {}",
+                "Skipping unreadable Codex rollout file ({}): {}",
                 path.display(),
                 error
             ));
@@ -103,7 +103,7 @@ fn apply_rollout_timestamp_if_unchanged(
         || &rollout_timestamp_identity(&metadata) != identity
     {
         modules::logger::log_warn(&format!(
-            "跳过修复扫描后发生变化的 Codex rollout 文件: {}",
+            "Skipping Codex rollout file that changed after repair scan: {}",
             path.display()
         ));
         return Ok(false);

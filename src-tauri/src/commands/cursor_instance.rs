@@ -31,14 +31,14 @@ fn inject_bound_account_for_instance_start(
         .ok_or_else(|| format!("绑定账号不存在: {}", bind_id))?;
 
     modules::logger::log_info(&format!(
-        "实例启动检测到绑定 Cursor 账号，准备注入: bind_account_id={}, email={}, user_data_dir={}",
+        "Detected bound Cursor account on instance launch, preparing injection: bind_account_id={}, email={}, user_data_dir={}",
         bind_id, account.email, user_data_dir
     ));
 
     modules::cursor_instance::close_cursor(&[user_data_dir.to_string()], 20)?;
     modules::cursor_instance::inject_account_to_profile(Path::new(user_data_dir), bind_id)?;
 
-    modules::logger::log_info(&format!("Cursor 账号注入完成: {}", account.email));
+    modules::logger::log_info(&format!("Cursor account injection completed: {}", account.email));
     Ok(())
 }
 
@@ -227,7 +227,7 @@ pub async fn cursor_launch_current() -> Result<(), String> {
 
 #[tauri::command]
 pub async fn cursor_start_instance(instance_id: String) -> Result<InstanceProfileView, String> {
-    modules::logger::log_info(&format!("开始启动 Cursor 实例: {}", instance_id));
+    modules::logger::log_info(&format!("Starting Cursor instance: {}", instance_id));
     modules::cursor_instance::ensure_cursor_launch_path_configured()?;
 
     if instance_id == DEFAULT_INSTANCE_ID {

@@ -320,7 +320,7 @@ pub fn delete_instance(instance_id: &str) -> Result<(), String> {
             modules::instance::delete_instance_directory(&directory)?;
         } else {
             modules::logger::log_warn(&format!(
-                "[Grok Instance] 外部实例目录仅解除登记，不执行删除: {}",
+                "[Grok Instance] External instance directory unregistered only, not deleted: {}",
                 instance_store::display_path(&directory)
             ));
         }

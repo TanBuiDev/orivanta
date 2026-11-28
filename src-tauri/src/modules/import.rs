@@ -186,7 +186,7 @@ fn load_extension_credentials_from_secret_storage(
                     })?;
                     let normalized = normalize_extension_credentials(parsed);
                     modules::logger::log_info(&format!(
-                        "从插件 SecretStorage 读取多账号凭据 source={} extensionId={} count={}",
+                        "Read multi-account credentials from extension SecretStorage source={} extensionId={} count={}",
                         source_label,
                         extension_id,
                         normalized.len()
@@ -198,7 +198,7 @@ fn load_extension_credentials_from_secret_storage(
                 }
                 Err(err) => {
                     modules::logger::log_warn(&format!(
-                        "读取插件 SecretStorage 失败，尝试下一个来源 source={} extensionId={} key={} error={}",
+                        "Failed to read extension SecretStorage, trying next source source={} extensionId={} key={} error={}",
                         source_label, extension_id, multi_key, err
                     ));
                     continue;
@@ -220,7 +220,7 @@ fn load_extension_credentials_from_secret_storage(
                         })?;
                         let normalized = normalize_extension_credentials(parsed);
                         modules::logger::log_info(&format!(
-                            "从插件 SecretStorage 读取 legacy 凭据 source={} extensionId={} count={}",
+                            "Read legacy credentials from extension SecretStorage source={} extensionId={} count={}",
                             source_label,
                             extension_id,
                             normalized.len()
@@ -230,7 +230,7 @@ fn load_extension_credentials_from_secret_storage(
                     Ok(None) => continue,
                     Err(err) => {
                         modules::logger::log_warn(&format!(
-                            "读取插件 SecretStorage 失败，尝试下一个来源 source={} extensionId={} key={} error={}",
+                            "Failed to read extension SecretStorage, trying next source source={} extensionId={} key={} error={}",
                             source_label, extension_id, secret_key, err
                         ));
                     }
@@ -259,7 +259,7 @@ pub async fn import_from_old_tools_logic() -> Result<Vec<models::Account>, Strin
         return Err("未找到旧版账号目录 ~/.antigravity_tools/accounts/".to_string());
     }
 
-    modules::logger::log_info("开始从旧版目录导入账号...");
+    modules::logger::log_info("Starting account import from legacy directory...");
 
     let mut imported = Vec::new();
 
@@ -287,14 +287,14 @@ pub async fn import_from_old_tools_logic() -> Result<Vec<models::Account>, Strin
                                 ) {
                                     Ok(new_account) => {
                                         modules::logger::log_info(&format!(
-                                            "导入账号: {}",
+                                            "Importing account: {}",
                                             new_account.email
                                         ));
                                         imported.push(new_account);
                                     }
                                     Err(e) => {
                                         modules::logger::log_error(&format!(
-                                            "导入账号失败 {}: {}",
+                                            "Failed to import account {}: {}",
                                             old_account.email, e
                                         ));
                                     }
@@ -302,7 +302,7 @@ pub async fn import_from_old_tools_logic() -> Result<Vec<models::Account>, Strin
                             }
                             Err(e) => {
                                 modules::logger::log_error(&format!(
-                                    "解析账号文件失败 {:?}: {}",
+                                    "Failed to parse account file {:?}: {}",
                                     old_account_path, e
                                 ));
                             }
@@ -310,7 +310,7 @@ pub async fn import_from_old_tools_logic() -> Result<Vec<models::Account>, Strin
                     }
                     Err(e) => {
                         modules::logger::log_error(&format!(
-                            "读取账号文件失败 {:?}: {}",
+                            "Failed to read account file {:?}: {}",
                             old_account_path, e
                         ));
                     }
@@ -319,7 +319,7 @@ pub async fn import_from_old_tools_logic() -> Result<Vec<models::Account>, Strin
         }
     }
 
-    modules::logger::log_info(&format!("导入完成，共导入 {} 个账号", imported.len()));
+    modules::logger::log_info(&format!("Import complete, imported {} accounts", imported.len()));
 
     // 广播数据变更通知
     if !imported.is_empty() {
@@ -379,7 +379,7 @@ async fn import_from_refresh_token(
     }
 
     modules::logger::log_info(&format!(
-        "从{}获取到 refresh_token (len={})",
+        "Obtained refresh_token from {} (len={})",
         source_label,
         refresh_token.len()
     ));
@@ -405,7 +405,7 @@ async fn import_from_refresh_token(
     // 添加或更新账号
     let account = modules::upsert_account(email.clone(), user_info.get_display_name(), token)?;
 
-    modules::logger::log_info(&format!("本地账号导入成功: {}", email));
+    modules::logger::log_info(&format!("Local account imported successfully: {}", email));
 
     // 广播数据变更通知
     modules::websocket::broadcast_data_changed("import_from_local");
@@ -414,7 +414,7 @@ async fn import_from_refresh_token(
 }
 
 pub(super) async fn import_from_local_state_db_logic() -> Result<models::Account, String> {
-    modules::logger::log_info("开始从本地 Antigravity IDE 客户端导入...");
+    modules::logger::log_info("Starting import from local Antigravity IDE client...");
     let refresh_token = tokio::task::spawn_blocking(|| {
         let path = modules::db::get_db_path()?;
         read_state_db_refresh_token(&path, "Antigravity IDE")
@@ -581,7 +581,7 @@ async fn import_delimited_account_line(
             }
             Err(error) => {
                 modules::logger::log_error(&format!(
-                    "刷新 Token 失败 {}，改为只导入账号资料: {}",
+                    "Token refresh failed for {}, importing profile only: {}",
                     parsed.email, error
                 ));
             }
@@ -592,7 +592,7 @@ async fn import_delimited_account_line(
 
 /// 从 JSON 导入账号
 pub async fn import_from_json_logic(json_content: String) -> Result<Vec<models::Account>, String> {
-    modules::logger::log_info("开始从 JSON 导入账号...");
+    modules::logger::log_info("Starting account import from JSON...");
 
     let trimmed = json_content.trim();
     if trimmed.contains("----") && !trimmed.starts_with('{') && !trimmed.starts_with('[') {
@@ -607,7 +607,7 @@ pub async fn import_from_json_logic(json_content: String) -> Result<Vec<models::
                 .map_err(|error| format!("第 {} 行{}", index + 1, error))?;
             imported.push(import_delimited_account_line(parsed).await?);
         }
-        modules::logger::log_info(&format!("分隔行导入完成，共导入 {} 个账号", imported.len()));
+        modules::logger::log_info(&format!("Delimited-line import complete, imported {} accounts", imported.len()));
         if !imported.is_empty() {
             modules::websocket::broadcast_data_changed("import_from_json");
         }
@@ -683,7 +683,7 @@ pub async fn import_from_json_logic(json_content: String) -> Result<Vec<models::
 
         for simple in accounts {
             modules::logger::log_info(&format!(
-                "正在导入账号: {}",
+                "Importing account: {}",
                 simple.email.as_deref().unwrap_or("<auto>")
             ));
 
@@ -721,7 +721,7 @@ pub async fn import_from_json_logic(json_content: String) -> Result<Vec<models::
                 ) {
                     Ok(account) => imported.push(account),
                     Err(error) => {
-                        modules::logger::log_error(&format!("保存待授权账号失败: {}", error))
+                        modules::logger::log_error(&format!("Failed to save pending account: {}", error))
                     }
                 }
                 continue;
@@ -742,7 +742,7 @@ pub async fn import_from_json_logic(json_content: String) -> Result<Vec<models::
                             Ok(info) => info.email,
                             Err(error) => {
                                 modules::logger::log_error(&format!(
-                                    "自动识别导入账号邮箱失败: {}",
+                                    "Failed to auto-detect email for imported account: {}",
                                     error
                                 ));
                                 continue;
@@ -785,26 +785,26 @@ pub async fn import_from_json_logic(json_content: String) -> Result<Vec<models::
                                 Ok(acc) => new_account = acc,
                                 Err(error) => {
                                     modules::logger::log_error(&format!(
-                                        "保存账号备注失败 {}: {}",
+                                        "Failed to save account note {}: {}",
                                         new_account.email, error
                                     ));
                                     continue;
                                 }
                             }
                             modules::logger::log_info(&format!(
-                                "导入账号成功: {}",
+                                "Account imported successfully: {}",
                                 new_account.email
                             ));
                             imported.push(new_account);
                         }
                         Err(e) => {
-                            modules::logger::log_error(&format!("保存账号失败 {}: {}", email, e));
+                            modules::logger::log_error(&format!("Failed to save account {}: {}", email, e));
                         }
                     }
                 }
                 Err(e) => {
                     modules::logger::log_error(&format!(
-                        "刷新 Token 失败 {}: {}",
+                        "Failed to refresh token {}: {}",
                         simple.email.as_deref().unwrap_or("<auto>"),
                         e
                     ));
@@ -812,7 +812,7 @@ pub async fn import_from_json_logic(json_content: String) -> Result<Vec<models::
             }
         }
 
-        modules::logger::log_info(&format!("JSON 导入完成，共导入 {} 个账号", imported.len()));
+        modules::logger::log_info(&format!("JSON import complete, imported {} account(s)", imported.len()));
         return Ok(imported);
     }
 
@@ -851,22 +851,22 @@ pub async fn import_from_json_logic(json_content: String) -> Result<Vec<models::
                     Ok(acc) => new_account = acc,
                     Err(error) => {
                         modules::logger::log_error(&format!(
-                            "保存账号备注失败 {}: {}",
+                            "Failed to save account note {}: {}",
                             new_account.email, error
                         ));
                         continue;
                     }
                 }
-                modules::logger::log_info(&format!("导入账号: {}", new_account.email));
+                modules::logger::log_info(&format!("Importing account: {}", new_account.email));
                 imported.push(new_account);
             }
             Err(e) => {
-                modules::logger::log_error(&format!("导入账号失败 {}: {}", old_account.email, e));
+                modules::logger::log_error(&format!("Failed to import account {}: {}", old_account.email, e));
             }
         }
     }
 
-    modules::logger::log_info(&format!("JSON 导入完成，共导入 {} 个账号", imported.len()));
+    modules::logger::log_info(&format!("JSON import complete, imported {} account(s)", imported.len()));
 
     // 广播数据变更通知
     if !imported.is_empty() {
@@ -897,7 +897,7 @@ pub async fn import_from_files_logic(file_paths: Vec<String>) -> Result<FileImpo
         return Err("未选择任何文件".to_string());
     }
 
-    modules::logger::log_info(&format!("开始从 {} 个文件导入账号...", file_paths.len()));
+    modules::logger::log_info(&format!("Starting account import from {} file(s)...", file_paths.len()));
 
     // 收集所有候选条目
     let mut candidates: Vec<ImportEntry> = Vec::new();
@@ -907,7 +907,7 @@ pub async fn import_from_files_logic(file_paths: Vec<String>) -> Result<FileImpo
         let content = match fs::read_to_string(path) {
             Ok(c) => c,
             Err(e) => {
-                modules::logger::log_error(&format!("读取文件失败 {:?}: {}", file_path, e));
+                modules::logger::log_error(&format!("Failed to read file {:?}: {}", file_path, e));
                 continue;
             }
         };
@@ -928,7 +928,7 @@ pub async fn import_from_files_logic(file_paths: Vec<String>) -> Result<FileImpo
         let parsed: serde_json::Value = match serde_json::from_str(trimmed) {
             Ok(v) => v,
             Err(e) => {
-                modules::logger::log_error(&format!("JSON 解析失败 {:?}: {}", file_path, e));
+                modules::logger::log_error(&format!("Failed to parse JSON {:?}: {}", file_path, e));
                 continue;
             }
         };
@@ -949,7 +949,7 @@ pub async fn import_from_files_logic(file_paths: Vec<String>) -> Result<FileImpo
                 }
             }
             _ => {
-                modules::logger::log_error(&format!("不支持的 JSON 格式 {:?}", file_path));
+                modules::logger::log_error(&format!("Unsupported JSON format {:?}", file_path));
             }
         }
     }
@@ -959,7 +959,7 @@ pub async fn import_from_files_logic(file_paths: Vec<String>) -> Result<FileImpo
     }
 
     modules::logger::log_info(&format!(
-        "发现 {} 个候选账号，开始导入...",
+        "Found {} candidate account(s), starting import...",
         candidates.len()
     ));
 
@@ -991,7 +991,7 @@ pub async fn import_from_files_logic(file_paths: Vec<String>) -> Result<FileImpo
                         Ok(info) => info.email,
                         Err(e) => {
                             modules::logger::log_error(&format!(
-                                "获取用户信息失败，跳过此条目: {}",
+                                "Failed to fetch user info, skipping entry: {}",
                                 e
                             ));
                             continue;
@@ -1037,12 +1037,12 @@ pub async fn import_from_files_logic(file_paths: Vec<String>) -> Result<FileImpo
                                 continue;
                             }
                         }
-                        modules::logger::log_info(&format!("导入账号成功: {}", new_account.email));
+                        modules::logger::log_info(&format!("Account imported successfully: {}", new_account.email));
                         imported.push(new_account);
                     }
                     Err(e) => {
                         let msg = format!("保存失败: {}", e);
-                        modules::logger::log_error(&format!("保存账号失败 {}: {}", email, msg));
+                        modules::logger::log_error(&format!("Failed to save account {}: {}", email, msg));
                         failed.push(FileImportFailure { email, error: msg });
                     }
                 }
@@ -1060,7 +1060,7 @@ pub async fn import_from_files_logic(file_paths: Vec<String>) -> Result<FileImpo
     }
 
     modules::logger::log_info(&format!(
-        "文件导入完成，成功 {} 个，失败 {} 个",
+        "File import complete: {} succeeded, {} failed",
         imported.len(),
         failed.len()
     ));
@@ -1203,7 +1203,7 @@ pub async fn import_from_extension_credentials(
         };
 
         if existing_emails.contains(&email.trim().to_lowercase()) {
-            modules::logger::log_info(&format!("插件导入跳过已存在账号: {}", email));
+            modules::logger::log_info(&format!("Plugin import skipped existing account: {}", email));
             continue;
         }
 
@@ -1231,12 +1231,12 @@ pub async fn import_from_extension_credentials(
                         existing_emails.insert(account.email.trim().to_lowercase());
                     }
                     Err(e) => {
-                        modules::logger::log_error(&format!("导入账号失败 {}: {}", email, e));
+                        modules::logger::log_error(&format!("Failed to import account {}: {}", email, e));
                     }
                 }
             }
             Err(e) => {
-                modules::logger::log_error(&format!("刷新 Token 失败 {}: {}", email, e));
+                modules::logger::log_error(&format!("Failed to refresh token {}: {}", email, e));
             }
         }
     }
@@ -1246,7 +1246,7 @@ pub async fn import_from_extension_credentials(
         let mut account = match modules::load_account(&account_id) {
             Ok(value) => value,
             Err(e) => {
-                modules::logger::log_warn(&format!("导入后加载账号失败 {}: {}", account_id, e));
+                modules::logger::log_warn(&format!("Failed to load account after import {}: {}", account_id, e));
                 continue;
             }
         };
@@ -1261,13 +1261,13 @@ pub async fn import_from_extension_credentials(
             Ok(quota) => {
                 if let Err(e) = modules::update_account_quota(&account, quota) {
                     modules::logger::log_warn(&format!(
-                        "导入后刷新订阅失败 {}: {}",
+                        "Failed to refresh subscription after import {}: {}",
                         account.email, e
                     ));
                 }
             }
             Err(e) => {
-                modules::logger::log_warn(&format!("导入后刷新配额失败 {}: {}", account.email, e));
+                modules::logger::log_warn(&format!("Failed to refresh quota after import {}: {}", account.email, e));
             }
         }
     }

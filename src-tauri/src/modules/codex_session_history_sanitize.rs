@@ -127,7 +127,7 @@ fn run_one_time_sanitize_with(
                 }
                 // 单个目录失败不记录，下次启动会重试其它未迁移目录，不影响应用其它功能。
                 Err(error) => modules::logger::log_warn(&format!(
-                    "[Codex History Sanitize] 一次性清理第三方推理历史失败: data_dir={}, error={}",
+                    "[Codex History Sanitize] One-time cleanup of third-party reasoning history failed: data_dir={}, error={}",
                     dir.display(),
                     error
                 )),
@@ -148,7 +148,7 @@ fn run_one_time_sanitize_with(
                     if !backups.is_empty() {
                         if let Err(error) = write_rollout_signature_backup(&dir, &backups) {
                             modules::logger::log_warn(&format!(
-                                "[Codex Rollout Sanitize] 记录签名回滚备份失败: data_dir={}, error={}",
+                                "[Codex Rollout Sanitize] Failed to record signature rollback backup: data_dir={}, error={}",
                                 dir.display(),
                                 error
                             ));
@@ -163,7 +163,7 @@ fn run_one_time_sanitize_with(
                     state_changed = true;
                 }
                 Err(error) => modules::logger::log_warn(&format!(
-                    "[Codex Rollout Sanitize] 一次性清理会话日志签名失败: data_dir={}, error={}",
+                    "[Codex Rollout Sanitize] One-time cleanup of session log signatures failed: data_dir={}, error={}",
                     dir.display(),
                     error
                 )),
@@ -240,7 +240,7 @@ fn write_rollout_signature_backup(
         )
     })?;
     modules::logger::log_info(&format!(
-        "[Codex Rollout Sanitize] 已记录签名回滚备份: file={}, entries={}",
+        "[Codex Rollout Sanitize] Recorded signature rollback backup: file={}, entries={}",
         backup_file.display(),
         backups.len()
     ));
@@ -297,7 +297,7 @@ pub fn sanitize_official_incompatible_reasoning_history(
     }
     if let Some((backup_file, rows, bytes)) = backup.finish()? {
         modules::logger::log_info(&format!(
-            "[Codex History Sanitize] 已记录可回滚备份: file={}, rows={}, bytes={}",
+            "[Codex History Sanitize] Recorded rollback-capable backup: file={}, rows={}, bytes={}",
             backup_file.display(),
             rows,
             bytes
@@ -463,7 +463,7 @@ fn sanitize_history_database(
 
     if updated_items > 0 {
         modules::logger::log_info(&format!(
-            "[Codex History Sanitize] 已清理第三方推理历史: database={}, updated_items={}, changed_threads={}",
+            "[Codex History Sanitize] Cleaned up third-party reasoning history: database={}, updated_items={}, changed_threads={}",
             database.display(),
             updated_items,
             changed_threads.len()

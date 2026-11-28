@@ -44,7 +44,7 @@ fn spawn_tray_menu_rebuild_worker<R: Runtime>(app: tauri::AppHandle<R>) {
         match rebuild_tray_menu_now(&app) {
             Ok(Some(timing)) => {
                 logger::log_info(&format!(
-                    "[Tray] 托盘菜单已更新: 合并请求={}, 数据耗时={}ms, 提交耗时={}ms, 总耗时={}ms",
+                    "[Tray] Tray menu updated: coalesced={}, data={}ms, commit={}ms, total={}ms",
                     collapsed,
                     timing.data_ms,
                     timing.apply_ms,
@@ -53,13 +53,13 @@ fn spawn_tray_menu_rebuild_worker<R: Runtime>(app: tauri::AppHandle<R>) {
             }
             Ok(None) => {
                 logger::log_info(&format!(
-                    "[Tray] 托盘菜单跳过未变化或过期快照: 合并请求={}, 耗时={}ms",
+                    "[Tray] Tray menu skipped unchanged or stale snapshot: coalesced={}, elapsed={}ms",
                     collapsed,
                     started.elapsed().as_millis()
                 ));
             }
             Err(err) => {
-                logger::log_warn(&format!("[Tray] 托盘菜单重建失败: {}", err));
+                logger::log_warn(&format!("[Tray] Failed to rebuild tray menu: {}", err));
             }
         }
 
@@ -115,7 +115,7 @@ fn rebuild_tray_menu_now<R: Runtime>(
     {
         crate::modules::macos_native_menu::update_status_item(app)?;
         if !MACOS_TRAY_SKIP_LOGGED.swap(true, Ordering::Relaxed) {
-            logger::log_info("[Tray] macOS 原生菜单模式，已更新菜单栏状态");
+            logger::log_info("[Tray] macOS native menu mode, updated menu bar state");
         }
         Ok(Some(TrayMenuRebuildTiming {
             data_ms: 0,

@@ -415,7 +415,7 @@ pub async fn run_workbuddy_auto_checkin_cycle_if_needed(
     }
 
     logger::log_info(&format!(
-        "[WorkbuddyAutoCheckin] 开始处理后台签到，目标账号数: {}",
+        "[WorkbuddyAutoCheckin] Starting background check-in, target account count: {}",
         target_accounts.len()
     ));
 
@@ -562,7 +562,7 @@ pub async fn run_workbuddy_auto_checkin_cycle_if_needed(
                 }
                 Err(err) => {
                     logger::log_warn(&format!(
-                        "[WorkbuddyAutoCheckin] 账号 {} 自动签到异常: {}",
+                        "[WorkbuddyAutoCheckin] Account {} auto check-in error: {}",
                         account.id, err
                     ));
                     retry_needed = true;
@@ -579,7 +579,7 @@ pub async fn run_workbuddy_auto_checkin_cycle_if_needed(
             },
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[WorkbuddyAutoCheckin] 账号 {} 签到状态检查异常: {}",
+                    "[WorkbuddyAutoCheckin] Account {} check-in status check error: {}",
                     account.id, err
                 ));
                 retry_needed = true;
@@ -646,7 +646,7 @@ fn next_retry_delay(current: Duration) -> Duration {
 pub fn start_auto_checkin_scheduler(app: AppHandle) {
     let wake = scheduler_wake();
     tauri::async_runtime::spawn(async move {
-        logger::log_info("[WorkbuddyAutoCheckin] 后台自动签到调度服务已启动");
+        logger::log_info("[WorkbuddyAutoCheckin] Background auto check-in scheduler service started");
         // Run once as soon as the app starts. This picks up a migrated config
         // immediately and catches schedules missed while the app was closed.
         let mut next_delay = Duration::ZERO;
@@ -667,7 +667,7 @@ pub fn start_auto_checkin_scheduler(app: AppHandle) {
                     next_delay = retry_delay;
                     retry_delay = next_retry_delay(retry_delay);
                     logger::log_warn(&format!(
-                        "[WorkbuddyAutoCheckin] 本轮存在失败，{} 秒后重试",
+                        "[WorkbuddyAutoCheckin] Failures occurred in this round, retrying in {}s",
                         next_delay.as_secs()
                     ));
                 }
@@ -679,7 +679,7 @@ pub fn start_auto_checkin_scheduler(app: AppHandle) {
                     next_delay = retry_delay;
                     retry_delay = next_retry_delay(retry_delay);
                     logger::log_warn(&format!(
-                        "[WorkbuddyAutoCheckin] 调度异常: {}，{} 秒后重试",
+                        "[WorkbuddyAutoCheckin] Scheduler error: {}, retrying in {}s",
                         err,
                         next_delay.as_secs()
                     ));

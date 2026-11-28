@@ -1383,7 +1383,7 @@ fn remove_leftover_deepseek_models_json(base_dir: &Path) {
         if stale.exists() {
             if let Err(error) = fs::remove_file(&stale) {
                 logger::log_warn(&format!(
-                    "[Codex切号] 清理旧 DeepSeek 模型目录失败: path={}, error={}",
+                    "[CodexSwitch] Failed to clean up legacy DeepSeek model catalog: path={}, error={}",
                     stale.display(),
                     error
                 ));
@@ -1428,7 +1428,7 @@ fn write_deepseek_official_model_catalog_file(
         )
     {
         logger::log_warn(&format!(
-            "[Codex模型目录] 写入版本戳失败: path={}, error={}",
+            "[CodexModelCatalog] Failed to write version stamp: path={}, error={}",
             catalog_path.display(),
             err
         ));
@@ -1436,7 +1436,7 @@ fn write_deepseek_official_model_catalog_file(
     remove_leftover_deepseek_models_json(base_dir);
     if let Err(error) = crate::modules::codex_local_access::invalidate_codex_model_cache(base_dir) {
         logger::log_warn(&format!(
-            "[Codex切号] 清理 Codex 模型缓存失败: path={}, error={}",
+            "[CodexSwitch] Failed to clean up Codex model cache: path={}, error={}",
             base_dir.display(),
             error
         ));
@@ -2129,7 +2129,7 @@ fn sync_deepseek_gateway_catalog_to_dir(
     remove_leftover_deepseek_models_json(base_dir);
     if let Err(error) = crate::modules::codex_local_access::invalidate_codex_model_cache(base_dir) {
         logger::log_warn(&format!(
-            "[Codex切号] 清理 Codex 模型缓存失败: path={}, error={}",
+            "[CodexSwitch] Failed to clean up Codex model cache: path={}, error={}",
             base_dir.display(),
             error
         ));
@@ -2154,7 +2154,7 @@ fn sync_deepseek_gateway_catalog_to_dir(
     cleanup_legacy_managed_model_catalogs(base_dir);
     if let Err(err) = refresh_api_key_provider_projection_in_dir(base_dir, account) {
         logger::log_warn(&format!(
-            "[Codex切号] 同步 DeepSeek 网关模型目录后刷新 provider 失败: path={}, error={}",
+            "[CodexSwitch] Failed to refresh provider after syncing DeepSeek gateway model catalog: path={}, error={}",
             base_dir.display(),
             err
         ));
@@ -2182,7 +2182,7 @@ fn sync_deepseek_official_model_catalog_to_dir(
         .map_err(|e| format!("写入 config.toml 失败: {}", e))?;
     if let Err(err) = refresh_api_key_provider_projection_in_dir(base_dir, account) {
         logger::log_warn(&format!(
-            "[Codex切号] 同步 DeepSeek 官方模型目录后刷新 provider 失败: path={}, error={}",
+            "[CodexSwitch] Failed to refresh provider after syncing DeepSeek official model catalog: path={}, error={}",
             base_dir.display(),
             err
         ));

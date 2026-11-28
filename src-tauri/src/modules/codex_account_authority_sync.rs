@@ -613,7 +613,7 @@ fn sync_account_from_authority_dir_if_current(
             "authority-snapshot-updated",
         );
         logger::log_info(&format!(
-            "Codex 账号刷新前已采用更近的官方凭证: account_id={}, source_dir={}, last_refresh_at={}",
+            "Adopted newer official credentials before Codex account refresh: account_id={}, source_dir={}, last_refresh_at={}",
             account.id,
             base_dir.display(),
             snapshot
@@ -689,7 +689,7 @@ pub(crate) fn sync_account_from_runtime_authority_dirs(
     );
     crate::modules::codex_local_access::sync_sidecar_auth_file_for_account(&account)?;
     logger::log_info(&format!(
-        "Codex 已从多个运行态 profile 中采用最新凭证并写回账号库: account_id={}, source_dir={}",
+        "Adopted latest Codex credentials from multiple runtime profiles and wrote back to account store: account_id={}, source_dir={}",
         account.id,
         source_dir.display()
     ));
@@ -785,7 +785,7 @@ fn sync_account_from_live_authority_sources_with_entries(
         *account = load_account(&account_id)
             .ok_or_else(|| format!("同步运行态凭据后账号不存在: {}", account_id))?;
         logger::log_info(&format!(
-            "Codex 已采用全部官方运行态中的最新 bearer token: account_id={}",
+            "Adopted latest Codex bearer token across all official runtime profiles: account_id={}",
             account.id
         ));
     }
@@ -845,7 +845,7 @@ async fn sync_active_official_account_before_switch() -> Result<bool, String> {
     };
     if changed {
         logger::log_info(&format!(
-            "[Codex切号] 覆盖前已保存最新官方凭证: account_id={}",
+            "[CodexSwitch] Saved latest official credentials before overwriting: account_id={}",
             oauth_account.id
         ));
     }
@@ -867,7 +867,7 @@ fn sync_account_from_auth_dir_if_current(
     if apply_local_oauth_snapshot(account, &snapshot) {
         *account = save_account_preserving_egress_proxy(account)?;
         logger::log_info(&format!(
-            "Codex 账号已从官方凭证源同步最新 Token: account_id={}, source_dir={}",
+            "Codex account synced latest token from official credential source: account_id={}, source_dir={}",
             account.id,
             base_dir.display()
         ));
@@ -900,7 +900,7 @@ pub fn sync_current_official_account_from_dir(
         if apply_local_oauth_snapshot(&mut account, &snapshot) {
             account = save_account_preserving_egress_proxy(&account)?;
             logger::log_info(&format!(
-                "Codex 当前官方凭证已同步回账号库: account_id={}, source_dir={}",
+                "Current official Codex credentials synced back to account store: account_id={}, source_dir={}",
                 account.id,
                 base_dir.display()
             ));
@@ -999,7 +999,7 @@ pub fn sync_managed_projection_from_auth_dir(
         // 保留当前运行态，并在下次显式启动/切换时投影最新凭据。
         sync_managed_account_sidecar(&account);
         logger::log_info(&format!(
-            "Codex 受管投影已同步回账号库: account_id={}, generation={}, source_dir={}",
+            "Codex managed projection synced back to account store: account_id={}, generation={}, source_dir={}",
             account.id,
             account.token_generation,
             base_dir.display()

@@ -256,7 +256,7 @@ fn wait_trae_platform_idle(
         thread::sleep(Duration::from_millis(150));
     }
     crate::modules::logger::log_warn(&format!(
-        "[Trae Close] platform={} 在 {:?} 内仍检测到残留主进程，继续启动流程",
+        "[Trae Close] platform={} residual main process still detected after {:?}, continuing launch",
         platform.provider_key(),
         timeout
     ));
@@ -292,7 +292,7 @@ fn launch_trae_macos_with_verification(
             .map_err(|e| format!("启动 {} 失败: {}", platform.display_name(), e))?;
         last_open_pid = Some(open_pid);
         crate::modules::logger::log_info(&format!(
-            "[Trae Start] platform={} 启动命令已发送（{}） open_pid={} app={} args={:?}",
+            "[Trae Start] platform={} launch command sent ({}) open_pid={} app={} args={:?}",
             platform.provider_key(),
             label,
             open_pid,
@@ -305,7 +305,7 @@ fn launch_trae_macos_with_verification(
             if let Some(resolved_pid) = resolve_trae_pid_for_platform(None, user_data_dir, platform)
             {
                 crate::modules::logger::log_info(&format!(
-                    "[Trae Start] platform={} 已匹配主进程 pid={}（{} 后）",
+                    "[Trae Start] platform={} matched main process pid={} (after {})",
                     platform.provider_key(),
                     resolved_pid,
                     format_duration_ms(probe_started.elapsed())
@@ -317,7 +317,7 @@ fn launch_trae_macos_with_verification(
                 resolve_trae_pid_loose_for_platform(None, user_data_dir, platform)
             {
                 crate::modules::logger::log_info(&format!(
-                    "[Trae Start] platform={} 宽松匹配主进程 pid={}",
+                    "[Trae Start] platform={} loosely matched main process pid={}",
                     platform.provider_key(),
                     resolved_pid
                 ));
@@ -326,7 +326,7 @@ fn launch_trae_macos_with_verification(
             thread::sleep(Duration::from_millis(250));
         }
         crate::modules::logger::log_warn(&format!(
-            "[Trae Start] platform={} {} 后 {} 内未匹配到主进程，尝试下一种启动方式",
+            "[Trae Start] platform={} no main process matched within {} after {}, trying next launch method",
             platform.provider_key(),
             label,
             format_duration_ms(probe_timeout)
@@ -348,7 +348,7 @@ fn launch_trae_macos_with_verification(
         match spawn_detached_unix(&mut cmd) {
             Ok(direct_pid) => {
                 crate::modules::logger::log_info(&format!(
-                    "[Trae Start] platform={} 直启 Electron 已发送 pid={} path={}",
+                    "[Trae Start] platform={} direct Electron launch sent pid={} path={}",
                     platform.provider_key(),
                     direct_pid,
                     launch_path.display()
@@ -368,7 +368,7 @@ fn launch_trae_macos_with_verification(
             }
             Err(err) => {
                 crate::modules::logger::log_warn(&format!(
-                    "[Trae Start] platform={} 直启 Electron 失败: {}",
+                    "[Trae Start] platform={} direct Electron launch failed: {}",
                     platform.provider_key(),
                     err
                 ));
@@ -431,11 +431,11 @@ fn clear_trae_singleton_locks(
         if path.exists() || path.symlink_metadata().is_ok() {
             match std::fs::remove_file(&path) {
                 Ok(()) => crate::modules::logger::log_info(&format!(
-                    "[Trae Start] 已清理残留锁: {}",
+                    "[Trae Start] Cleaned up stale lock: {}",
                     path.display()
                 )),
                 Err(err) => crate::modules::logger::log_warn(&format!(
-                    "[Trae Start] 清理残留锁失败: path={}, err={}",
+                    "[Trae Start] Failed to clean up stale lock: path={}, err={}",
                     path.display(),
                     err
                 )),
@@ -532,13 +532,13 @@ pub fn close_minimax_code_instances(
     let target_pids = minimax_code_pids_for_user_data_dirs(&entries, &normalized);
     if target_pids.is_empty() {
         crate::modules::logger::log_info(
-            "[MiniMax Code Close] 未匹配到目标实例的 Electron userData 目录，无需关闭",
+            "[MiniMax Code Close] No Electron userData directory matched target instance, nothing to close",
         );
         return Ok(());
     }
 
     crate::modules::logger::log_info(&format!(
-        "[MiniMax Code Close] 按实例关闭 target_dirs={} pids={}",
+        "[MiniMax Code Close] Closing by instance target_dirs={} pids={}",
         normalized.join(", "),
         summarize_pid_list_for_log(&target_pids)
     ));
@@ -626,13 +626,13 @@ tell application \"System Events\" to keystroke \"q\" using command down",
             Ok(output) => {
                 if output.status.success() {
                     crate::modules::logger::log_info(&format!(
-                        "[AG Close] 已发送优雅退出请求 pid={}",
+                        "[AG Close] Sent graceful quit request pid={}",
                         pid
                     ));
                 } else {
                     let stderr = String::from_utf8_lossy(&output.stderr);
                     crate::modules::logger::log_warn(&format!(
-                        "[AG Close] 优雅退出失败 pid={} err={}",
+                        "[AG Close] Graceful quit failed pid={} err={}",
                         pid,
                         stderr.trim()
                     ));
@@ -640,7 +640,7 @@ tell application \"System Events\" to keystroke \"q\" using command down",
             }
             Err(err) => {
                 crate::modules::logger::log_warn(&format!(
-                    "[AG Close] 调用 osascript 失败 pid={} err={}",
+                    "[AG Close] Failed to invoke osascript pid={} err={}",
                     pid, err
                 ));
             }
@@ -1315,7 +1315,7 @@ pub fn start_antigravity_with_args_proxy(
     extra_args: &[String],
     egress_proxy_url: Option<&str>,
 ) -> Result<u32, String> {
-    crate::modules::logger::log_info("正在启动 Antigravity IDE...");
+    crate::modules::logger::log_info("Launching Antigravity IDE...");
 
     let launch_path = resolve_antigravity_launch_path()?;
 
@@ -1342,7 +1342,7 @@ pub fn start_antigravity_with_args_proxy(
         };
         let pid = spawn_result
             .map_err(|e| format!("启动 Antigravity IDE 失败: {}", e))?;
-        crate::modules::logger::log_info("Antigravity IDE 启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("Antigravity IDE launch command sent (open -n -a)");
         if !user_data_dir_trimmed.is_empty() {
             let probe_started = Instant::now();
             let timeout = Duration::from_secs(6);
@@ -1355,7 +1355,7 @@ pub fn start_antigravity_with_args_proxy(
                 thread::sleep(Duration::from_millis(200));
             }
             crate::modules::logger::log_warn(&format!(
-                "[AG Start] 启动后 6s 内未匹配到实例 PID，回退 open pid={}",
+                "[AG Start] No instance PID matched within 6s of launch, falling back to open pid={}",
                 pid
             ));
         }
@@ -1393,7 +1393,7 @@ pub fn start_antigravity_with_args_proxy(
         let child = spawn_command_with_trace(&mut cmd)
             .map_err(|e| format!("启动 Antigravity IDE 失败: {}", e))?;
         crate::modules::logger::log_info(&format!(
-            "Antigravity IDE 已启动: {}",
+            "Antigravity IDE launched: {}",
             launch_path.to_string_lossy()
         ));
         return Ok(child.id());
@@ -1421,7 +1421,7 @@ pub fn start_antigravity_with_args_proxy(
         let pid = spawn_detached_unix(&mut cmd)
             .map_err(|e| format!("启动 Antigravity IDE 失败: {}", e))?;
         crate::modules::logger::log_info(&format!(
-            "Antigravity IDE 已启动: {}",
+            "Antigravity IDE launched: {}",
             launch_path.to_string_lossy()
         ));
         return Ok(pid);
@@ -1493,7 +1493,7 @@ fn start_antigravity_legacy_process(
     extra_args: &[String],
     egress_proxy_url: Option<&str>,
 ) -> Result<u32, String> {
-    crate::modules::logger::log_info("正在启动 Antigravity...");
+    crate::modules::logger::log_info("Launching Antigravity...");
 
     let launch_path = resolve_antigravity_legacy_launch_path()?;
 
@@ -1519,7 +1519,7 @@ fn start_antigravity_legacy_process(
         };
         let pid = spawn_result
             .map_err(|e| format!("启动 Antigravity 失败: {}", e))?;
-        crate::modules::logger::log_info("Antigravity 启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("Antigravity launch command sent (open -n -a)");
         if !user_data_dir_trimmed.is_empty() {
             let probe_started = Instant::now();
             let timeout = Duration::from_secs(6);
@@ -1532,7 +1532,7 @@ fn start_antigravity_legacy_process(
                 thread::sleep(Duration::from_millis(200));
             }
             crate::modules::logger::log_warn(&format!(
-                "[AG Legacy Start] 启动后 6s 内未匹配到实例 PID，回退 open pid={}",
+                "[AG Legacy Start] No instance PID matched within 6s of launch, falling back to open pid={}",
                 pid
             ));
         }
@@ -1571,7 +1571,7 @@ fn start_antigravity_legacy_process(
         let child = spawn_command_with_trace(&mut cmd)
             .map_err(|e| format!("启动 Antigravity 失败: {}", e))?;
         crate::modules::logger::log_info(&format!(
-            "Antigravity 已启动: {}",
+            "Antigravity launched: {}",
             launch_path.to_string_lossy()
         ));
         return Ok(child.id());
@@ -1599,7 +1599,7 @@ fn start_antigravity_legacy_process(
         let pid =
             spawn_detached_unix(&mut cmd).map_err(|e| format!("启动 Antigravity 失败: {}", e))?;
         crate::modules::logger::log_info(&format!(
-            "Antigravity 已启动: {}",
+            "Antigravity launched: {}",
             launch_path.to_string_lossy()
         ));
         return Ok(pid);
@@ -2037,7 +2037,7 @@ fn try_collect_codex_process_entries_from_powershell(
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         crate::modules::logger::log_warn(&format!(
-            "[Codex Probe] PowerShell 进程探测返回非 0 状态: {}, stderr={}",
+            "[Codex Probe] PowerShell process probe returned non-zero status: {}, stderr={}",
             output.status,
             stderr.trim()
         ));
@@ -2375,7 +2375,7 @@ fn complete_native_codex_entries_or_probe(
 #[cfg(target_os = "windows")]
 fn collect_codex_process_entries_complete() -> Vec<(u32, Option<String>)> {
     try_collect_codex_process_entries_complete().unwrap_or_else(|err| {
-        crate::modules::logger::log_warn(&format!("[Codex Probe] 完整 PID 匹配失败: {}", err));
+        crate::modules::logger::log_warn(&format!("[Codex Probe] Full PID match failed: {}", err));
         Vec::new()
     })
 }
@@ -2397,7 +2397,7 @@ fn fresh_codex_entries_or_probe(
 fn try_collect_codex_process_entries_complete() -> Result<Vec<(u32, Option<String>)>, String> {
     let launch_path = resolve_codex_launch_path().map_err(|err| {
         crate::modules::logger::log_warn(&format!(
-            "[Codex Probe] 启动路径未配置或无效，跳过完整 PID 匹配: {}",
+            "[Codex Probe] Launch path not configured or invalid, skipping full PID match: {}",
             err
         ));
         err
@@ -2416,7 +2416,7 @@ pub fn collect_codex_process_entries() -> Vec<(u32, Option<String>)> {
         Ok(path) => path,
         Err(err) => {
             crate::modules::logger::log_warn(&format!(
-                "[Codex Probe] 启动路径未配置或无效，跳过 PID 匹配: {}",
+                "[Codex Probe] Launch path not configured or invalid, skipping PID match: {}",
                 err
             ));
             return Vec::new();
@@ -2625,7 +2625,7 @@ pub fn start_codex_with_args_and_env_and_egress(
             Some(launch_proxy),
         )
         .map_err(|e| format!("启动 Codex 失败: {}", e))?;
-        crate::modules::logger::log_info("Codex 启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("Codex launch command sent (open -n -a)");
         // 轮询获取真实 PID
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
@@ -2636,7 +2636,7 @@ pub fn start_codex_with_args_and_env_and_egress(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[Codex Start] 启动后 6s 内未匹配到实例 PID，回退 open pid={}",
+            "[Codex Start] No instance PID matched within 6s of launch, falling back to open pid={}",
             open_pid
         ));
         return Ok(open_pid);
@@ -2737,7 +2737,7 @@ pub fn start_codex_with_args_and_env_and_egress(
         }
         if is_pid_running(spawned_pid) {
             crate::modules::logger::log_warn(&format!(
-                "[Codex Start] Linux 实例启动后未读取到 CODEX_HOME，回退 spawn pid={}",
+                "[Codex Start] CODEX_HOME not detected after Linux instance launch, falling back to spawn pid={}",
                 spawned_pid
             ));
             return Ok(spawned_pid);

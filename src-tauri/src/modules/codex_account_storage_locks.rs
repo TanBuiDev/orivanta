@@ -56,14 +56,14 @@ fn migrate_codex_data_if_needed(new_data_dir: &PathBuf) {
                     match fs::copy(&old_path, &new_path) {
                         Ok(_) => {
                             logger::log_info(&format!(
-                                "[Codex Migration] 账号文件迁移成功: {:?}",
+                                "[Codex Migration] Account file migration succeeded: {:?}",
                                 fname
                             ));
                             let _ = fs::remove_file(&old_path);
                         }
                         Err(e) => {
                             logger::log_warn(&format!(
-                                "[Codex Migration] 账号文件迁移失败: {:?}, error={}",
+                                "[Codex Migration] Account file migration failed: {:?}, error={}",
                                 fname, e
                             ));
                         }
@@ -346,7 +346,7 @@ impl Drop for CodexTokenRefreshFileLock {
         if let Err(err) = fs::remove_dir_all(&self.path) {
             if err.kind() != std::io::ErrorKind::NotFound {
                 logger::log_warn(&format!(
-                    "释放 Codex Token 跨进程刷新锁失败: lock_path={}, error={}",
+                    "Failed to release Codex Token cross-process refresh lock: lock_path={}, error={}",
                     self.path.display(),
                     err
                 ));
@@ -369,7 +369,7 @@ impl Drop for CodexProfileMutationLease {
         if let Err(err) = fs::remove_dir_all(&self.path) {
             if err.kind() != std::io::ErrorKind::NotFound {
                 logger::log_warn(&format!(
-                    "释放 Codex profile 跨进程写入锁失败: lock_path={}, error={}",
+                    "Failed to release Codex profile cross-process write lock: lock_path={}, error={}",
                     self.path.display(),
                     err
                 ));
@@ -499,7 +499,7 @@ pub(crate) fn try_acquire_profile_mutation_lease(
                 );
                 if let Err(error) = fs::write(path.join("owner"), owner) {
                     logger::log_warn(&format!(
-                        "写入 Codex profile 写入锁元数据失败: lock_path={}, error={}",
+                        "Failed to write Codex profile write lock metadata: lock_path={}, error={}",
                         path.display(),
                         error
                     ));
@@ -509,7 +509,7 @@ pub(crate) fn try_acquire_profile_mutation_lease(
             Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => {
                 if codex_profile_mutation_lock_is_stale(&path) {
                     logger::log_warn(&format!(
-                        "清理失效 Codex profile 写入锁: profile_dir={}, lock_path={}, reason={}",
+                        "Cleaned up stale Codex profile write lock: profile_dir={}, lock_path={}, reason={}",
                         profile_dir.display(),
                         path.display(),
                         reason
@@ -612,7 +612,7 @@ async fn acquire_codex_token_refresh_file_lock_with_timeout(
                 );
                 if let Err(err) = fs::write(&owner_path, owner) {
                     logger::log_warn(&format!(
-                        "写入 Codex Token 跨进程刷新锁元数据失败: account_id={}, lock_path={}, error={}",
+                        "Failed to write Codex Token cross-process refresh lock metadata: account_id={}, lock_path={}, error={}",
                         account_id,
                         owner_path.display(),
                         err
@@ -623,13 +623,13 @@ async fn acquire_codex_token_refresh_file_lock_with_timeout(
             Err(err) if err.kind() == std::io::ErrorKind::AlreadyExists => {
                 if codex_token_refresh_file_lock_is_stale(&path) {
                     logger::log_warn(&format!(
-                        "清理过期 Codex Token 跨进程刷新锁: account_id={}, lock_path={}",
+                        "Cleaned up expired Codex Token cross-process refresh lock: account_id={}, lock_path={}",
                         account_id,
                         path.display()
                     ));
                     if let Err(remove_err) = fs::remove_dir_all(&path) {
                         logger::log_warn(&format!(
-                            "清理过期 Codex Token 跨进程刷新锁失败: account_id={}, lock_path={}, error={}",
+                            "Failed to clean up expired Codex Token cross-process refresh lock: account_id={}, lock_path={}, error={}",
                             account_id,
                             path.display(),
                             remove_err
@@ -683,7 +683,7 @@ async fn try_acquire_codex_token_refresh_file_lock(
         Ok(lock) => Ok(Some(lock)),
         Err(error) if error.starts_with("等待 Codex Token 刷新锁超时") => {
             logger::log_warn(&format!(
-                "Codex Token 刷新锁忙，跳过本次非阻塞同步: account_id={}, reason={}",
+                "Codex Token refresh lock is busy, skipping this non-blocking sync: account_id={}, reason={}",
                 account_id, reason
             ));
             Ok(None)

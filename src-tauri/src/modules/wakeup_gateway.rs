@@ -1195,7 +1195,7 @@ async fn post_json_to_official_ls(
         let text = resp.text().await.unwrap_or_default();
         let preview: String = text.chars().take(512).collect();
         crate::modules::logger::log_error(&format!(
-            "[WakeupGateway] 官方 LS 返回错误: status={}, path={}, body_len={}, body={}",
+            "[WakeupGateway] Official LS returned error: status={}, path={}, body_len={}, body={}",
             status,
             path,
             text.len(),
@@ -1370,7 +1370,7 @@ async fn route_official_ls_extension_request(
             }
             Err(err) => {
                 crate::modules::logger::log_error(&format!(
-                    "[WakeupGateway] 官方 LS LanguageServerStarted 解析失败: {}",
+                    "[WakeupGateway] Failed to parse official LS LanguageServerStarted: {}",
                     err
                 ));
                 return OfficialLsExtensionAction::Close(text_response(
@@ -1388,7 +1388,7 @@ async fn route_official_ls_extension_request(
             Ok(v) => v,
             Err(err) => {
                 crate::modules::logger::log_error(&format!(
-                    "[WakeupGateway] 官方 LS SubscribeToUnifiedStateSyncTopic 解析失败: {}",
+                    "[WakeupGateway] Failed to parse official LS SubscribeToUnifiedStateSyncTopic: {}",
                     err
                 ));
                 return OfficialLsExtensionAction::Close(text_response(
@@ -1459,7 +1459,7 @@ async fn route_official_ls_extension_request(
     }
 
     crate::modules::logger::log_warn(&format!(
-        "[WakeupGateway] 官方 LS 调用了未实现扩展接口: {}",
+        "[WakeupGateway] Official LS called unimplemented extension endpoint: {}",
         path
     ));
     OfficialLsExtensionAction::Close(binary_http_response(
@@ -1493,7 +1493,7 @@ async fn run_official_ls_extension_server(
                     }
                     Err(err) => {
                         crate::modules::logger::log_error(&format!(
-                            "[WakeupGateway] 官方 LS 扩展服务 accept 失败: {}",
+                            "[WakeupGateway] Official LS extension service accept failed: {}",
                             err
                         ));
                         break;
@@ -1624,7 +1624,7 @@ async fn start_official_ls_process(
 
     if let Some(stdout) = child.stdout.take() {
         crate::modules::logger::log_info(&format!(
-            "[WakeupGateway] 官方 LS 已启动进程，等待回调: account_id={}",
+            "[WakeupGateway] Official LS process started, waiting for callback: account_id={}",
             account_id
         ));
         let stdout_task = spawn_ls_log_task(stdout, "stdout");
@@ -1657,7 +1657,7 @@ async fn start_official_ls_process(
         };
 
         crate::modules::logger::log_info(&format!(
-            "[WakeupGateway] 官方 LS 启动完成: https_port={}, http_port={}, lsp_port={}",
+            "[WakeupGateway] Official LS started: https_port={}, http_port={}, lsp_port={}",
             started.https_port, started.http_port, started.lsp_port
         ));
 
@@ -1805,7 +1805,7 @@ async fn handle_delete_cascade_trajectory(body: &[u8]) -> Result<Value, (u16, St
             .await;
 
     crate::modules::logger::log_info(&format!(
-        "[WakeupGateway] 清理官方 LS 会话: cascade_id={}, account_id={}",
+        "[WakeupGateway] Cleaning up official LS session: cascade_id={}, account_id={}",
         cascade_id, session.account_id
     ));
     shutdown_official_ls_session(&session).await;
@@ -1910,7 +1910,7 @@ async fn run_gateway_server(listener: TcpListener, tls_acceptor: TlsAcceptor) {
                         }
                         Err(err) => {
                             crate::modules::logger::log_error(&format!(
-                                "[WakeupGateway] TLS 握手失败: {}",
+                                "[WakeupGateway] TLS handshake failed: {}",
                                 err
                             ));
                         }
@@ -1919,7 +1919,7 @@ async fn run_gateway_server(listener: TcpListener, tls_acceptor: TlsAcceptor) {
             }
             Err(err) => {
                 crate::modules::logger::log_error(&format!(
-                    "[WakeupGateway] accept 失败，网关停止: {}",
+                    "[WakeupGateway] Accept failed, gateway stopping: {}",
                     err
                 ));
                 break;
@@ -1973,7 +1973,7 @@ pub async fn ensure_local_gateway_started() -> Result<String, String> {
         .map_err(|e| format!("读取本地唤醒网关端口失败: {}", e))?
         .port();
     let base_url = format!("https://127.0.0.1:{}", port);
-    crate::modules::logger::log_info(&format!("[WakeupGateway] 本地网关已启动: {}", base_url));
+    crate::modules::logger::log_info(&format!("[WakeupGateway] Local gateway started: {}", base_url));
     tokio::spawn(run_gateway_server(listener, tls_acceptor));
 
     let mut guard = store.lock().await;
@@ -1989,7 +1989,7 @@ pub async fn clear_local_gateway_base_url_cache() {
     let mut guard = store.lock().await;
     if let Some(current) = guard.take() {
         crate::modules::logger::log_warn(&format!(
-            "[WakeupGateway] 清理本地网关地址缓存: {}",
+            "[WakeupGateway] Clearing local gateway address cache: {}",
             current
         ));
     }

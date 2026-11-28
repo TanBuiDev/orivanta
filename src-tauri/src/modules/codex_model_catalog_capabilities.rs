@@ -205,7 +205,7 @@ pub(crate) fn prepare_managed_catalog(base_dir: &Path) -> Result<(), String> {
     let path = base_dir.join(MANAGED_FILE);
     if path.is_file() {
         if let Err(error) = crate::modules::codex_account::rebuild_stale_managed_model_catalog(base_dir) {
-            crate::modules::logger::log_warn(&format!("[Codex模型目录] 启动校验未重建目录: {error}"));
+            crate::modules::logger::log_warn(&format!("[CodexModelCatalog] Startup check did not rebuild catalog: {error}"));
         }
         let mut changed = false;
         crate::modules::atomic_write::update_string_atomic(&path, |current| {

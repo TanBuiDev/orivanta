@@ -983,7 +983,7 @@ pub fn empty_session_trash_across_instances() -> Result<CodexSessionTrashDeleteS
         Ok(entries) => entries,
         Err(error) => {
             modules::logger::log_warn(&format!(
-                "清空 Codex 会话废纸篓前读取清单失败，将直接清理废纸篓目录: {}",
+                "Failed to read manifest before emptying Codex session trash, will clean trash directory directly: {}",
                 error
             ));
             Vec::new()
@@ -1008,7 +1008,7 @@ pub fn empty_session_trash_across_instances() -> Result<CodexSessionTrashDeleteS
             }
             Err(error) if root.optional => {
                 modules::logger::log_warn(&format!(
-                    "清理旧 Codex 会话废纸篓失败，已跳过 ({}): {}",
+                    "Failed to clean up old Codex session trash, skipped ({}): {}",
                     root.path.display(),
                     error
                 ));
@@ -1549,7 +1549,7 @@ pub fn import_sessions(
             &mapped_threads,
         ) {
             modules::logger::log_warn(&format!(
-                "会话已导入，但官方 Codex 重建会话索引失败 ({}): {}",
+                "Session imported, but official Codex failed to rebuild session index ({}): {}",
                 target.name, error
             ));
             metadata_warning = Some(error);
@@ -2798,7 +2798,7 @@ fn load_trash_entries_from_roots(roots: &[TrashRoot]) -> Result<Vec<TrashedSessi
             Ok(root_entries) => root_entries,
             Err(error) if root.optional => {
                 modules::logger::log_warn(&format!(
-                    "跳过旧会话废纸篓目录，读取失败 ({}): {}",
+                    "Skipped old session trash directory due to read failure ({}): {}",
                     root.path.display(),
                     error
                 ));

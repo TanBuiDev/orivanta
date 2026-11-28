@@ -245,7 +245,7 @@ fn wait_for_codex_default_start_pid(
                         }));
                 if matches_launch && old_pids_still_running.is_empty() && started_after_launch {
                     crate::modules::logger::log_info(&format!(
-                        "[Codex Start] 已确认新的默认 ChatGPT 主进程 pid={}, stable_probes={}, elapsed_ms={}",
+                        "[Codex Start] Confirmed new default ChatGPT main process pid={}, stable_probes={}, elapsed_ms={}",
                         pid,
                         stable_count,
                         started.elapsed().as_millis()
@@ -265,7 +265,7 @@ fn wait_for_codex_default_start_pid(
         .filter(|pid| is_pid_running(*pid))
         .collect::<Vec<u32>>();
     crate::modules::logger::log_warn(&format!(
-        "[Codex Start] {}s 内未确认稳定新默认实例: old_pids={}, last_candidate={:?}",
+        "[Codex Start] No stable new default instance confirmed within {}s: old_pids={}, last_candidate={:?}",
         timeout.as_secs(),
         summarize_pid_list_for_log(&old_pids_still_running),
         stable_pid
@@ -301,7 +301,7 @@ fn start_codex_default_internal(
             Some(launch_proxy),
         )
         .map_err(|e| format!("启动 Codex 失败: {}", e))?;
-        crate::modules::logger::log_info("Codex 默认实例启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("Codex default instance launch command sent (open -n -a)");
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
         while probe_started.elapsed() < timeout {
@@ -311,7 +311,7 @@ fn start_codex_default_internal(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[Codex Start] 启动后 6s 内未匹配到默认实例真实 PID，open launcher pid={} 不会写入实例状态",
+            "[Codex Start] No real PID matched for default instance within 6s of launch; open launcher pid={} will not be saved to instance state",
             open_pid
         ));
         return Err(format!(
@@ -485,7 +485,7 @@ fn close_windows_codex_default_pids(pids: &[u32], timeout_secs: u64) -> Result<(
     }
 
     crate::modules::logger::log_info(&format!(
-        "[Codex Close] 准备关闭默认 ChatGPT 主进程: {}",
+        "[Codex Close] Closing default ChatGPT main process: {}",
         summarize_pid_list_for_log(&targets)
     ));
     let graceful_pids = targets
@@ -501,7 +501,7 @@ fn close_windows_codex_default_pids(pids: &[u32], timeout_secs: u64) -> Result<(
         let remaining = collect_running_pids(&targets);
         if remaining.is_empty() {
             crate::modules::logger::log_info(&format!(
-                "[Codex Close] 默认 ChatGPT 已正常退出: {}",
+                "[Codex Close] Default ChatGPT exited gracefully: {}",
                 summarize_pid_list_for_log(&targets)
             ));
             return Ok(());
@@ -511,7 +511,7 @@ fn close_windows_codex_default_pids(pids: &[u32], timeout_secs: u64) -> Result<(
     let remaining = collect_running_pids(&targets);
     if !remaining.is_empty() {
         crate::modules::logger::log_warn(&format!(
-            "[Codex Close] 默认 ChatGPT 正常退出未完成，强制关闭: {}",
+            "[Codex Close] Default ChatGPT did not exit gracefully, force killing: {}",
             summarize_pid_list_for_log(&remaining)
         ));
         close_windows_codex_main_pids(&remaining, timeout_secs)?;
@@ -633,10 +633,10 @@ fn codex_default_windows_close_targets(
     pids.dedup();
     if pids.is_empty() {
         if all_entries.is_empty() {
-            crate::modules::logger::log_info("默认 ChatGPT 未在运行，无需关闭");
+            crate::modules::logger::log_info("Default ChatGPT is not running, nothing to close");
         } else {
             crate::modules::logger::log_info(
-                "未发现默认 ChatGPT 主进程，仅检测到受管实例；无需关闭默认实例",
+                "No default ChatGPT main process found, only managed instances detected; skipping default instance close",
             );
         }
     }
@@ -818,7 +818,7 @@ pub(crate) fn default_codex_desktop_pids() -> Result<Vec<u32>, String> {
 pub fn close_codex_instances(codex_homes: &[String], timeout_secs: u64) -> Result<(), String> {
     #[cfg(any(target_os = "macos", target_os = "linux"))]
     {
-        crate::modules::logger::log_info("正在关闭受管 Codex 实例...");
+        crate::modules::logger::log_info("Closing managed Codex instance...");
 
         let target_homes: HashSet<String> = codex_homes
             .iter()
@@ -826,13 +826,13 @@ pub fn close_codex_instances(codex_homes: &[String], timeout_secs: u64) -> Resul
             .filter(|value| !value.is_empty())
             .collect();
         if target_homes.is_empty() {
-            crate::modules::logger::log_info("未提供可关闭的 Codex 实例目录");
+            crate::modules::logger::log_info("No Codex instance directory provided to close");
             return Ok(());
         }
 
         let pids = codex_unix_close_targets(&target_homes);
         if pids.is_empty() {
-            crate::modules::logger::log_info("受管 Codex 实例未在运行，无需关闭");
+            crate::modules::logger::log_info("Managed Codex instance is not running, nothing to close");
             return Ok(());
         }
         // Capture direct stdio app-server descendants before Electron exits. Once the main
@@ -847,7 +847,7 @@ pub fn close_codex_instances(codex_homes: &[String], timeout_secs: u64) -> Resul
         }
 
         crate::modules::logger::log_info(&format!(
-            "准备关闭 {} 个受管 Codex 主进程...",
+            "Closing {} managed Codex main process(es)...",
             pids.len()
         ));
         let graceful_pids: Vec<u32> = pids
@@ -904,7 +904,7 @@ pub fn close_codex_instances(codex_homes: &[String], timeout_secs: u64) -> Resul
 
     #[cfg(target_os = "windows")]
     {
-        crate::modules::logger::log_info("正在关闭受管 Codex 实例...");
+        crate::modules::logger::log_info("Closing managed Codex instance...");
 
         let default_home = normalize_path_for_compare(
             &crate::modules::codex_account::get_codex_home()
@@ -932,7 +932,7 @@ pub fn close_codex_instances(codex_homes: &[String], timeout_secs: u64) -> Resul
         }
 
         if target_app_dirs.is_empty() && !includes_default {
-            crate::modules::logger::log_info("未提供可关闭的 Codex 实例目录");
+            crate::modules::logger::log_info("No Codex instance directory provided to close");
             return Ok(());
         }
 
@@ -970,12 +970,12 @@ pub fn close_codex_instances(codex_homes: &[String], timeout_secs: u64) -> Resul
         pids.sort();
         pids.dedup();
         if pids.is_empty() {
-            crate::modules::logger::log_info("受管 Codex 实例未在运行，无需关闭");
+            crate::modules::logger::log_info("Managed Codex instance is not running, nothing to close");
             return Ok(());
         }
 
         crate::modules::logger::log_info(&format!(
-            "准备关闭 {} 个受管 Codex 主进程...",
+            "Closing {} managed Codex main process(es)...",
             pids.len()
         ));
         let graceful_pids: Vec<u32> = pids
@@ -1167,7 +1167,7 @@ fn get_trae_pids() -> Vec<u32> {
 
     if !pids.is_empty() {
         crate::modules::logger::log_info(&format!(
-            "找到 {} 个 Trae 进程: {}",
+            "Found {} Trae process(es): {}",
             pids.len(),
             summarize_pid_list_for_log(&pids)
         ));
@@ -1190,21 +1190,21 @@ pub fn close_trae(timeout_secs: u64) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     let _ = timeout_secs;
 
-    crate::modules::logger::log_info("正在关闭 Trae...");
+    crate::modules::logger::log_info("Closing Trae...");
     let pids = get_trae_pids();
     if pids.is_empty() {
-        crate::modules::logger::log_info("Trae 未在运行，无需关闭");
+        crate::modules::logger::log_info("Trae is not running, nothing to close");
         return Ok(());
     }
 
-    crate::modules::logger::log_info(&format!("准备关闭 {} 个 Trae 进程...", pids.len()));
+    crate::modules::logger::log_info(&format!("Closing {} Trae process(es)...", pids.len()));
     let _ = close_pids(&pids, timeout_secs);
 
     if !get_trae_pids().is_empty() {
         return Err("无法关闭 Trae 进程，请手动关闭后重试".to_string());
     }
 
-    crate::modules::logger::log_info("Trae 已成功关闭");
+    crate::modules::logger::log_info("Trae closed successfully");
     Ok(())
 }
 
@@ -1401,7 +1401,7 @@ fn get_opencode_pids() -> Vec<u32> {
 
     if !pids.is_empty() {
         crate::modules::logger::log_info(&format!(
-            "找到 {} 个 OpenCode 进程: {}",
+            "Found {} OpenCode process(es): {}",
             pids.len(),
             summarize_pid_list_for_log(&pids)
         ));
@@ -1415,27 +1415,27 @@ pub fn close_opencode(timeout_secs: u64) -> Result<(), String> {
     #[cfg(target_os = "windows")]
     let _ = timeout_secs;
 
-    crate::modules::logger::log_info("正在关闭 OpenCode...");
+    crate::modules::logger::log_info("Closing OpenCode...");
     let pids = get_opencode_pids();
     if pids.is_empty() {
-        crate::modules::logger::log_info("OpenCode 未在运行，无需关闭");
+        crate::modules::logger::log_info("OpenCode is not running, nothing to close");
         return Ok(());
     }
 
-    crate::modules::logger::log_info(&format!("准备关闭 {} 个 OpenCode 进程...", pids.len()));
+    crate::modules::logger::log_info(&format!("Closing {} OpenCode process(es)...", pids.len()));
     let _ = close_pids(&pids, timeout_secs);
 
     if is_opencode_running() {
         return Err("无法关闭 OpenCode 进程，请手动关闭后重试".to_string());
     }
 
-    crate::modules::logger::log_info("OpenCode 已成功关闭");
+    crate::modules::logger::log_info("OpenCode closed successfully");
     Ok(())
 }
 
 /// 启动 OpenCode（桌面端）
 pub fn start_opencode_with_path(custom_path: Option<&str>) -> Result<(), String> {
-    crate::modules::logger::log_info("正在启动 OpenCode...");
+    crate::modules::logger::log_info("Launching OpenCode...");
 
     #[cfg(target_os = "macos")]
     {
@@ -1458,7 +1458,7 @@ pub fn start_opencode_with_path(custom_path: Option<&str>) -> Result<(), String>
             }
             return Err(format!("启动 OpenCode 失败: {}", stderr));
         }
-        crate::modules::logger::log_info(&format!("OpenCode 启动命令已发送: {}", target));
+        crate::modules::logger::log_info(&format!("OpenCode launch command sent: {}", target));
         return Ok(());
     }
 
@@ -1486,7 +1486,7 @@ pub fn start_opencode_with_path(custom_path: Option<&str>) -> Result<(), String>
             apply_managed_proxy_env_to_command(&mut cmd);
             cmd.creation_flags(0x08000000);
             if spawn_command_with_trace(&mut cmd).is_ok() {
-                crate::modules::logger::log_info(&format!("OpenCode 已启动: {}", candidate));
+                crate::modules::logger::log_info(&format!("OpenCode launched: {}", candidate));
                 return Ok(());
             }
         }
@@ -1514,7 +1514,7 @@ pub fn start_opencode_with_path(custom_path: Option<&str>) -> Result<(), String>
             let mut cmd = Command::new(&candidate);
             apply_managed_proxy_env_to_command(&mut cmd);
             if spawn_command_with_trace(&mut cmd).is_ok() {
-                crate::modules::logger::log_info(&format!("OpenCode 已启动: {}", candidate));
+                crate::modules::logger::log_info(&format!("OpenCode launched: {}", candidate));
                 return Ok(());
             }
         }

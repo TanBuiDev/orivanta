@@ -178,7 +178,7 @@ fn read_registry(path: &Path) -> PortRegistry {
 
 fn read_registry_checked(path: &Path) -> Result<PortRegistry, String> {
     if fs::metadata(path).is_ok_and(|meta| meta.len() > 4 * 1024 * 1024) {
-        logger::log_warn("[CodexProxy] 桌面入口端口记录文件过大，无法确认端口归属");
+        logger::log_warn("[CodexProxy] Desktop entry port record file too large, cannot verify port ownership");
         return Err("PROXY_ENTRY_PORT_UNAVAILABLE".into());
     }
     let content = match fs::read_to_string(path) {
@@ -187,19 +187,19 @@ fn read_registry_checked(path: &Path) -> Result<PortRegistry, String> {
             return Ok(PortRegistry::default())
         }
         Err(error) => {
-            logger::log_warn(&format!("[CodexProxy] 读取桌面入口端口记录失败: {error}"));
+            logger::log_warn(&format!("[CodexProxy] Failed to read desktop entry port record: {error}"));
             return Err("PROXY_ENTRY_PORT_UNAVAILABLE".into());
         }
     };
     match serde_json::from_str::<PortRegistry>(&content) {
         Ok(registry) if registry.ports.len() <= MAX_PORT_RECORDS => Ok(registry),
         Ok(_) => {
-            logger::log_warn("[CodexProxy] 桌面入口端口记录条目过多，无法确认端口归属");
+            logger::log_warn("[CodexProxy] Too many entries in desktop entry port record, cannot verify port ownership");
             Err("PROXY_ENTRY_PORT_UNAVAILABLE".into())
         }
         Err(error) => {
             logger::log_warn(&format!(
-                "[CodexProxy] 桌面入口端口记录解析失败，无法确认端口归属: {error}"
+                "[CodexProxy] Failed to parse desktop entry port record, cannot verify port ownership: {error}"
             ));
             Err("PROXY_ENTRY_PORT_UNAVAILABLE".into())
         }
@@ -217,7 +217,7 @@ async fn registry_io<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'stati
     match tokio::time::timeout(REGISTRY_IO_TIMEOUT, tokio::task::spawn_blocking(work)).await {
         Ok(Ok(value)) => Some(value),
         _ => {
-            logger::log_warn("[CodexProxy] 桌面入口端口记录读写超时或任务失败");
+            logger::log_warn("[CodexProxy] Desktop entry port record I/O timed out or task failed");
             None
         }
     }
@@ -287,7 +287,7 @@ async fn persist_port(path: Option<&Path>, account_id: &str, port: u16) {
     match outcome {
         Some(Ok(())) => {}
         Some(Err(error)) => logger::log_warn(&format!(
-            "[CodexProxy] 桌面入口端口记录写入失败，本次运行继续使用已绑定端口: error={error}, port={port}"
+            "[CodexProxy] Failed to write desktop entry port record, continuing this run with bound port: error={error}, port={port}"
         )),
         None => {}
     }
@@ -317,7 +317,7 @@ pub async fn ensure(account_id: &str) -> Result<Option<u16>, String> {
         Ok(path) => Some(path),
         Err(error) => {
             logger::log_warn(&format!(
-                "[CodexProxy] 无法定位桌面入口端口记录目录，本次只使用内存端口: error={error}"
+                "[CodexProxy] Failed to locate desktop entry port record directory, using in-memory port only for this run: error={error}"
             ));
             None
         }
@@ -432,7 +432,7 @@ async fn serve(listener: TcpListener, account_id: String, observation: entry::Li
             Ok(pair) => pair,
             Err(error) => {
                 observation.failed();
-                logger::log_warn(&format!("[CodexProxy] 桌面入口监听失败: {error}"));
+                logger::log_warn(&format!("[CodexProxy] Desktop entry listen failed: {error}"));
                 break;
             }
         };

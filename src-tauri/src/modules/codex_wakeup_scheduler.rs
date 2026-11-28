@@ -32,7 +32,7 @@ fn lock_or_recover<'a, T>(mutex: &'a Mutex<T>, label: &str) -> std::sync::MutexG
         Ok(guard) => guard,
         Err(err) => {
             logger::log_warn(&format!(
-                "[CodexWakeup] 检测到锁中毒，继续使用恢复数据: {}",
+                "[CodexWakeup] Poisoned lock detected, continuing with recovered data: {}",
                 label
             ));
             err.into_inner()
@@ -83,7 +83,7 @@ fn quota_reset_timing(task: &codex_wakeup::CodexWakeupTask, now: i64) -> QuotaRe
         pool = match codex_local_access::configured_active_pool_member_ids() {
             Ok(ids) => ids,
             Err(error) => {
-                logger::log_warn(&format!("[CodexWakeup] 无法读取账号池重置计划: {error}"));
+                logger::log_warn(&format!("[CodexWakeup] Failed to read account pool reset schedule: {error}"));
                 timing.plan = task.quota_reset_plan.clone();
                 return timing;
             }
@@ -261,7 +261,7 @@ pub fn cancel_disabled_tasks(state: &codex_wakeup::CodexWakeupState) {
             || (active.automatic && (!state.enabled || task.is_some_and(|task| !task.enabled)));
         if should_cancel {
             if let Err(error) = codex_wakeup::cancel_wakeup_scope(&active.scope) {
-                logger::log_warn(&format!("[CodexWakeup] 取消任务失败: {}", error));
+                logger::log_warn(&format!("[CodexWakeup] Failed to cancel task: {}", error));
             }
         }
     }
@@ -311,11 +311,11 @@ async fn refresh_after_wakeup(
             .filter_map(|(id, result)| result.ok().map(|quota| (id, quota)))
             .collect::<Vec<_>>(),
         Ok(Err(error)) => {
-            logger::log_warn(&format!("[CodexWakeup] 更新重置时间失败: {error}"));
+            logger::log_warn(&format!("[CodexWakeup] Failed to update reset time: {error}"));
             Vec::new()
         }
         Err(_) => {
-            logger::log_warn("[CodexWakeup] 更新重置时间超时");
+            logger::log_warn("[CodexWakeup] Timed out updating reset time");
             Vec::new()
         }
     };
@@ -415,7 +415,7 @@ async fn run_task(
         Ok((result, update))
     }).await?;
     if let Err(error) = update_result {
-        logger::log_warn(&format!("[CodexWakeup] 更新任务执行结果失败: {}", error));
+        logger::log_warn(&format!("[CodexWakeup] Failed to update task execution result: {}", error));
     } else if let Some(app) = app {
         let _ = app.emit("codex://wakeup-task-finished", ());
     }
@@ -463,7 +463,7 @@ async fn run_task(
             match pending {
                 Ok(ids) if !ids.is_empty() => { refresh_after_wakeup(app.as_ref(), &ids).await; }
                 Ok(_) => {}
-                Err(error) => logger::log_warn(&format!("[CodexWakeup] 复查主额度重置时间失败: {error}")),
+                Err(error) => logger::log_warn(&format!("[CodexWakeup] Failed to recheck primary quota reset time: {error}")),
             }
         });
     }
@@ -515,7 +515,7 @@ pub async fn run_enabled_tasks_now(
                     Ok(state) => state,
                     Err(err) => {
                         logger::log_warn(&format!(
-                            "[CodexWakeup] 读取启动后任务状态失败: task_id={}, error={}",
+                            "[CodexWakeup] Failed to read post-startup task state: task_id={}, error={}",
                             task_id, err
                         ));
                         return;
@@ -532,7 +532,7 @@ pub async fn run_enabled_tasks_now(
                 if let Err(err) = run_task_now(app_handle.as_ref(), &task_id, "startup", None).await
                 {
                     logger::log_warn(&format!(
-                        "[CodexWakeup] 启动后执行任务失败: task_id={}, error={}",
+                        "[CodexWakeup] Failed to execute post-startup task: task_id={}, error={}",
                         task_id, err
                     ));
                 }
@@ -553,7 +553,7 @@ pub async fn run_enabled_tasks_now(
             }
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[CodexWakeup] 执行任务失败: task_id={}, error={}",
+                    "[CodexWakeup] Failed to execute task: task_id={}, error={}",
                     task.id, err
                 ));
             }
@@ -567,7 +567,7 @@ pub fn trigger_startup_tasks_if_needed(app: AppHandle) {
     let state = match codex_wakeup::load_state_for_scheduler() {
         Ok(state) => state,
         Err(err) => {
-            logger::log_warn(&format!("[CodexWakeup] 读取启动任务状态失败: {}", err));
+            logger::log_warn(&format!("[CodexWakeup] Failed to read startup task state: {}", err));
             return;
         }
     };
@@ -600,13 +600,13 @@ pub fn trigger_startup_tasks_if_needed(app: AppHandle) {
             Ok(started) => {
                 if started > 0 {
                     logger::log_info(&format!(
-                        "[CodexWakeup] 应用启动触发自启任务: started={}",
+                        "[CodexWakeup] Triggered autostart tasks on app launch: started={}",
                         started
                     ));
                 }
             }
             Err(err) => {
-                logger::log_warn(&format!("[CodexWakeup] 应用启动触发自启任务失败: {}", err));
+                logger::log_warn(&format!("[CodexWakeup] Failed to trigger autostart tasks on app launch: {}", err));
             }
         }
     });
@@ -630,7 +630,7 @@ async fn run_scheduler_once(app: &AppHandle) {
             }).collect::<Vec<_>>();
             if !plans.is_empty() {
                 if let Err(error) = codex_wakeup::save_quota_reset_plans(plans) {
-                    logger::log_warn(&format!("[CodexWakeup] 保存额度重置计划失败: {error}"));
+                    logger::log_warn(&format!("[CodexWakeup] Failed to save quota reset schedule: {error}"));
                 }
             }
             due
@@ -641,7 +641,7 @@ async fn run_scheduler_once(app: &AppHandle) {
     }).await {
         Ok(snapshot) => snapshot,
         Err(err) => {
-            logger::log_warn(&format!("[CodexWakeup] 读取任务状态失败: {}", err));
+            logger::log_warn(&format!("[CodexWakeup] Failed to read task state: {}", err));
             return;
         }
     };
@@ -670,7 +670,7 @@ async fn run_scheduler_once(app: &AppHandle) {
             .await;
             if let Err(err) = result {
                 logger::log_warn(&format!(
-                    "[CodexWakeup] 调度任务执行失败: task_id={}, error={}",
+                    "[CodexWakeup] Scheduled task execution failed: task_id={}, error={}",
                     task_id, err
                 ));
             }

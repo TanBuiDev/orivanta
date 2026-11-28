@@ -241,7 +241,7 @@ pub fn upsert_grok_provider_account(
     save_account_index(&index)?;
 
     logger::log_info(&format!(
-        "Codex Grok 供应商账号已保存: account_id={}, grok_account_id={}",
+        "Codex Grok provider account saved: account_id={}, grok_account_id={}",
         account.id, grok_account_id
     ));
     Ok(account)

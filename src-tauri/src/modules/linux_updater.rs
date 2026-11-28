@@ -213,7 +213,7 @@ mod imp {
 
         emit_progress(&app, &manifest_version, "download_started", Some(0));
         logger::log_info(&format!(
-            "[Updater] Linux 托管更新开始下载: version={}, kind={}, target={}",
+            "[Updater] Starting Linux managed update download: version={}, kind={}, target={}",
             manifest_version,
             install_kind.as_str(),
             platform_key
@@ -230,7 +230,7 @@ mod imp {
 
         emit_progress(&app, &manifest_version, "auth_required", Some(100));
         logger::log_info(&format!(
-            "[Updater] Linux 托管更新下载完成，准备安装: version={}, path={}",
+            "[Updater] Linux managed update download complete, preparing install: version={}, path={}",
             manifest_version,
             downloaded.display()
         ));
@@ -240,7 +240,7 @@ mod imp {
 
         emit_progress(&app, &manifest_version, "completed", Some(100));
         logger::log_info(&format!(
-            "[Updater] Linux 托管更新安装完成: version={}, kind={}",
+            "[Updater] Linux managed update installed: version={}, kind={}",
             manifest_version,
             install_kind.as_str()
         ));
@@ -511,7 +511,7 @@ mod imp {
 
     fn run_command(program: &str, args: &[&str]) -> Result<(), String> {
         logger::log_info(&format!(
-            "[Updater] Linux 安装命令: {} {}",
+            "[Updater] Linux install command: {} {}",
             program,
             args.join(" ")
         ));

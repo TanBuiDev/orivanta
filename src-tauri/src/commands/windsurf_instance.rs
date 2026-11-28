@@ -34,7 +34,7 @@ async fn inject_bound_account_for_instance_start(
         .map(|n| n.to_string_lossy().to_string())
         .unwrap_or_else(|| "...".to_string());
     modules::logger::log_info(&format!(
-        "实例启动检测到绑定账号，准备注入: bind_account_id={}, dir_name={}",
+        "Bound account detected on instance launch, preparing injection: bind_account_id={}, dir_name={}",
         bind_id, safe_dir
     ));
 
@@ -49,17 +49,17 @@ async fn inject_bound_account_for_instance_start(
         .unwrap_or(false);
     if is_devin {
         modules::logger::log_info(&format!(
-            "[Windsurf Switch] Devin 账号 preflight refresh: account_id={}",
+            "[Windsurf Switch] Devin account preflight refresh: account_id={}",
             bind_id
         ));
         match modules::windsurf_account::refresh_account_token(bind_id).await {
             Ok(_) => {
-                modules::logger::log_info("[Windsurf Switch] Devin preflight refresh 成功");
+                modules::logger::log_info("[Windsurf Switch] Devin preflight refresh succeeded");
             }
             Err(err) => {
                 // 失败不致命：降级用账号文件里的旧 token，IDE 可能能登录但发消息会失败
                 modules::logger::log_warn(&format!(
-                    "[Windsurf Switch] Devin preflight refresh 失败（继续切号，可能影响发消息）: {}",
+                    "[Windsurf Switch] Devin preflight refresh failed (continuing switch, may affect sending messages): {}",
                     err
                 ));
             }
@@ -67,7 +67,7 @@ async fn inject_bound_account_for_instance_start(
     }
 
     modules::windsurf_instance::inject_account_to_profile(Path::new(user_data_dir), bind_id)?;
-    modules::logger::log_info(&format!("Windsurf 账号注入完成: {}", account.github_login));
+    modules::logger::log_info(&format!("Windsurf account injection completed: {}", account.github_login));
     modules::windsurf_account::touch_last_used(bind_id)?;
     Ok(())
 }
@@ -247,7 +247,7 @@ pub async fn windsurf_delete_instance(instance_id: String) -> Result<(), String>
 
 #[tauri::command]
 pub async fn windsurf_start_instance(instance_id: String) -> Result<InstanceProfileView, String> {
-    modules::logger::log_info(&format!("开始启动 Windsurf 实例: {}", instance_id));
+    modules::logger::log_info(&format!("Starting Windsurf instance: {}", instance_id));
     modules::windsurf_instance::ensure_windsurf_launch_path_configured()?;
 
     if instance_id == DEFAULT_INSTANCE_ID {

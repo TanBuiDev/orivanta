@@ -12,7 +12,7 @@ async fn refresh_codebuddy_cn_account_after_login(account: CodebuddyAccount) -> 
         Ok(refreshed) => refreshed,
         Err(e) => {
             logger::log_warn(&format!(
-                "[CodeBuddy CN OAuth] 登录后刷新失败，保留原账号信息: account_id={}, error={}",
+                "[CodeBuddy CN OAuth] Refresh after login failed, keeping original account info: account_id={}, error={}",
                 account_id, e
             ));
             account
@@ -84,7 +84,7 @@ pub async fn import_codebuddy_cn_from_local(
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[CodeBuddy CN Import Local] 拉取账号资料失败，将保留本地导入结果: {}",
+                "[CodeBuddy CN Import Local] Failed to fetch account profile, keeping local import result: {}",
                 err
             ));
         }
@@ -110,7 +110,7 @@ pub async fn import_codebuddy_cn_from_local(
         if is_placeholder {
             if let Err(err) = codebuddy_cn_account::remove_account(&existing.id) {
                 logger::log_warn(&format!(
-                    "[CodeBuddy CN Import Local] 清理占位账号失败: id={}, error={}",
+                    "[CodeBuddy CN Import Local] Failed to clean up placeholder account: id={}, error={}",
                     existing.id, err
                 ));
             }
@@ -134,18 +134,18 @@ pub async fn refresh_codebuddy_cn_token(
 ) -> Result<CodebuddyAccount, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[CodeBuddy CN Command] 手动刷新账号开始: account_id={}",
+        "[CodeBuddy CN Command] Manual account refresh started: account_id={}",
         account_id
     ));
 
     match codebuddy_cn_account::refresh_account_token(&account_id).await {
         Ok(account) => {
             if let Err(e) = codebuddy_cn_account::run_quota_alert_if_needed() {
-                logger::log_warn(&format!("[QuotaAlert][CodeBuddy CN] 预警检查失败: {}", e));
+                logger::log_warn(&format!("[QuotaAlert][CodeBuddy CN] Alert check failed: {}", e));
             }
             let _ = crate::modules::tray::update_tray_menu(&app);
             logger::log_info(&format!(
-                "[CodeBuddy CN Command] 手动刷新账号完成: account_id={}, email={}, elapsed={}ms",
+                "[CodeBuddy CN Command] Manual account refresh completed: account_id={}, email={}, elapsed={}ms",
                 account.id,
                 account.email,
                 started_at.elapsed().as_millis()
@@ -154,7 +154,7 @@ pub async fn refresh_codebuddy_cn_token(
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[CodeBuddy CN Command] 手动刷新账号失败: account_id={}, elapsed={}ms, error={}",
+                "[CodeBuddy CN Command] Manual account refresh failed: account_id={}, elapsed={}ms, error={}",
                 account_id,
                 started_at.elapsed().as_millis(),
                 err
@@ -167,14 +167,14 @@ pub async fn refresh_codebuddy_cn_token(
 #[tauri::command]
 pub async fn refresh_all_codebuddy_cn_tokens(app: AppHandle) -> Result<i32, String> {
     let started_at = Instant::now();
-    logger::log_info("[CodeBuddy CN Command] 手动批量刷新开始");
+    logger::log_info("[CodeBuddy CN Command] Manual batch refresh started");
 
     let results = codebuddy_cn_account::refresh_all_tokens().await?;
     let success_count = results.iter().filter(|(_, item)| item.is_ok()).count();
     let failed_count = results.len().saturating_sub(success_count);
 
     logger::log_info(&format!(
-        "[CodeBuddy CN Command] 手动批量刷新完成: success={}, failed={}, elapsed={}ms",
+        "[CodeBuddy CN Command] Manual batch refresh completed: success={}, failed={}, elapsed={}ms",
         success_count,
         failed_count,
         started_at.elapsed().as_millis()
@@ -183,7 +183,7 @@ pub async fn refresh_all_codebuddy_cn_tokens(app: AppHandle) -> Result<i32, Stri
     if success_count > 0 {
         if let Err(e) = codebuddy_cn_account::run_quota_alert_if_needed() {
             logger::log_warn(&format!(
-                "[QuotaAlert][CodeBuddy CN] 全量刷新后预警检查失败: {}",
+                "[QuotaAlert][CodeBuddy CN] Alert check failed after full refresh: {}",
                 e
             ));
         }
@@ -195,7 +195,7 @@ pub async fn refresh_all_codebuddy_cn_tokens(app: AppHandle) -> Result<i32, Stri
 
 #[tauri::command]
 pub async fn codebuddy_cn_oauth_login_start() -> Result<CodebuddyOAuthStartResponse, String> {
-    logger::log_info("CodeBuddy CN OAuth start 命令触发");
+    logger::log_info("CodeBuddy CN OAuth start command triggered");
     codebuddy_cn_oauth::start_login().await
 }
 
@@ -205,7 +205,7 @@ pub async fn codebuddy_cn_oauth_login_complete(
     login_id: String,
 ) -> Result<CodebuddyAccount, String> {
     logger::log_info(&format!(
-        "CodeBuddy CN OAuth complete 命令触发: login_id={}",
+        "CodeBuddy CN OAuth complete command triggered: login_id={}",
         login_id
     ));
 
@@ -219,7 +219,7 @@ pub async fn codebuddy_cn_oauth_login_complete(
 
     if let Err(err) = codebuddy_cn_oauth::clear_pending_oauth_login(&login_id) {
         logger::log_warn(&format!(
-            "[CodeBuddy CN OAuth] 清理待处理登录状态失败: login_id={}, error={}",
+            "[CodeBuddy CN OAuth] Failed to clean up pending login state: login_id={}, error={}",
             login_id, err
         ));
     }
@@ -227,14 +227,14 @@ pub async fn codebuddy_cn_oauth_login_complete(
     let account = result?;
     if let Err(err) = codebuddy_cn_account::run_quota_alert_if_needed() {
         logger::log_warn(&format!(
-            "[QuotaAlert][CodeBuddy CN] 登录后预警检查失败: {}",
+            "[QuotaAlert][CodeBuddy CN] Alert check failed after login: {}",
             err
         ));
     }
     let _ = crate::modules::tray::update_tray_menu(&app);
 
     logger::log_info(&format!(
-        "CodeBuddy CN OAuth complete 成功: account_id={}, email={}",
+        "CodeBuddy CN OAuth complete succeeded: account_id={}, email={}",
         account.id, account.email
     ));
     Ok(account)
@@ -243,7 +243,7 @@ pub async fn codebuddy_cn_oauth_login_complete(
 #[tauri::command]
 pub fn codebuddy_cn_oauth_login_cancel(login_id: Option<String>) -> Result<(), String> {
     logger::log_info(&format!(
-        "CodeBuddy CN OAuth cancel 命令触发: login_id={}",
+        "CodeBuddy CN OAuth cancel command triggered: login_id={}",
         login_id.as_deref().unwrap_or("<none>")
     ));
     codebuddy_cn_oauth::cancel_login(login_id.as_deref())
@@ -282,7 +282,7 @@ pub async fn inject_codebuddy_cn_to_vscode(
     let require_launch = require_launch.unwrap_or(false);
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[CodeBuddy CN Switch] 开始切换账号: account_id={}",
+        "[CodeBuddy CN Switch] Starting account switch: account_id={}",
         account_id
     ));
 
@@ -301,7 +301,7 @@ pub async fn inject_codebuddy_cn_to_vscode(
         if require_launch {
             return Err(err);
         }
-        logger::log_warn(&format!("更新 CodeBuddy CN 默认实例绑定账号失败: {}", err));
+        logger::log_warn(&format!("Failed to update CodeBuddy CN default instance bound account: {}", err));
     }
     crate::modules::provider_current_state::set_current_account_id(
         "codebuddy_cn",
@@ -317,7 +317,7 @@ pub async fn inject_codebuddy_cn_to_vscode(
             Err(err) => {
                 if err.starts_with("APP_PATH_NOT_FOUND:") || err.contains("启动 CodeBuddy CN 失败")
                 {
-                    logger::log_warn(&format!("CodeBuddy CN 默认实例启动失败: {}", err));
+                    logger::log_warn(&format!("CodeBuddy CN default instance launch failed: {}", err));
                     if err.starts_with("APP_PATH_NOT_FOUND:") || err.contains("APP_PATH_NOT_FOUND:")
                     {
                         let _ = app.emit(
@@ -336,7 +336,7 @@ pub async fn inject_codebuddy_cn_to_vscode(
 
     if let Some(err) = launch_warning {
         logger::log_warn(&format!(
-            "[CodeBuddy CN Switch] 切号完成但启动失败: account_id={}, email={}, elapsed={}ms, error={}",
+            "[CodeBuddy CN Switch] Account switch completed but launch failed: account_id={}, email={}, elapsed={}ms, error={}",
             account.id,
             account.email,
             started_at.elapsed().as_millis(),
@@ -349,7 +349,7 @@ pub async fn inject_codebuddy_cn_to_vscode(
         }
     } else {
         logger::log_info(&format!(
-            "[CodeBuddy CN Switch] 切号成功: account_id={}, email={}, elapsed={}ms",
+            "[CodeBuddy CN Switch] Account switch succeeded: account_id={}, email={}, elapsed={}ms",
             account.id,
             account.email,
             started_at.elapsed().as_millis()
@@ -361,14 +361,14 @@ pub async fn inject_codebuddy_cn_to_vscode(
 #[tauri::command]
 pub async fn sync_codebuddy_cn_to_workbuddy(app: AppHandle) -> Result<i32, String> {
     let started_at = Instant::now();
-    logger::log_info("[CodeBuddy CN -> WorkBuddy] 开始同步账号");
+    logger::log_info("[CodeBuddy CN -> WorkBuddy] Starting account sync");
 
     let synced_count = codebuddy_cn_account::sync_accounts_to_workbuddy()?;
 
     let _ = crate::modules::tray::update_tray_menu(&app);
 
     logger::log_info(&format!(
-        "[CodeBuddy CN -> WorkBuddy] 同步完成: count={}, elapsed={}ms",
+        "[CodeBuddy CN -> WorkBuddy] Sync completed: count={}, elapsed={}ms",
         synced_count,
         started_at.elapsed().as_millis()
     ));

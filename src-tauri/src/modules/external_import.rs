@@ -254,7 +254,7 @@ fn parse_external_import_url(raw_url: &str) -> Option<ExternalProviderImportPayl
 fn set_pending(payload: ExternalProviderImportPayload) {
     if let Ok(mut guard) = PENDING_EXTERNAL_PROVIDER_IMPORT.lock() {
         logger::log_info(&format!(
-            "[ExternalImport] 写入待处理导入: provider={}, page={}, auto_import={}, token_len={}",
+            "[ExternalImport] Writing pending import: provider={}, page={}, auto_import={}, token_len={}",
             payload.provider_id,
             payload.page,
             payload.auto_import,
@@ -271,14 +271,14 @@ pub fn take_pending_external_import() -> Option<ExternalProviderImportPayload> {
     let payload = guard.take();
     if let Some(item) = payload.as_ref() {
         logger::log_info(&format!(
-            "[ExternalImport] 读取待处理导入: provider={}, page={}, auto_import={}, token_len={}",
+            "[ExternalImport] Reading pending import: provider={}, page={}, auto_import={}, token_len={}",
             item.provider_id,
             item.page,
             item.auto_import,
             item.token.len()
         ));
     } else {
-        logger::log_info("[ExternalImport] 读取待处理导入: empty");
+        logger::log_info("[ExternalImport] Reading pending import: empty");
     }
     payload
 }
@@ -288,11 +288,11 @@ fn emit_external_import_payload<R: Runtime>(
     payload: &ExternalProviderImportPayload,
 ) {
     if let Err(err) = app.emit(EXTERNAL_PROVIDER_IMPORT_EVENT, payload.clone()) {
-        logger::log_warn(&format!("[ExternalImport] 发送外部导入事件失败: {}", err));
+        logger::log_warn(&format!("[ExternalImport] Failed to emit external import event: {}", err));
         return;
     }
     logger::log_info(&format!(
-        "[ExternalImport] 已发送外部导入事件: provider={}, page={}, auto_import={}, token_len={}",
+        "[ExternalImport] Emitted external import event: provider={}, page={}, auto_import={}, token_len={}",
         payload.provider_id,
         payload.page,
         payload.auto_import,
@@ -318,7 +318,7 @@ pub fn handle_external_import_args<R: Runtime>(
     source: &str,
 ) -> bool {
     logger::log_info(&format!(
-        "[ExternalImport] 开始处理外部导入参数: source={}, arg_count={}",
+        "[ExternalImport] Processing external import args: source={}, arg_count={}",
         source,
         args.len()
     ));
@@ -340,7 +340,7 @@ pub fn handle_external_import_args<R: Runtime>(
         }
         let candidate_summary = summarize_candidate(candidate);
         logger::log_info(&format!(
-            "[ExternalImport] 检查参数: source={}, is_deep_link={}, candidate={}",
+            "[ExternalImport] Checking arg: source={}, is_deep_link={}, candidate={}",
             source, candidate_is_deep_link, candidate_summary
         ));
 
@@ -349,7 +349,7 @@ pub fn handle_external_import_args<R: Runtime>(
             Err(reason) => {
                 if candidate_is_deep_link {
                     logger::log_warn(&format!(
-                        "[ExternalImport] 参数未通过解析: source={}, candidate={}, reason={}",
+                        "[ExternalImport] Arg failed parsing: source={}, candidate={}, reason={}",
                         source, candidate_summary, reason
                     ));
                 }
@@ -362,24 +362,24 @@ pub fn handle_external_import_args<R: Runtime>(
         set_pending(payload.clone());
 
         if let Err(err) = floating_card_window::show_main_window_and_navigate(app, &payload.page) {
-            logger::log_warn(&format!("[ExternalImport] 唤醒主窗口并导航失败: {}", err));
+            logger::log_warn(&format!("[ExternalImport] Failed to focus main window and navigate: {}", err));
         }
         emit_external_import_payload(app, &payload);
 
         logger::log_info(&format!(
-            "[ExternalImport] 已接收外部导入请求: provider={}, page={}, auto_import={}, source={}, candidate={}",
+            "[ExternalImport] Received external import request: provider={}, page={}, auto_import={}, source={}, candidate={}",
             payload.provider_id, payload.page, payload.auto_import, source, candidate_summary
         ));
         return true;
     }
     if saw_deep_link {
         logger::log_warn(&format!(
-            "[ExternalImport] 未匹配到可处理的 Deep Link: source={}",
+            "[ExternalImport] No handleable Deep Link matched: source={}",
             source
         ));
     } else {
         logger::log_info(&format!(
-            "[ExternalImport] 未发现 Deep Link 参数: source={}",
+            "[ExternalImport] No Deep Link args found: source={}",
             source
         ));
     }

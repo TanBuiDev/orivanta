@@ -124,7 +124,7 @@ pub fn install_panic_hook() {
             .map(|location| format!("{}:{}", location.file(), location.line()))
             .unwrap_or_else(|| "unknown".to_string());
         logger::log_error(&format!(
-            "[Diagnostics] 捕获 Rust panic: location={}, error={}",
+            "[Diagnostics] Caught Rust panic: location={}, error={}",
             sanitize_text(&location),
             sanitize_text(&message)
         ));
@@ -164,7 +164,7 @@ pub fn start_frontend_ready_watchdog() {
             .and_then(|value| value.clone())
             .unwrap_or_else(|| "none".to_string());
         logger::log_warn(&format!(
-            "[Diagnostics] 前端启动超时: timeoutMs={}, lastStage={}",
+            "[Diagnostics] Frontend startup timed out: timeoutMs={}, lastStage={}",
             FRONTEND_READY_TIMEOUT_MS, stage
         ));
         capture_internal_event(
@@ -190,7 +190,7 @@ pub fn record_frontend_stage(stage: String, detail: Option<Value>) {
         .map(|value| sanitize_value(value, 0, None))
         .unwrap_or(Value::Null);
     logger::log_info(&format!(
-        "[Diagnostics] 前端启动阶段: stage={}, detail={}",
+        "[Diagnostics] Frontend startup stage: stage={}, detail={}",
         stage, detail
     ));
 }
@@ -204,7 +204,7 @@ pub fn mark_frontend_ready(stage: Option<String>) {
     if let Ok(mut value) = LAST_FRONTEND_STAGE.lock() {
         *value = Some(stage.clone());
     }
-    logger::log_info(&format!("[Diagnostics] 前端已就绪: stage={}", stage));
+    logger::log_info(&format!("[Diagnostics] Frontend ready: stage={}", stage));
 }
 
 pub fn capture_client_event(event: DiagnosticsClientEvent) {
@@ -276,7 +276,7 @@ fn capture_event(
 
     let Some(dsn) = current_dsn().and_then(|value| parse_dsn(&value)) else {
         if get_diagnostics_config().error_reporting_debug {
-            logger::log_info("[Diagnostics] Sentry DSN 未配置，跳过错误上报");
+            logger::log_info("[Diagnostics] Sentry DSN not configured, skipping error reporting");
         }
         return;
     };
@@ -295,7 +295,7 @@ fn capture_event(
     std::thread::spawn(move || {
         if let Err(error) = send_sentry_event(&dsn, &event) {
             if get_diagnostics_config().error_reporting_debug {
-                logger::log_warn(&format!("[Diagnostics] Sentry 上报失败: {}", error));
+                logger::log_warn(&format!("[Diagnostics] Sentry report failed: {}", error));
             }
         }
     });

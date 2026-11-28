@@ -304,7 +304,7 @@ async fn start_callback_server(
     let timeout = Duration::from_secs(OAUTH_TIMEOUT_SECONDS as u64);
 
     logger::log_info(&format!(
-        "GitHub Copilot OAuth 回调服务已启动: login_id={}, port={}",
+        "GitHub Copilot OAuth callback server started: login_id={}, port={}",
         expected_login_id, port
     ));
 
@@ -353,7 +353,7 @@ async fn start_callback_server(
 
                 if state != expected_callback_url {
                     logger::log_warn(&format!(
-                        "GitHub Copilot OAuth 回调 state 不匹配: login_id={}",
+                        "GitHub Copilot OAuth callback state mismatch: login_id={}",
                         expected_login_id
                     ));
                     let _ = request
@@ -363,7 +363,7 @@ async fn start_callback_server(
 
                 if nonce != expected_nonce {
                     logger::log_warn(&format!(
-                        "GitHub Copilot OAuth 回调 nonce 不匹配: login_id={}",
+                        "GitHub Copilot OAuth callback nonce mismatch: login_id={}",
                         expected_login_id
                     ));
                     let _ = request
@@ -397,7 +397,7 @@ async fn start_callback_server(
     }
 
     logger::log_info(&format!(
-        "GitHub Copilot OAuth 回调服务已停止: login_id={}",
+        "GitHub Copilot OAuth callback server stopped: login_id={}",
         expected_login_id
     ));
     Ok(())
@@ -406,7 +406,7 @@ async fn start_callback_server(
 pub async fn start_login() -> Result<GitHubCopilotOAuthStartResponse, String> {
     if let Some(existing) = get_pending_login() {
         logger::log_info(&format!(
-            "GitHub Copilot OAuth 发现进行中的登录会话，将创建新会话并覆盖旧会话: login_id={}",
+            "GitHub Copilot OAuth found in-progress login session, creating new session and overwriting old one: login_id={}",
             existing.login_id
         ));
         notify_cancel(existing.port);
@@ -443,7 +443,7 @@ pub async fn start_login() -> Result<GitHubCopilotOAuthStartResponse, String> {
     ));
 
     logger::log_info(&format!(
-        "GitHub Copilot OAuth 登录会话已创建: login_id={}, port={}, redirect_uri={}",
+        "GitHub Copilot OAuth login session created: login_id={}, port={}, redirect_uri={}",
         login.login_id, login.port, GITHUB_OAUTH_REDIRECT_URI
     ));
 
@@ -542,7 +542,7 @@ async fn fetch_github_email(
 
     if is_github_email_permission_error(response.status()) {
         logger::log_warn(&format!(
-            "GitHub 邮箱列表无权限，将继续保存无邮箱账号: status={}",
+            "No permission to access GitHub email list, saving account without email: status={}",
             response.status()
         ));
         return Ok(None);
@@ -714,7 +714,7 @@ pub async fn refresh_copilot_token(
 
 pub async fn complete_login(login_id: &str) -> Result<GitHubCopilotOAuthCompletePayload, String> {
     logger::log_info(&format!(
-        "GitHub Copilot OAuth 开始等待浏览器回调: login_id={}",
+        "GitHub Copilot OAuth waiting for browser callback: login_id={}",
         login_id
     ));
 
@@ -765,7 +765,7 @@ pub async fn complete_login(login_id: &str) -> Result<GitHubCopilotOAuthComplete
     clear_pending_login_if_matches(login_id);
 
     logger::log_info(&format!(
-        "GitHub Copilot OAuth 登录完成: login_id={}, github_login={}",
+        "GitHub Copilot OAuth login complete: login_id={}, github_login={}",
         login_id, github_user.login
     ));
 

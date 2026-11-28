@@ -638,7 +638,7 @@ async fn codex_local_access_activate_internal(
         codex_account::save_account_index(&index)?;
     } else {
         logger::log_info(&format!(
-            "已保留全局当前 Codex 账号索引，非默认实例激活不影响默认实例: instance_id={}",
+            "Preserved global current Codex account index, non-default instance activation does not affect default instance: instance_id={}",
             target_instance_id
         ));
     }
@@ -652,16 +652,16 @@ async fn codex_local_access_activate_internal(
     let default_settings_started = Instant::now();
     let expected_prepared_binding = if launch_target.is_default {
         let binding = crate::modules::codex_instance::bind_default_api_service_for_launch()?;
-        logger::log_info("已同步更新 Codex 默认实例为 API 服务模式");
+        logger::log_info("Synced Codex default instance to API service mode");
         if let Err(e) =
             crate::modules::codex_instance::update_default_app_speed(api_service_speed.clone())
         {
-            logger::log_warn(&format!("更新 Codex 默认实例 API 服务速度失败: {}", e));
+            logger::log_warn(&format!("Failed to update Codex default instance API service speed: {}", e));
         }
         Some(binding)
     } else {
         logger::log_info(&format!(
-            "已保留非默认实例绑定，不修改 Codex 默认实例: instance_id={}",
+            "Preserved non-default instance binding, not modifying Codex default instance: instance_id={}",
             target_instance_id
         ));
         None
@@ -690,13 +690,13 @@ async fn codex_local_access_activate_internal(
         flow_started.elapsed().as_millis()
     ));
 
-    logger::log_info("API 服务启动模式下跳过 OpenCode / OpenClaw OAuth 同步");
+    logger::log_info("Skipping OpenCode / OpenClaw OAuth sync in API service launch mode");
 
     if launch_after_switch {
         let launch_started = Instant::now();
         #[cfg(target_os = "macos")]
         if launch_target.is_default && process::is_codex_running() {
-            logger::log_info("检测到 Codex 正在运行，将按默认实例 PID 逻辑重启");
+            logger::log_info("Detected Codex is running, restarting via default instance PID logic");
         }
         // 默认与非默认目标均继续进入 `codex_start_instance_internal`，使用与账号总览、
         // 多开实例一致的 profile 准备和客户端启动事务。
@@ -722,7 +722,7 @@ async fn codex_local_access_activate_internal(
         } {
             Ok(_) => None,
             Err(e) => {
-                logger::log_warn(&format!("Codex 启动失败: {}", e));
+                logger::log_warn(&format!("Codex launch failed: {}", e));
 
                 Some(e)
             }
@@ -737,7 +737,7 @@ async fn codex_local_access_activate_internal(
             return Err(api_service_client_launch_error(error));
         }
     } else {
-        logger::log_info("本次 API 服务切换不启动 Codex App");
+        logger::log_info("Not launching Codex App for this API service switch");
     }
 
     let tray_started = Instant::now();

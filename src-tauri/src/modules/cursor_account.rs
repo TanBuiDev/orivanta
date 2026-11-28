@@ -617,7 +617,7 @@ fn upsert_account_with_source(
     save_account_index(&index)?;
 
     logger::log_info(&format!(
-        "Cursor 账号已保存: id={}, email={}",
+        "Cursor account saved: id={}, email={}",
         account.id, account.email
     ));
     Ok(account)
@@ -960,7 +960,7 @@ pub fn import_from_local() -> Result<Option<CursorAccount>, String> {
     };
     let account = upsert_account_with_source(payload, true)?;
     logger::log_info(&format!(
-        "[Cursor Account] 从本地导入成功: id={}, email={}",
+        "[Cursor Account] Imported from local successfully: id={}, email={}",
         account.id, account.email
     ));
     Ok(Some(account))
@@ -987,7 +987,7 @@ pub fn inject_to_cursor(account_id: &str) -> Result<(), String> {
     touch_last_used(account_id)?;
 
     logger::log_info(&format!(
-        "[Cursor Account] 注入成功: id={}, email={}",
+        "[Cursor Account] Injected successfully: id={}, email={}",
         account.id, account.email
     ));
     Ok(())
@@ -1007,7 +1007,7 @@ pub fn inject_to_cursor_at_path(db_path: &std::path::Path, account_id: &str) -> 
     touch_last_used(account_id)?;
 
     logger::log_info(&format!(
-        "[Cursor Account] 注入成功(自定义路径): id={}, email={}, path={}",
+        "[Cursor Account] Injected successfully (custom path): id={}, email={}, path={}",
         account.id,
         account.email,
         db_path.display()
@@ -1473,7 +1473,7 @@ async fn fetch_sand_usage_with_client(
 async fn refresh_account_async_once(account_id: &str) -> Result<CursorAccount, String> {
     let existing = load_account(account_id).ok_or_else(|| "账号不存在".to_string())?;
     logger::log_info(&format!(
-        "[Cursor Refresh] 开始刷新账号: id={}, email={}",
+        "[Cursor Refresh] Refreshing account: id={}, email={}",
         existing.id, existing.email
     ));
 
@@ -1484,14 +1484,14 @@ async fn refresh_account_async_once(account_id: &str) -> Result<CursorAccount, S
         match refresh_account_access_token_with_client(&client, &mut account).await {
             Ok(true) => {
                 logger::log_info(&format!(
-                    "[Cursor Refresh] access token 刷新成功: id={}",
+                    "[Cursor Refresh] Access token refreshed: id={}",
                     account.id
                 ));
             }
             Ok(false) => {}
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Cursor Refresh] access token 刷新失败，继续使用现有 token: id={}, error={}",
+                    "[Cursor Refresh] Access token refresh failed, continuing with existing token: id={}, error={}",
                     account.id, err
                 ));
             }
@@ -1517,13 +1517,13 @@ async fn refresh_account_async_once(account_id: &str) -> Result<CursorAccount, S
             }
 
             logger::log_info(&format!(
-                "[Cursor Refresh] 用户信息拉取成功: id={}, email={}",
+                "[Cursor Refresh] Fetched user info: id={}, email={}",
                 account.id, account.email
             ));
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[Cursor Refresh] 用户信息拉取失败: id={}, error={}",
+                "[Cursor Refresh] Failed to fetch user info: id={}, error={}",
                 account.id, err
             ));
         }
@@ -1558,19 +1558,19 @@ async fn refresh_account_async_once(account_id: &str) -> Result<CursorAccount, S
             upsert_cursor_auth_raw_bool(&mut account, "isEnterprise", profile.is_enterprise);
 
             logger::log_info(&format!(
-                "[Cursor Refresh] 订阅信息拉取成功: id={}",
+                "[Cursor Refresh] Fetched subscription info: id={}",
                 account.id
             ));
         }
         Ok(None) => {
             logger::log_warn(&format!(
-                "[Cursor Refresh] 未获取到订阅信息: id={}",
+                "[Cursor Refresh] No subscription info returned: id={}",
                 account.id
             ));
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[Cursor Refresh] 订阅信息拉取失败: id={}, error={}",
+                "[Cursor Refresh] Failed to fetch subscription info: id={}, error={}",
                 account.id, err
             ));
         }
@@ -1584,7 +1584,7 @@ async fn refresh_account_async_once(account_id: &str) -> Result<CursorAccount, S
             account.quota_query_last_error_at = None;
         }
         Err(err) => {
-            logger::log_warn(&format!("[Cursor Refresh] 配额拉取失败: id={}, error={err}", account.id));
+            logger::log_warn(&format!("[Cursor Refresh] Failed to fetch quota: id={}, error={err}", account.id));
             account.quota_query_last_error = Some(err);
             account.quota_query_last_error_at = Some(chrono::Utc::now().timestamp_millis());
         }
@@ -1600,7 +1600,7 @@ async fn refresh_account_async_once(account_id: &str) -> Result<CursorAccount, S
         .await
         .map_err(|error| format!("保存 Cursor 刷新结果失败: {error}"))??;
     logger::log_info(&format!(
-        "[Cursor Refresh] 刷新完成: id={}, email={}",
+        "[Cursor Refresh] Refresh complete: id={}, email={}",
         updated.id, updated.email
     ));
     Ok(updated)
@@ -1660,7 +1660,7 @@ async fn refresh_usage_snapshot(
     let legacy_summary = match legacy_summary {
         Ok(summary) => summary,
         Err(err) => {
-            logger::log_warn(&format!("[Cursor Refresh] 旧版用量详情拉取失败: {err}"));
+            logger::log_warn(&format!("[Cursor Refresh] Failed to fetch legacy usage details: {err}"));
             None
         }
     };
@@ -1668,7 +1668,7 @@ async fn refresh_usage_snapshot(
     let mut usage = match (period_usage, legacy_summary.as_ref()) {
         (Ok(usage), _) => usage,
         (Err(err), Some(summary)) => {
-            logger::log_warn(&format!("[Cursor Refresh] 使用旧版用量数据: {err}"));
+            logger::log_warn(&format!("[Cursor Refresh] Using legacy usage data: {err}"));
             summary.clone()
         }
         (Err(err), None) => return Err(err),
@@ -1718,7 +1718,7 @@ async fn refresh_usage_snapshot(
             if let Some(usage) = &mut account.sand_usage {
                 usage.stale = true;
             }
-            logger::log_warn(&format!("[Cursor Refresh] Sand 用量拉取失败: {err}"));
+            logger::log_warn(&format!("[Cursor Refresh] Failed to fetch Sand usage: {err}"));
         }
     }
     account.cursor_usage_raw = Some(usage);

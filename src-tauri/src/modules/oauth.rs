@@ -123,7 +123,7 @@ pub fn get_auth_url(redirect_uri: &str, state: Option<&str>) -> String {
 
 /// 使用 Authorization Code 交换 Token
 pub async fn exchange_code(code: &str, redirect_uri: &str) -> Result<TokenResponse, String> {
-    crate::modules::logger::log_info(&format!("开始 Token 交换, redirect_uri: {}", redirect_uri));
+    crate::modules::logger::log_info(&format!("Starting token exchange, redirect_uri: {}", redirect_uri));
     let client = crate::utils::http::create_client(15);
     let (client_id, client_secret, client_key) = oauth_client_config(None)?;
 
@@ -148,7 +148,7 @@ pub async fn exchange_code(code: &str, redirect_uri: &str) -> Result<TokenRespon
         })?;
 
     let status = response.status();
-    crate::modules::logger::log_info(&format!("Token 交换响应状态: {}", status));
+    crate::modules::logger::log_info(&format!("Token exchange response status: {}", status));
 
     if status.is_success() {
         let mut token_res = response.json::<TokenResponse>().await.map_err(|e| {
@@ -159,10 +159,10 @@ pub async fn exchange_code(code: &str, redirect_uri: &str) -> Result<TokenRespon
         token_res.oauth_client_key = Some(client_key);
 
         if token_res.refresh_token.is_some() {
-            crate::modules::logger::log_info("Token 交换成功, 获取到 refresh_token");
+            crate::modules::logger::log_info("Token exchange succeeded, obtained refresh_token");
         } else {
             crate::modules::logger::log_warn(
-                "警告: Google 未返回 refresh_token, 可能之前已授权过此应用",
+                "Warning: Google did not return refresh_token; this app may have been authorized previously",
             );
         }
 
@@ -220,7 +220,7 @@ async fn refresh_access_token_at(
             token_data.oauth_client_key = Some(client_key);
             if scope_lacks_aicode(token_data.scope.as_deref()) {
                 crate::modules::logger::log_warn(
-                    "[OAuth] 当前 refresh_token 缺少 https://www.googleapis.com/auth/aicode 权限，Antigravity 2.35+ 桌面端启动后可能会自动退出登录，建议通过 OAuth 重新授权该账号",
+                    "[OAuth] Current refresh_token lacks https://www.googleapis.com/auth/aicode scope; Antigravity 2.35+ desktop may sign out automatically on launch. Re-authorize this account via OAuth.",
                 );
             }
             return Ok(token_data);
@@ -238,7 +238,7 @@ async fn refresh_access_token_at(
             .as_deref()
             == Some("invalid_grant");
         if attempt == 0 && invalid_grant {
-            crate::modules::logger::log_warn("OAuth invalid_grant，短暂退避后再次确认");
+            crate::modules::logger::log_warn("OAuth invalid_grant, re-checking after short backoff");
             tokio::time::sleep(std::time::Duration::from_millis(500)).await;
             continue;
         }
@@ -279,7 +279,7 @@ pub async fn ensure_fresh_token(
         return Ok(current_token.clone());
     }
 
-    crate::modules::logger::log_info("Token 即将过期，正在刷新...");
+    crate::modules::logger::log_info("Token expiring soon, refreshing...");
     let response = refresh_access_token_with_client(
         &current_token.refresh_token,
         current_token.oauth_client_key.as_deref(),

@@ -75,7 +75,7 @@ pub fn prepare_account_switch(
 ) -> Result<TraeSessionTransferReport, String> {
     if !sharing_enabled(platform) {
         logger::log_info(&format!(
-            "[Trae Session Transfer] 已关闭切号共享，跳过: platform={}, account_id={}",
+            "[Trae Session Transfer] Account-switch sharing is disabled, skipping: platform={}, account_id={}",
             platform.provider_key(),
             account_id
         ));
@@ -90,7 +90,7 @@ pub fn prepare_account_switch(
         Some(account) => account,
         None => {
             logger::log_warn(&format!(
-                "[Trae Session Transfer] 目标账号不存在，跳过共享: platform={}, account_id={}",
+                "[Trae Session Transfer] Target account does not exist, skipping sharing: platform={}, account_id={}",
                 platform.provider_key(),
                 account_id
             ));
@@ -107,7 +107,7 @@ pub fn prepare_account_switch(
     // (e.g. `{uid}_ai-chat:sessionRelation:*`, `memento/icube-ai-agent-storage-{uid}`).
     let Some(target_uid) = trae_account::account_user_id_for_local_session(&target) else {
         logger::log_warn(&format!(
-            "[Trae Session Transfer] 目标账号缺少用户 ID，跳过共享以免阻断切号启动: platform={}, account_id={}, email={}",
+            "[Trae Session Transfer] Target account lacks user ID, skipping sharing to avoid blocking switch launch: platform={}, account_id={}, email={}",
             platform.provider_key(),
             account_id,
             target.email
@@ -131,7 +131,7 @@ pub fn prepare_account_switch(
     let Some(source_uid) = trae_account::read_local_trae_user_id_from_storage_path(&storage_path)?
     else {
         logger::log_info(&format!(
-            "[Trae Session Transfer] 本地 storage 无当前用户 ID，跳过共享: platform={}, path={}",
+            "[Trae Session Transfer] Local storage has no current user ID, skipping sharing: platform={}, path={}",
             platform.provider_key(),
             storage_path.display()
         ));
@@ -144,7 +144,7 @@ pub fn prepare_account_switch(
     };
     if source_uid == target_uid {
         logger::log_info(&format!(
-            "[Trae Session Transfer] 源/目标用户 ID 相同，无需共享: uid={}",
+            "[Trae Session Transfer] Source and target user IDs are identical, no sharing needed: uid={}",
             source_uid
         ));
         let report = TraeSessionTransferReport {
@@ -159,7 +159,7 @@ pub fn prepare_account_switch(
     report.attempted = true;
     if report.total_changed() == 0 {
         logger::log_info(&format!(
-            "[Trae Session Transfer] 未发现可迁移会话键: platform={}, source_uid={}, target_uid={}, dir={}",
+            "[Trae Session Transfer] No transferable session keys found: platform={}, source_uid={}, target_uid={}, dir={}",
             platform.provider_key(),
             source_uid,
             target_uid,
@@ -237,7 +237,7 @@ pub fn transfer_local_session_state(
     }
 
     logger::log_info(&format!(
-        "[Trae Session Transfer] workspace 会话状态共享完成: source_uid={}, target_uid={}, workspaces={}, copied_keys={}, merged_keys={}",
+        "[Trae Session Transfer] Workspace session state sharing completed: source_uid={}, target_uid={}, workspaces={}, copied_keys={}, merged_keys={}",
         source_uid, target_uid, report.scanned_workspaces, report.copied_keys, report.merged_keys
     ));
     let _ = crate::modules::backup_storage::prune_behavior_backups(

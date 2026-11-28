@@ -316,18 +316,18 @@ pub fn load_group_settings() -> GroupSettings {
                 Err(error) => {
                     match crate::modules::atomic_write::quarantine_file(&path, "invalid-json") {
                         Ok(Some(backup_path)) => crate::modules::logger::log_warn(&format!(
-                            "[GroupSettings] 配置解析失败，已隔离并返回默认配置: path={}, backup={}, error={}",
+                            "[GroupSettings] Failed to parse config, quarantined and returning default config: path={}, backup={}, error={}",
                             path.display(),
                             backup_path.display(),
                             error
                         )),
                         Ok(None) => crate::modules::logger::log_warn(&format!(
-                            "[GroupSettings] 配置解析失败，文件已不存在，返回默认配置: path={}, error={}",
+                            "[GroupSettings] Failed to parse config, file no longer exists, returning default config: path={}, error={}",
                             path.display(),
                             error
                         )),
                         Err(backup_error) => crate::modules::logger::log_warn(&format!(
-                            "[GroupSettings] 配置解析失败，隔离失败，返回默认配置: path={}, parse_error={}, backup_error={}",
+                            "[GroupSettings] Failed to parse config, quarantine failed, returning default config: path={}, parse_error={}, backup_error={}",
                             path.display(),
                             error,
                             backup_error
@@ -345,7 +345,7 @@ pub fn load_group_settings() -> GroupSettings {
             if settings != original_settings {
                 if let Err(e) = save_group_settings(&settings) {
                     crate::modules::logger::log_warn(&format!(
-                        "[GroupSettings] 迁移后写回配置失败: {}",
+                        "[GroupSettings] Failed to write back config after migration: {}",
                         e
                     ));
                 }
@@ -355,7 +355,7 @@ pub fn load_group_settings() -> GroupSettings {
         }
         Err(e) => {
             crate::modules::logger::log_warn(&format!(
-                "[GroupSettings] 读取配置失败, 返回默认配置: {}",
+                "[GroupSettings] Failed to read config, returning default config: {}",
                 e
             ));
             default_settings
@@ -379,7 +379,7 @@ pub fn save_group_settings(settings: &GroupSettings) -> Result<(), String> {
         .map_err(|e| format!("写入文件失败: {}", e))?;
 
     crate::modules::logger::log_info(&format!(
-        "[GroupSettings] 保存配置成功: {} 个映射, {} 个分组",
+        "[GroupSettings] Config saved: {} mappings, {} groups",
         settings.group_mappings.len(),
         settings.group_order.len()
     ));

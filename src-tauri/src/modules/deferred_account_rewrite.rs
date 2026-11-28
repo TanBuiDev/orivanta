@@ -43,7 +43,7 @@ fn worker_sender() -> Option<&'static SyncSender<RewriteJob>> {
             match thread::Builder::new()
                 .name("deferred-account-rewrite".into())
                 .spawn(move || {
-                    logger::log_info("[DeferredAccountRewrite] 后台账号详情迁移写回 worker 已启动");
+                    logger::log_info("[DeferredAccountRewrite] Background account details migration writeback worker started");
                     while let Ok(job) = rx.recv() {
                         let key = job.key;
                         let result =
@@ -51,7 +51,7 @@ fn worker_sender() -> Option<&'static SyncSender<RewriteJob>> {
                         remove_pending_key(&key);
                         if let Err(panic) = result {
                             logger::log_warn(&format!(
-                                "[DeferredAccountRewrite] 写回任务 panic: key={}, panic={:?}",
+                                "[DeferredAccountRewrite] Writeback task panicked: key={}, panic={:?}",
                                 key, panic
                             ));
                         }
@@ -61,7 +61,7 @@ fn worker_sender() -> Option<&'static SyncSender<RewriteJob>> {
                 Ok(_) => Some(tx),
                 Err(error) => {
                     logger::log_error(&format!(
-                        "[DeferredAccountRewrite] 启动 worker 失败: {}",
+                        "[DeferredAccountRewrite] Failed to start worker: {}",
                         error
                     ));
                     None
@@ -74,7 +74,7 @@ fn worker_sender() -> Option<&'static SyncSender<RewriteJob>> {
 fn schedule_keyed(key: String, action: RewriteAction) {
     {
         let Ok(mut pending) = pending_keys().lock() else {
-            logger::log_warn("[DeferredAccountRewrite] 获取任务去重锁失败，跳过写回");
+            logger::log_warn("[DeferredAccountRewrite] Failed to acquire task deduplication lock, skipping writeback");
             return;
         };
         if !pending.insert(key.clone()) {
@@ -95,14 +95,14 @@ fn schedule_keyed(key: String, action: RewriteAction) {
         Err(TrySendError::Full(_)) => {
             remove_pending_key(&key);
             logger::log_warn(&format!(
-                "[DeferredAccountRewrite] 写回队列已满，稍后读取时重试: key={}",
+                "[DeferredAccountRewrite] Writeback queue full, will retry on next read: key={}",
                 key
             ));
         }
         Err(TrySendError::Disconnected(_)) => {
             remove_pending_key(&key);
             logger::log_error(&format!(
-                "[DeferredAccountRewrite] 写回 worker 已退出: key={}",
+                "[DeferredAccountRewrite] Writeback worker exited: key={}",
                 key
             ));
         }
@@ -130,7 +130,7 @@ pub fn schedule_account_rewrite_if_unchanged<F>(
         key,
         Box::new(move || {
             logger::log_info(&format!(
-                "[DeferredAccountRewrite] 开始写回: platform={}, account_id={}",
+                "[DeferredAccountRewrite] Starting writeback: platform={}, account_id={}",
                 platform, account_id
             ));
             let rewritten = action().and_then(|content| {
@@ -144,13 +144,13 @@ pub fn schedule_account_rewrite_if_unchanged<F>(
             match rewritten {
                 Ok(true) => {}
                 Ok(false) => logger::log_info(&format!(
-                    "[DeferredAccountRewrite] 源文件已变化或删除，跳过旧快照写回: platform={}, account_id={}, path={}",
+                    "[DeferredAccountRewrite] Source file changed or deleted, skipping stale snapshot writeback: platform={}, account_id={}, path={}",
                     platform,
                     account_id,
                     source_path.display()
                 )),
                 Err(error) => logger::log_warn(&format!(
-                    "[DeferredAccountRewrite] 写回失败: platform={}, account_id={}, path={}, error={}",
+                    "[DeferredAccountRewrite] Writeback failed: platform={}, account_id={}, path={}, error={}",
                     platform,
                     account_id,
                     source_path.display(),
@@ -172,7 +172,7 @@ where
         key,
         Box::new(move || {
             logger::log_info(&format!(
-                "[DeferredAccountRewrite] 开始写回: platform={}, account_id={}",
+                "[DeferredAccountRewrite] Starting writeback: platform={}, account_id={}",
                 platform, account_id
             ));
             action();

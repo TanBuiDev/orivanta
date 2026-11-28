@@ -219,7 +219,7 @@ pub fn sync_sponsor_routes(sponsors: &[Sponsor]) -> Result<SponsorRouteSyncSumma
     };
     if summary.changed {
         logger::log_info(&format!(
-            "[SponsorRouteSync] 已更新线路: codex_providers={}, codex_accounts={}, claude_accounts={}",
+            "[SponsorRouteSync] Routes updated: codex_providers={}, codex_accounts={}, claude_accounts={}",
             summary.codex_providers, summary.codex_accounts, summary.claude_accounts
         ));
     }

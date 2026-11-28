@@ -466,7 +466,7 @@ pub async fn run_trae_auto_checkin_cycle_if_needed(
     }
 
     logger::log_info(&format!(
-        "[TraeAutoCheckin] 开始处理后台签到，目标账号数: {}",
+        "[TraeAutoCheckin] Starting background check-in, target account count: {}",
         target_accounts.len()
     ));
 
@@ -556,7 +556,7 @@ pub async fn run_trae_auto_checkin_cycle_if_needed(
                             }
                             _ => {
                                 logger::log_warn(&format!(
-                                    "[TraeAutoCheckin] 账号 {} 自动签到异常: {}",
+                                    "[TraeAutoCheckin] Account {} auto check-in error: {}",
                                     account.id, claim_err
                                 ));
                                 retry_needed = true;
@@ -575,7 +575,7 @@ pub async fn run_trae_auto_checkin_cycle_if_needed(
             }
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[TraeAutoCheckin] 账号 {} 签到状态检查异常: {}",
+                    "[TraeAutoCheckin] Account {} check-in status check error: {}",
                     account.id, err
                 ));
                 retry_needed = true;
@@ -625,7 +625,7 @@ pub async fn run_trae_auto_checkin_cycle_if_needed(
 
     if !claimed_account_ids.is_empty() {
         logger::log_info(&format!(
-            "[TraeAutoCheckin] 本轮签到成功 {} 个账号，开始刷新额度",
+            "[TraeAutoCheckin] Check-in succeeded for {} accounts in this round, starting quota refresh",
             claimed_account_ids.len()
         ));
         // 签到改变的是用户级积分：同 user 的兄弟平台记录一并刷新，保持积分显示一致
@@ -655,7 +655,7 @@ pub async fn run_trae_auto_checkin_cycle_if_needed(
             if let Err(err) = trae_account::refresh_account_usage_only_async(account_id, None).await
             {
                 logger::log_warn(&format!(
-                    "[TraeAutoCheckin] 账号 {} 签到后额度刷新失败: {}",
+                    "[TraeAutoCheckin] Account {} post-check-in quota refresh failed: {}",
                     account_id, err
                 ));
             }
@@ -681,7 +681,7 @@ fn next_retry_delay(current: Duration) -> Duration {
 pub fn start_trae_auto_checkin_scheduler(app: AppHandle) {
     let wake = scheduler_wake();
     tauri::async_runtime::spawn(async move {
-        logger::log_info("[TraeAutoCheckin] 后台自动签到调度服务已启动");
+        logger::log_info("[TraeAutoCheckin] Background auto check-in scheduler started");
         // Run once as soon as the app starts to catch schedules missed
         // while the app was closed.
         let mut next_delay = Duration::ZERO;
@@ -702,7 +702,7 @@ pub fn start_trae_auto_checkin_scheduler(app: AppHandle) {
                     next_delay = retry_delay;
                     retry_delay = next_retry_delay(retry_delay);
                     logger::log_warn(&format!(
-                        "[TraeAutoCheckin] 本轮存在失败，{} 秒后重试",
+                        "[TraeAutoCheckin] Failures occurred in this round, retrying in {}s",
                         next_delay.as_secs()
                     ));
                 }
@@ -714,7 +714,7 @@ pub fn start_trae_auto_checkin_scheduler(app: AppHandle) {
                     next_delay = retry_delay;
                     retry_delay = next_retry_delay(retry_delay);
                     logger::log_warn(&format!(
-                        "[TraeAutoCheckin] 调度异常: {}，{} 秒后重试",
+                        "[TraeAutoCheckin] Scheduler error: {}, retrying in {}s",
                         err,
                         next_delay.as_secs()
                     ));

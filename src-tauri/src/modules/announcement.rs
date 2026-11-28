@@ -358,13 +358,13 @@ fn load_local_announcements() -> Result<Option<AnnouncementResponse>, String> {
 
     let local_override = get_local_override_path()?;
     if local_override.exists() {
-        logger::log_info("[Announcement] 使用本地覆盖公告文件 announcements.local.json");
+        logger::log_info("[Announcement] Using local override announcement file announcements.local.json");
         return parse_announcement_file(&local_override).map(Some);
     }
 
     if let Some(workspace_path) = get_workspace_announcement_path() {
         if workspace_path.exists() {
-            logger::log_info("[Announcement] 使用工作区公告文件 announcements.json");
+            logger::log_info("[Announcement] Using workspace announcement file announcements.json");
             return parse_announcement_file(&workspace_path).map(Some);
         }
     }
@@ -403,16 +403,16 @@ fn load_cache() -> Result<Option<AnnouncementCache>, String> {
 
     match crate::modules::atomic_write::quarantine_file(&path, "invalid-json") {
         Ok(Some(backup_path)) => logger::log_warn(&format!(
-            "[Announcement] 公告缓存解析失败，已隔离并忽略缓存: path={}, backup={}",
+            "[Announcement] Failed to parse announcement cache, quarantined and ignored: path={}, backup={}",
             path.display(),
             backup_path.display()
         )),
         Ok(None) => logger::log_warn(&format!(
-            "[Announcement] 公告缓存解析失败，文件已不存在，忽略缓存: path={}",
+            "[Announcement] Failed to parse announcement cache, file no longer exists, ignoring cache: path={}",
             path.display()
         )),
         Err(error) => logger::log_warn(&format!(
-            "[Announcement] 公告缓存解析失败，隔离失败，忽略缓存: path={}, error={}",
+            "[Announcement] Failed to parse announcement cache and quarantine failed, ignoring cache: path={}, error={}",
             path.display(),
             error
         )),
@@ -454,18 +454,18 @@ fn load_force_refresh_attempt_versions() -> Result<Vec<String>, String> {
         Err(error) => {
             match crate::modules::atomic_write::quarantine_file(&path, "invalid-json") {
                 Ok(Some(backup_path)) => logger::log_warn(&format!(
-                    "[Announcement] 公告强刷版本状态解析失败，已隔离并重建: path={}, backup={}, error={}",
+                    "[Announcement] Failed to parse announcement force-refresh version state, quarantined and rebuilding: path={}, backup={}, error={}",
                     path.display(),
                     backup_path.display(),
                     error
                 )),
                 Ok(None) => logger::log_warn(&format!(
-                    "[Announcement] 公告强刷版本状态解析失败，文件已不存在，将重建: path={}, error={}",
+                    "[Announcement] Failed to parse announcement force-refresh version state, file no longer exists, rebuilding: path={}, error={}",
                     path.display(),
                     error
                 )),
                 Err(backup_error) => logger::log_warn(&format!(
-                    "[Announcement] 公告强刷版本状态解析失败且隔离失败，将重建: path={}, parse_error={}, backup_error={}",
+                    "[Announcement] Failed to parse and quarantine announcement force-refresh version state, rebuilding: path={}, parse_error={}, backup_error={}",
                     path.display(),
                     error,
                     backup_error
@@ -523,18 +523,18 @@ fn get_read_ids() -> Result<Vec<String>, String> {
         Err(error) => {
             match crate::modules::atomic_write::quarantine_file(&path, "invalid-json") {
                 Ok(Some(backup_path)) => logger::log_warn(&format!(
-                    "[Announcement] 公告已读状态解析失败，已隔离并使用空状态: path={}, backup={}, error={}",
+                    "[Announcement] Failed to parse announcement read state, quarantined and using empty state: path={}, backup={}, error={}",
                     path.display(),
                     backup_path.display(),
                     error
                 )),
                 Ok(None) => logger::log_warn(&format!(
-                    "[Announcement] 公告已读状态解析失败，文件已不存在，使用空状态: path={}, error={}",
+                    "[Announcement] Failed to parse announcement read state, file no longer exists, using empty state: path={}, error={}",
                     path.display(),
                     error
                 )),
                 Err(backup_error) => logger::log_warn(&format!(
-                    "[Announcement] 公告已读状态解析失败，隔离失败，使用空状态: path={}, parse_error={}, backup_error={}",
+                    "[Announcement] Failed to parse and quarantine announcement read state, using empty state: path={}, parse_error={}, backup_error={}",
                     path.display(),
                     error,
                     backup_error
@@ -948,7 +948,7 @@ fn filter_sponsor_module(
 }
 
 async fn fetch_remote_announcements() -> Result<AnnouncementResponse, String> {
-    logger::log_info("[Announcement] 从远端拉取公告");
+    logger::log_info("[Announcement] Fetching announcements from remote");
 
     let client = reqwest::Client::builder()
         .user_agent("Cockpit-Tools")
@@ -997,29 +997,29 @@ async fn try_load_force_refreshed_announcements(
         Ok(payload) => {
             if let Err(err) = mark_force_refresh_attempted_for_version(current_version) {
                 logger::log_warn(&format!(
-                    "[Announcement] 记录版本强刷检查状态失败: version={}, error={}",
+                    "[Announcement] Failed to record version force-refresh check state: version={}, error={}",
                     current_version, err
                 ));
             }
 
             if should_force_refresh_for_version(&payload, current_version) {
                 logger::log_info(&format!(
-                    "[Announcement] 当前版本命中强刷配置，已刷新远端公告缓存: version={}",
+                    "[Announcement] Current version matched force-refresh config, refreshed remote announcement cache: version={}",
                     current_version
                 ));
                 if let Err(err) = save_cache(&payload) {
-                    logger::log_warn(&format!("[Announcement] 保存公告缓存失败: {}", err));
+                    logger::log_warn(&format!("[Announcement] Failed to save announcement cache: {}", err));
                 }
                 return Ok(Some(payload));
             }
 
             logger::log_info(&format!(
-                "[Announcement] 当前版本未命中强刷配置: version={}",
+                "[Announcement] Current version did not match force-refresh config: version={}",
                 current_version
             ));
             if !cache_is_fresh {
                 if let Err(err) = save_cache(&payload) {
-                    logger::log_warn(&format!("[Announcement] 保存公告缓存失败: {}", err));
+                    logger::log_warn(&format!("[Announcement] Failed to save announcement cache: {}", err));
                 }
                 return Ok(Some(payload));
             }
@@ -1028,12 +1028,12 @@ async fn try_load_force_refreshed_announcements(
         Err(err) => {
             if let Err(mark_err) = mark_force_refresh_attempted_for_version(current_version) {
                 logger::log_warn(&format!(
-                    "[Announcement] 记录版本强刷失败状态失败: version={}, error={}",
+                    "[Announcement] Failed to record version force-refresh failure state: version={}, error={}",
                     current_version, mark_err
                 ));
             }
             logger::log_warn(&format!(
-                "[Announcement] 版本强刷检查拉取远端失败，将继续使用缓存: version={}, error={}",
+                "[Announcement] Failed to fetch remote during version force-refresh check, continuing with cache: version={}, error={}",
                 current_version, err
             ));
             Ok(None)
@@ -1059,7 +1059,7 @@ async fn load_announcements_raw() -> Result<AnnouncementResponse, String> {
     // #1104: when external network is disabled, never hit remote announcement URLs.
     if !external_network_enabled {
         if let Some(cache) = cached {
-            logger::log_info("[Announcement] 外连已关闭，使用本地缓存公告");
+            logger::log_info("[Announcement] Outbound connections disabled, using locally cached announcements");
             return Ok(cache.data);
         }
         return Err("外连已关闭，无法拉取远端公告".to_string());
@@ -1073,7 +1073,7 @@ async fn load_announcements_raw() -> Result<AnnouncementResponse, String> {
 
     if let Some(cache) = cached {
         if cache_is_fresh {
-            logger::log_info("[Announcement] 使用本地缓存公告");
+            logger::log_info("[Announcement] Using locally cached announcements");
             return Ok(cache.data);
         }
     }
@@ -1081,13 +1081,13 @@ async fn load_announcements_raw() -> Result<AnnouncementResponse, String> {
     match fetch_remote_announcements().await {
         Ok(payload) => {
             if let Err(err) = save_cache(&payload) {
-                logger::log_warn(&format!("[Announcement] 保存公告缓存失败: {}", err));
+                logger::log_warn(&format!("[Announcement] Failed to save announcement cache: {}", err));
             }
             Ok(payload)
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[Announcement] 拉取远端公告失败，尝试回退缓存: {}",
+                "[Announcement] Failed to fetch remote announcements, falling back to cache: {}",
                 err
             ));
             if let Some(cache) = load_cache()? {

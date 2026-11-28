@@ -1045,7 +1045,7 @@ where
         }
         Err(error) => {
             crate::modules::logger::log_warn(&format!(
-                "[BackupMigration] 目标目录历史行为备份清理失败: {}",
+                "[BackupMigration] Failed to clean up legacy backups in target directory: {}",
                 error
             ));
             let behavior_path = manifest.target_root.join(BEHAVIOR_DIR_NAME);

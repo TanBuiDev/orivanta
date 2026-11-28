@@ -55,7 +55,7 @@ pub fn ensure_started(app_handle: AppHandle) {
         return;
     }
 
-    logger::log_info("[TokenKeeper] 后端 OAuth token 保活已启动");
+    logger::log_info("[TokenKeeper] Backend OAuth token keepalive started");
     tauri::async_runtime::spawn(async move {
         tokio::select! {
             _ = tokio::time::sleep(Duration::from_secs(TOKEN_KEEPER_STARTUP_DELAY_SECONDS)) => {}
@@ -76,8 +76,8 @@ pub fn notify_config_changed(app_handle: AppHandle, enabled: bool) {
     ensure_started(app_handle);
     reset_platform_scan_schedule();
     logger::log_info(&format!(
-        "[TokenKeeper] 后台 OAuth token 保活设置已{}，已同步运行时状态",
-        if enabled { "启用" } else { "停用" }
+        "[TokenKeeper] Background OAuth token keepalive setting {}, runtime state synced",
+        if enabled { "enabled" } else { "disabled" }
     ));
     TOKEN_KEEPER_CONFIG_CHANGED.notify_one();
 }
@@ -283,7 +283,7 @@ async fn refresh_due_codex_accounts() -> bool {
         Ok(accounts) => accounts,
         Err(err) => {
             logger::log_warn(&format!(
-                "[TokenKeeper][Codex] 读取账号列表失败，跳过本轮保活: {}",
+                "[TokenKeeper][Codex] Failed to read account list, skipping this keepalive round: {}",
                 err
             ));
             return false;
@@ -315,7 +315,7 @@ async fn refresh_due_codex_accounts() -> bool {
                 clear_attempt_backoff(&key);
                 refreshed_any = true;
                 logger::log_info(&format!(
-                    "[TokenKeeper][Codex] Token 保活成功: account_id={}, email={}",
+                    "[TokenKeeper][Codex] Token keepalive succeeded: account_id={}, email={}",
                     updated.id, updated.email
                 ));
             }
@@ -326,7 +326,7 @@ async fn refresh_due_codex_accounts() -> bool {
             Ok(codex_account::CodexKeepaliveOutcome::DeferredToDefaultProfile) => {
                 clear_attempt_backoff(&key);
                 logger::log_info(&format!(
-                    "[TokenKeeper][Codex] 默认客户端持有同一刷新令牌，由官方客户端续期: account_id={}",
+                    "[TokenKeeper][Codex] Default client holds the same refresh token; renewed by official client: account_id={}",
                     account.id
                 ));
             }
@@ -334,7 +334,7 @@ async fn refresh_due_codex_accounts() -> bool {
                 attempted_refreshes += 1;
                 mark_attempt_failure(&key);
                 logger::log_warn(&format!(
-                    "[TokenKeeper][Codex] Token 保活失败，进入退避: account_id={}, error={}",
+                    "[TokenKeeper][Codex] Token keepalive failed, entering backoff: account_id={}, error={}",
                     account.id, err
                 ));
             }
@@ -350,7 +350,7 @@ async fn refresh_due_cursor_accounts() -> bool {
             Ok(accounts) => accounts,
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[TokenKeeper][Cursor] 读取账号列表失败，跳过本轮保活: {}",
+                    "[TokenKeeper][Cursor] Failed to read account list, skipping this keepalive round: {}",
                     err
                 ));
                 return false;
@@ -382,20 +382,20 @@ async fn refresh_due_cursor_accounts() -> bool {
                 if current_id.as_deref() == Some(updated.id.as_str()) {
                     if let Err(err) = cursor_account::inject_to_cursor(&updated.id) {
                         logger::log_warn(&format!(
-                            "[TokenKeeper][Cursor] 当前本地登录回写失败: account_id={}, error={}",
+                            "[TokenKeeper][Cursor] Failed to write back current local login: account_id={}, error={}",
                             updated.id, err
                         ));
                     }
                 }
                 logger::log_info(&format!(
-                    "[TokenKeeper][Cursor] Token 保活成功: account_id={}, email={}",
+                    "[TokenKeeper][Cursor] Token keepalive succeeded: account_id={}, email={}",
                     updated.id, updated.email
                 ));
             }
             Err(err) => {
                 mark_attempt_failure(&key);
                 logger::log_warn(&format!(
-                    "[TokenKeeper][Cursor] Token 保活失败，进入退避: account_id={}, error={}",
+                    "[TokenKeeper][Cursor] Token keepalive failed, entering backoff: account_id={}, error={}",
                     account.id, err
                 ));
             }
@@ -410,7 +410,7 @@ async fn refresh_due_grok_accounts() -> bool {
         Ok(accounts) => accounts,
         Err(error) => {
             logger::log_warn(&format!(
-                "[TokenKeeper][Grok] 读取账号列表失败，跳过本轮保活: {}",
+                "[TokenKeeper][Grok] Failed to read account list, skipping this keepalive round: {}",
                 error
             ));
             return false;
@@ -444,14 +444,14 @@ async fn refresh_due_grok_accounts() -> bool {
                     updated.id.clone(),
                 );
                 logger::log_info(&format!(
-                    "[TokenKeeper][Grok] Token 保活成功: account_id={}, email={}",
+                    "[TokenKeeper][Grok] Token keepalive succeeded: account_id={}, email={}",
                     updated.id, updated.email
                 ));
             }
             Err(error) => {
                 mark_attempt_failure(&key);
                 logger::log_warn(&format!(
-                    "[TokenKeeper][Grok] Token 保活失败，进入退避: account_id={}, error={}",
+                    "[TokenKeeper][Grok] Token keepalive failed, entering backoff: account_id={}, error={}",
                     account.id, error
                 ));
             }
@@ -470,7 +470,7 @@ async fn refresh_due_github_copilot_accounts() -> bool {
         Ok(accounts) => accounts,
         Err(err) => {
             logger::log_warn(&format!(
-                "[TokenKeeper][GitHubCopilot] 读取账号列表失败，跳过本轮保活: {}",
+                "[TokenKeeper][GitHubCopilot] Failed to read account list, skipping this keepalive round: {}",
                 err
             ));
             return false;
@@ -498,14 +498,14 @@ async fn refresh_due_github_copilot_accounts() -> bool {
                 clear_attempt_backoff(&key);
                 refreshed_any = true;
                 logger::log_info(&format!(
-                    "[TokenKeeper][GitHubCopilot] Token 保活成功: account_id={}, login={}",
+                    "[TokenKeeper][GitHubCopilot] Token keepalive succeeded: account_id={}, login={}",
                     updated.id, updated.github_login
                 ));
             }
             Err(err) => {
                 mark_attempt_failure(&key);
                 logger::log_warn(&format!(
-                    "[TokenKeeper][GitHubCopilot] Token 保活失败，进入退避: account_id={}, error={}",
+                    "[TokenKeeper][GitHubCopilot] Token keepalive failed, entering backoff: account_id={}, error={}",
                     account.id, err
                 ));
             }
@@ -520,7 +520,7 @@ async fn refresh_due_kiro_accounts() -> bool {
         Ok(accounts) => accounts,
         Err(err) => {
             logger::log_warn(&format!(
-                "[TokenKeeper][Kiro] 读取账号列表失败，跳过本轮保活: {}",
+                "[TokenKeeper][Kiro] Failed to read account list, skipping this keepalive round: {}",
                 err
             ));
             return false;
@@ -557,28 +557,28 @@ async fn refresh_due_kiro_accounts() -> bool {
                                 &updated.id,
                             ) {
                                 logger::log_warn(&format!(
-                                    "[TokenKeeper][Kiro] 当前本地登录回写失败: account_id={}, error={}",
+                                    "[TokenKeeper][Kiro] Failed to write back current local login: account_id={}, error={}",
                                     updated.id, err
                                 ));
                             }
                         }
                         Err(err) => {
                             logger::log_warn(&format!(
-                                "[TokenKeeper][Kiro] 获取默认用户目录失败，跳过本地回写: {}",
+                                "[TokenKeeper][Kiro] Failed to get default user directory, skipping local write-back: {}",
                                 err
                             ));
                         }
                     }
                 }
                 logger::log_info(&format!(
-                    "[TokenKeeper][Kiro] Token 保活成功: account_id={}, email={}",
+                    "[TokenKeeper][Kiro] Token keepalive succeeded: account_id={}, email={}",
                     updated.id, updated.email
                 ));
             }
             Err(err) => {
                 mark_attempt_failure(&key);
                 logger::log_warn(&format!(
-                    "[TokenKeeper][Kiro] Token 保活失败，进入退避: account_id={}, error={}",
+                    "[TokenKeeper][Kiro] Token keepalive failed, entering backoff: account_id={}, error={}",
                     account.id, err
                 ));
             }
@@ -594,7 +594,7 @@ async fn refresh_due_codebuddy_accounts() -> bool {
             Ok(accounts) => accounts,
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[TokenKeeper][CodeBuddy] 读取账号列表失败，跳过本轮保活: {}",
+                    "[TokenKeeper][CodeBuddy] Failed to read account list, skipping this keepalive round: {}",
                     err
                 ));
                 return false;
@@ -627,20 +627,20 @@ async fn refresh_due_codebuddy_accounts() -> bool {
                     if let Err(err) = codebuddy_account::sync_account_to_default_client(&updated.id)
                     {
                         logger::log_warn(&format!(
-                            "[TokenKeeper][CodeBuddy] 当前本地登录回写失败: account_id={}, error={}",
+                            "[TokenKeeper][CodeBuddy] Failed to write back current local login: account_id={}, error={}",
                             updated.id, err
                         ));
                     }
                 }
                 logger::log_info(&format!(
-                    "[TokenKeeper][CodeBuddy] Token 保活成功: account_id={}, email={}",
+                    "[TokenKeeper][CodeBuddy] Token keepalive succeeded: account_id={}, email={}",
                     updated.id, updated.email
                 ));
             }
             Err(err) => {
                 mark_attempt_failure(&key);
                 logger::log_warn(&format!(
-                    "[TokenKeeper][CodeBuddy] Token 保活失败，进入退避: account_id={}, error={}",
+                    "[TokenKeeper][CodeBuddy] Token keepalive failed, entering backoff: account_id={}, error={}",
                     account.id, err
                 ));
             }
@@ -658,7 +658,7 @@ async fn refresh_due_codebuddy_cn_accounts() -> bool {
             Ok(accounts) => accounts,
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[TokenKeeper][CodeBuddyCN] 读取账号列表失败，跳过本轮保活: {}",
+                    "[TokenKeeper][CodeBuddyCN] Failed to read account list, skipping this keepalive round: {}",
                     err
                 ));
                 return false;
@@ -692,20 +692,20 @@ async fn refresh_due_codebuddy_cn_accounts() -> bool {
                         codebuddy_cn_account::sync_account_to_default_client(&updated.id)
                     {
                         logger::log_warn(&format!(
-                            "[TokenKeeper][CodeBuddyCN] 当前本地登录回写失败: account_id={}, error={}",
+                            "[TokenKeeper][CodeBuddyCN] Failed to write back current local login: account_id={}, error={}",
                             updated.id, err
                         ));
                     }
                 }
                 logger::log_info(&format!(
-                    "[TokenKeeper][CodeBuddyCN] Token 保活成功: account_id={}, email={}",
+                    "[TokenKeeper][CodeBuddyCN] Token keepalive succeeded: account_id={}, email={}",
                     updated.id, updated.email
                 ));
             }
             Err(err) => {
                 mark_attempt_failure(&key);
                 logger::log_warn(&format!(
-                    "[TokenKeeper][CodeBuddyCN] Token 保活失败，进入退避: account_id={}, error={}",
+                    "[TokenKeeper][CodeBuddyCN] Token keepalive failed, entering backoff: account_id={}, error={}",
                     account.id, err
                 ));
             }
@@ -721,7 +721,7 @@ async fn refresh_due_workbuddy_accounts() -> bool {
             Ok(accounts) => accounts,
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[TokenKeeper][WorkBuddy] 读取账号列表失败，跳过本轮保活: {}",
+                    "[TokenKeeper][WorkBuddy] Failed to read account list, skipping this keepalive round: {}",
                     err
                 ));
                 return false;
@@ -760,20 +760,20 @@ async fn refresh_due_workbuddy_accounts() -> bool {
                     .and_then(|result| result);
                     if let Err(err) = sync_result {
                         logger::log_warn(&format!(
-                            "[TokenKeeper][WorkBuddy] 当前本地登录回写失败: account_id={}, error={}",
+                            "[TokenKeeper][WorkBuddy] Failed to write back current local login: account_id={}, error={}",
                             updated.id, err
                         ));
                     }
                 }
                 logger::log_info(&format!(
-                    "[TokenKeeper][WorkBuddy] Token 保活成功: account_id={}, email={}",
+                    "[TokenKeeper][WorkBuddy] Token keepalive succeeded: account_id={}, email={}",
                     updated.id, updated.email
                 ));
             }
             Err(err) => {
                 mark_attempt_failure(&key);
                 logger::log_warn(&format!(
-                    "[TokenKeeper][WorkBuddy] Token 保活失败，进入退避: account_id={}, error={}",
+                    "[TokenKeeper][WorkBuddy] Token keepalive failed, entering backoff: account_id={}, error={}",
                     account.id, err
                 ));
             }
@@ -793,7 +793,7 @@ async fn refresh_due_minimax_code_accounts() -> bool {
         Ok(accounts) => accounts,
         Err(err) => {
             logger::log_warn(&format!(
-                "[TokenKeeper][MiniMax Code] 读取账号列表失败，跳过本轮保活: {}",
+                "[TokenKeeper][MiniMax Code] Failed to read account list, skipping this keepalive round: {}",
                 err
             ));
             return false;
@@ -823,14 +823,14 @@ async fn refresh_due_minimax_code_accounts() -> bool {
                 clear_attempt_backoff(&key);
                 refreshed_any = true;
                 logger::log_info(&format!(
-                    "[TokenKeeper][MiniMax Code] Token 保活成功: account_id={}, email={}",
+                    "[TokenKeeper][MiniMax Code] Token keepalive succeeded: account_id={}, email={}",
                     updated.id, updated.email
                 ));
             }
             Err(err) => {
                 mark_attempt_failure(&key);
                 logger::log_warn(&format!(
-                    "[TokenKeeper][MiniMax Code] Token 保活失败，进入退避: account_id={}, error={}",
+                    "[TokenKeeper][MiniMax Code] Token keepalive failed, entering backoff: account_id={}, error={}",
                     account.id, err
                 ));
             }
@@ -845,7 +845,7 @@ async fn refresh_due_trae_accounts() -> bool {
         Ok(accounts) => accounts,
         Err(err) => {
             logger::log_warn(&format!(
-                "[TokenKeeper][Trae] 读取账号列表失败，跳过本轮保活: {}",
+                "[TokenKeeper][Trae] Failed to read account list, skipping this keepalive round: {}",
                 err
             ));
             return false;
@@ -872,7 +872,7 @@ async fn refresh_due_trae_accounts() -> bool {
             attempted_refreshes += 1;
             if let Some(storage_path) = protection_map.get(account.id.as_str()) {
                 logger::log_info(&format!(
-                    "[TokenKeeper][Trae] 账号正在运行中的 Trae 客户端实例中使用，改为仅额度刷新: account_id={}, storage_path={}",
+                    "[TokenKeeper][Trae] Account is in use by a running Trae client instance, switching to quota-only refresh: account_id={}, storage_path={}",
                     account.id,
                     storage_path
                         .as_ref()
@@ -890,7 +890,7 @@ async fn refresh_due_trae_accounts() -> bool {
                         mark_trae_strict_check_done(updated.id.as_str());
                         refreshed_any = true;
                         logger::log_info(&format!(
-                            "[TokenKeeper][Trae] 仅额度刷新成功: account_id={}, email={}",
+                            "[TokenKeeper][Trae] Quota-only refresh succeeded: account_id={}, email={}",
                             updated.id, updated.email
                         ));
                     }
@@ -898,7 +898,7 @@ async fn refresh_due_trae_accounts() -> bool {
                         let backoff = trae_refresh_failure_backoff_seconds(err.as_str());
                         mark_attempt_failure_with_backoff(&key, backoff);
                         logger::log_warn(&format!(
-                            "[TokenKeeper][Trae] 仅额度刷新失败，进入退避 {}s: account_id={}, error={}",
+                            "[TokenKeeper][Trae] Quota-only refresh failed, entering backoff {}s: account_id={}, error={}",
                             backoff, account.id, err
                         ));
                     }
@@ -916,14 +916,14 @@ async fn refresh_due_trae_accounts() -> bool {
                     if current_id.as_deref() == Some(updated.id.as_str()) {
                         if protection_map.contains_key(updated.id.as_str()) {
                             logger::log_info(&format!(
-                                "[TokenKeeper][Trae] 账号受运行中保护，跳过本地回写: account_id={}",
+                                "[TokenKeeper][Trae] Account is protected while running, skipping local write-back: account_id={}",
                                 updated.id
                             ));
                         } else {
                             let platform = trae_account::resolve_account_platform_kind(&updated);
                             if process::is_trae_running_for_platform(platform) {
                                 logger::log_info(&format!(
-                                    "[TokenKeeper][Trae] {} 运行中，跳过当前账号本地回写: account_id={}",
+                                    "[TokenKeeper][Trae] {} is running, skipping local write-back for current account: account_id={}",
                                     platform.display_name(),
                                     updated.id
                                 ));
@@ -931,14 +931,14 @@ async fn refresh_due_trae_accounts() -> bool {
                                 trae_account::inject_to_trae_for_platform(platform, &updated.id)
                             {
                                 logger::log_warn(&format!(
-                                    "[TokenKeeper][Trae] 当前本地登录回写失败: account_id={}, error={}",
+                                    "[TokenKeeper][Trae] Failed to write back current local login: account_id={}, error={}",
                                     updated.id, err
                                 ));
                             }
                         }
                     }
                     logger::log_info(&format!(
-                        "[TokenKeeper][Trae] Token 保活成功: account_id={}, email={}",
+                        "[TokenKeeper][Trae] Token keepalive succeeded: account_id={}, email={}",
                         updated.id, updated.email
                     ));
                 }
@@ -946,7 +946,7 @@ async fn refresh_due_trae_accounts() -> bool {
                     let backoff = trae_refresh_failure_backoff_seconds(err.as_str());
                     mark_attempt_failure_with_backoff(&key, backoff);
                     logger::log_warn(&format!(
-                        "[TokenKeeper][Trae] Token 保活失败，进入退避 {}s: account_id={}, error={}",
+                        "[TokenKeeper][Trae] Token keepalive failed, entering backoff {}s: account_id={}, error={}",
                         backoff, account.id, err
                     ));
                 }
@@ -972,12 +972,12 @@ async fn refresh_due_trae_accounts() -> bool {
                 mark_trae_strict_check_done(account.id.as_str());
                 if verdict.is_valid {
                     logger::log_info(&format!(
-                        "[TokenKeeper][Trae] 严格校验通过: account_id={}",
+                        "[TokenKeeper][Trae] Strict validation passed: account_id={}",
                         account.id
                     ));
                 } else {
                     logger::log_warn(&format!(
-                        "[TokenKeeper][Trae] 严格校验未通过: account_id={}, error_code={}, is_login={}",
+                        "[TokenKeeper][Trae] Strict validation failed: account_id={}, error_code={}, is_login={}",
                         account.id,
                         verdict.error_code.as_deref().unwrap_or("-"),
                         verdict
@@ -990,7 +990,7 @@ async fn refresh_due_trae_accounts() -> bool {
             Err(err) => {
                 mark_attempt_failure(&strict_key);
                 logger::log_warn(&format!(
-                    "[TokenKeeper][Trae] 严格校验失败，进入退避: account_id={}, error={}",
+                    "[TokenKeeper][Trae] Strict validation errored, entering backoff: account_id={}, error={}",
                     account.id, err
                 ));
             }

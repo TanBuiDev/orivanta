@@ -122,7 +122,7 @@ pub fn start_mixed_model_gateway_watchdog(app: AppHandle) {
                     update(&mut c, &store);
                 }
                 Err(error) => modules::logger::log_warn(&format!(
-                    "[MixedModelRouting] 读取待恢复实例失败: {error}"
+                    "[MixedModelRouting] Failed to read instances pending recovery: {error}"
                 )),
             }
         }
@@ -196,7 +196,7 @@ async fn scheduler() {
                     .is_err()
                 {
                     modules::logger::log_warn(
-                        "[MixedModelRouting] 后台检查超时，等待原任务结束后再检查该实例",
+                        "[MixedModelRouting] Background check timed out, waiting for original task to finish before checking instance",
                     );
                     // Keep its flight reserved; never detach and schedule duplicate
                     // blocking I/O or abort a partially applied activation.
@@ -291,7 +291,7 @@ async fn check_profile(lease: Lease, target: Target, app: AppHandle) -> Result<(
     match result {
         Ok(()) => {
             modules::logger::log_info(&format!(
-                "[MixedModelRouting] 本地服务已恢复: profile={}",
+                "[MixedModelRouting] Local service recovered: profile={}",
                 profile_dir.display()
             ));
             Ok(())
@@ -299,7 +299,7 @@ async fn check_profile(lease: Lease, target: Target, app: AppHandle) -> Result<(
         Err(error) => {
             let failures = lease.failures.saturating_add(1);
             modules::logger::log_warn(&format!(
-                "[MixedModelRouting] 本地服务恢复失败: profile={} attempt={} error={}",
+                "[MixedModelRouting] Local service recovery failed: profile={} attempt={} error={}",
                 profile_dir.display(),
                 failures,
                 error
@@ -345,7 +345,7 @@ async fn check_profile(lease: Lease, target: Target, app: AppHandle) -> Result<(
                         .show()
                     {
                         modules::logger::log_warn(&format!(
-                            "[MixedModelRouting] 系统通知发送失败: {error}"
+                            "[MixedModelRouting] Failed to send system notification: {error}"
                         ));
                     }
                 }

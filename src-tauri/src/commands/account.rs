@@ -106,7 +106,7 @@ fn resolve_antigravity_desktop_auth_mode_from_info(
     info: crate::commands::system::AntigravityInstalledVersionInfo,
 ) -> AntigravityDesktopAuthMode {
     modules::logger::log_info(&format!(
-        "[Antigravity] 检测到桌面版版本: version={}, path={}, source={}",
+        "[Antigravity] Detected desktop version: version={}, path={}, source={}",
         info.version, info.app_path, info.source
     ));
     match compare_versions(&info.version, "2.0.0") {
@@ -114,7 +114,7 @@ fn resolve_antigravity_desktop_auth_mode_from_info(
         Some(_) => AntigravityDesktopAuthMode::SystemCredential,
         None => {
             modules::logger::log_warn(&format!(
-                "[Antigravity] 无法解析 Antigravity 安装版本: {}，默认采用系统凭据认证模式",
+                "[Antigravity] Failed to parse Antigravity version: {}, defaulting to system credential auth mode",
                 info.version
             ));
             AntigravityDesktopAuthMode::SystemCredential
@@ -141,7 +141,7 @@ fn resolve_antigravity_desktop_auth_mode() -> Result<AntigravityDesktopAuthMode,
     }
 
     modules::logger::log_warn(
-        "[Antigravity] 无法确认 Antigravity 安装版本，将默认采用系统凭据认证模式",
+        "[Antigravity] Unable to determine Antigravity version, defaulting to system credential auth mode",
     );
     Ok(AntigravityDesktopAuthMode::SystemCredential)
 }
@@ -226,7 +226,7 @@ pub async fn add_account(refresh_token: String) -> Result<models::Account, Strin
     })
     .await
     .map_err(|error| error.to_string())??;
-    modules::logger::log_info(&format!("添加账号成功: {}", account.email));
+    modules::logger::log_info(&format!("Account added successfully: {}", account.email));
 
     // 广播通知
     modules::websocket::broadcast_data_changed("account_added");
@@ -362,7 +362,7 @@ pub async fn get_current_account(
                     return Ok(Some(account));
                 }
                 Err(error) => modules::logger::log_warn(&format!(
-                    "[Antigravity] 当前账号绑定已失效，将回退全局当前账号: target={:?}, account_id={}, error={}",
+                    "[Antigravity] Current account binding is invalid, falling back to global current account: target={:?}, account_id={}, error={}",
                     runtime_target, account_id, error
                 )),
             }
@@ -436,17 +436,17 @@ pub async fn refresh_all_quotas(
         let mut switched = false;
         match run_auto_switch_for_runtime_target(&app, runtime_target.as_deref()).await {
             Ok(Some(account)) => {
-                modules::logger::log_info(&format!("[AutoSwitch] 自动切号完成: {}", account.email));
+                modules::logger::log_info(&format!("[AutoSwitch] Auto-switch completed: {}", account.email));
                 switched = true;
             }
             Ok(None) => {}
             Err(e) => {
-                modules::logger::log_warn(&format!("[AutoSwitch] 自动切号执行失败: {}", e));
+                modules::logger::log_warn(&format!("[AutoSwitch] Auto-switch failed: {}", e));
             }
         }
         if !switched {
             if let Err(e) = modules::account::run_quota_alert_if_needed() {
-                modules::logger::log_warn(&format!("[QuotaAlert] 预警检查失败: {}", e));
+                modules::logger::log_warn(&format!("[QuotaAlert] Alert check failed: {}", e));
             }
         }
         let _ = crate::modules::tray::update_tray_menu(&app);
@@ -482,20 +482,20 @@ async fn refresh_current_quota_for_target(
     match run_auto_switch_for_runtime_target(&app, runtime_target.as_deref()).await {
         Ok(Some(account)) => {
             modules::logger::log_info(&format!(
-                "[AutoSwitch] 当前账号刷新后自动切号完成: {}",
+                "[AutoSwitch] Auto-switch completed after current account refresh: {}",
                 account.email
             ));
             switched = true;
         }
         Ok(None) => {}
         Err(e) => {
-            modules::logger::log_warn(&format!("[AutoSwitch] 当前账号刷新后自动切号失败: {}", e));
+            modules::logger::log_warn(&format!("[AutoSwitch] Auto-switch failed after current account refresh: {}", e));
         }
     }
 
     if !switched {
         if let Err(e) = modules::account::run_quota_alert_if_needed() {
-            modules::logger::log_warn(&format!("[QuotaAlert] 当前账号刷新后预警检查失败: {}", e));
+            modules::logger::log_warn(&format!("[QuotaAlert] Alert check failed after current account refresh: {}", e));
         }
     }
 
@@ -684,7 +684,7 @@ pub async fn switch_account(
         return Err(format!("账号已切换，但启动 Antigravity IDE 失败: {}", err));
     }
 
-    modules::logger::log_info(&format!("账号切换完成: {}", account.email));
+    modules::logger::log_info(&format!("Account switch completed: {}", account.email));
 
     // 广播切换完成通知
     modules::websocket::broadcast_account_switched(&account.id, &account.email);

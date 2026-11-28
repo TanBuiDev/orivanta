@@ -656,7 +656,7 @@ fn remove_desktop_snapshot_if_unused(snapshot: Option<&str>, keep_snapshot: Opti
     if snapshot_path.exists() {
         if let Err(error) = remove_path_if_exists(&snapshot_path) {
             logger::log_warn(&format!(
-                "[Claude] 删除重复账号快照失败: path={}, error={}",
+                "[Claude] Failed to delete duplicate account snapshot: path={}, error={}",
                 snapshot_path.display(),
                 error
             ));
@@ -669,7 +669,7 @@ fn delete_account_file_silent(account_id: &str) {
         if path.exists() {
             if let Err(error) = crate::modules::atomic_write::remove_file_locked(&path) {
                 logger::log_warn(&format!(
-                    "[Claude] 删除重复账号文件失败: path={}, error={}",
+                    "[Claude] Failed to delete duplicate account file: path={}, error={}",
                     path.display(),
                     error
                 ));
@@ -801,7 +801,7 @@ fn dedupe_desktop_accounts(accounts: Vec<ClaudeAccount>) -> Result<Vec<ClaudeAcc
         );
     }
     logger::log_info(&format!(
-        "[Claude] 已合并重复账号: removed={}",
+        "[Claude] Merged duplicate accounts: removed={}",
         removed_ids.join(",")
     ));
     Ok(kept)
@@ -818,7 +818,7 @@ pub fn list_accounts_checked() -> Result<Vec<ClaudeAccount>, String> {
                 Ok(true) => should_save = true,
                 Ok(false) => {}
                 Err(error) => logger::log_warn(&format!(
-                    "[Claude] Desktop profile 路径自动修复失败: account_id={}, error={}",
+                    "[Claude] Failed to auto-repair Desktop profile path: account_id={}, error={}",
                     account.id, error
                 )),
             }
@@ -853,7 +853,7 @@ pub fn list_accounts_checked() -> Result<Vec<ClaudeAccount>, String> {
             if should_save {
                 if let Err(error) = save_account_and_index(account.clone()) {
                     logger::log_warn(&format!(
-                        "[Claude] 账号自动迁移保存失败: account_id={}, error={}",
+                        "[Claude] Failed to save auto-migrated account: account_id={}, error={}",
                         account.id, error
                     ));
                 }
@@ -868,7 +868,7 @@ fn save_account_and_index(mut account: ClaudeAccount) -> Result<ClaudeAccount, S
     if account.auth_mode == ClaudeAuthMode::DesktopOAuth {
         if let Err(error) = repair_desktop_profile_dir(&mut account) {
             logger::log_warn(&format!(
-                "[Claude] 保存前修复 Desktop profile 路径失败: account_id={}, error={}",
+                "[Claude] Failed to repair Desktop profile path before saving: account_id={}, error={}",
                 account.id, error
             ));
         }
@@ -1019,7 +1019,7 @@ fn repair_desktop_profile_dir(account: &mut ClaudeAccount) -> Result<bool, Strin
         let repaired = candidate.to_string_lossy().to_string();
         if account.desktop_profile_dir.as_deref() != Some(repaired.as_str()) {
             logger::log_info(&format!(
-                "[Claude] 已修复 Desktop profile 路径: account_id={}, path={}",
+                "[Claude] Repaired Desktop profile path: account_id={}, path={}",
                 account.id,
                 candidate.display()
             ));
@@ -1280,7 +1280,7 @@ fn set_pending_oauth_login(state: Option<PendingClaudeOAuthState>) {
     };
     if let Err(error) = result {
         logger::log_warn(&format!(
-            "[Claude OAuth] 持久化 OAuth pending 状态失败，已忽略: {}",
+            "[Claude OAuth] Failed to persist OAuth pending state, ignored: {}",
             error
         ));
     }
@@ -1301,7 +1301,7 @@ fn load_pending_oauth_login_from_disk() -> Option<PendingClaudeOAuthState> {
         Ok(None) => None,
         Err(error) => {
             logger::log_warn(&format!(
-                "[Claude OAuth] 读取 OAuth pending 状态失败，已忽略: {}",
+                "[Claude OAuth] Failed to read OAuth pending state, ignored: {}",
                 error
             ));
             let _ = crate::modules::oauth_pending_state::clear(CLAUDE_OAUTH_STATE_FILE);
@@ -1466,7 +1466,7 @@ fn set_pending_desktop_login(state: Option<PendingClaudeDesktopLoginState>) {
     };
     if let Err(error) = result {
         logger::log_warn(&format!(
-            "[Claude] 持久化登录 pending 状态失败，已忽略: {}",
+            "[Claude] Failed to persist login pending state, ignored: {}",
             error
         ));
     }
@@ -1487,7 +1487,7 @@ fn load_pending_desktop_login_from_disk() -> Option<PendingClaudeDesktopLoginSta
         Ok(None) => None,
         Err(error) => {
             logger::log_warn(&format!(
-                "[Claude] 读取登录 pending 状态失败，已忽略: {}",
+                "[Claude] Failed to read login pending state, ignored: {}",
                 error
             ));
             let _ = crate::modules::oauth_pending_state::clear(CLAUDE_DESKTOP_LOGIN_STATE_FILE);

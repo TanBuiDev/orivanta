@@ -157,7 +157,7 @@ pub async fn open_workbuddy_webview(
     }
 
     logger::log_info(&format!(
-        "[WorkBuddy WebView] 已打开账号 {} 的网页会话（独立 cookie 目录）",
+        "[WorkBuddy WebView] Opened web session for account {} (isolated cookie directory)",
         account_id_key
     ));
 
@@ -203,7 +203,7 @@ pub async fn close_workbuddy_webview(app: AppHandle, account_id: String) -> Resu
             map.remove(&account_id);
         }
         logger::log_info(&format!(
-            "[WorkBuddy WebView] 已关闭账号 {} 的网页会话",
+            "[WorkBuddy WebView] Closed web session for account {}",
             account_id
         ));
     }

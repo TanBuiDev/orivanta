@@ -417,20 +417,20 @@ fn filter_entries_by_expected_launch_path_with_options(
         #[cfg(target_os = "macos")]
         {
             crate::modules::logger::log_warn(&format!(
-                "[{} Resolve] 启动路径硬匹配未命中：expected={}, path_mismatch={}, missing_exe={}, app_root_match={}",
+                "[{} Resolve] Launch path exact match missed: expected={}, path_mismatch={}, missing_exe={}, app_root_match={}",
                 app_label, expected, path_mismatch, missing_exe, app_root_match
             ));
         }
         #[cfg(not(target_os = "macos"))]
         crate::modules::logger::log_warn(&format!(
-            "[{} Resolve] 启动路径硬匹配未命中：expected={}, path_mismatch={}, missing_exe={}",
+            "[{} Resolve] Launch path exact match missed: expected={}, path_mismatch={}, missing_exe={}",
             app_label, expected, path_mismatch, missing_exe
         ));
     } else {
         #[cfg(target_os = "macos")]
         if app_root_match > 0 {
             crate::modules::logger::log_info(&format!(
-                "[{} Resolve] 使用 .app 根路径匹配到进程：expected={}, app_root_match={}",
+                "[{} Resolve] Matched process using .app root path: expected={}, app_root_match={}",
                 app_label, expected, app_root_match
             ));
         }
@@ -443,7 +443,7 @@ fn resolve_expected_antigravity_launch_path_for_match() -> Option<String> {
         Ok(path) => path,
         Err(err) => {
             crate::modules::logger::log_warn(&format!(
-                "[AG Resolve] 启动路径未配置或无效，跳过 PID 匹配: {}",
+                "[AG Resolve] Launch path not configured or invalid, skipping PID match: {}",
                 err
             ));
             return None;
@@ -451,7 +451,7 @@ fn resolve_expected_antigravity_launch_path_for_match() -> Option<String> {
     };
     let normalized = normalize_path_for_compare(launch_path.to_string_lossy().as_ref());
     if normalized.is_empty() {
-        crate::modules::logger::log_warn("[AG Resolve] 启动路径为空，跳过 PID 匹配");
+        crate::modules::logger::log_warn("[AG Resolve] Launch path is empty, skipping PID match");
         return None;
     }
     Some(normalized)
@@ -462,7 +462,7 @@ fn resolve_expected_vscode_launch_path_for_match() -> Option<String> {
         Ok(path) => path,
         Err(err) => {
             crate::modules::logger::log_warn(&format!(
-                "[VSCode Resolve] 启动路径未配置或无效，跳过 PID 匹配: {}",
+                "[VSCode Resolve] Launch path not configured or invalid, skipping PID match: {}",
                 err
             ));
             return None;
@@ -470,7 +470,7 @@ fn resolve_expected_vscode_launch_path_for_match() -> Option<String> {
     };
     let normalized = normalize_path_for_compare(launch_path.to_string_lossy().as_ref());
     if normalized.is_empty() {
-        crate::modules::logger::log_warn("[VSCode Resolve] 启动路径为空，跳过 PID 匹配");
+        crate::modules::logger::log_warn("[VSCode Resolve] Launch path is empty, skipping PID match");
         return None;
     }
     Some(normalized)
@@ -481,7 +481,7 @@ fn resolve_expected_codebuddy_launch_path_for_match() -> Option<String> {
         Ok(path) => path,
         Err(err) => {
             crate::modules::logger::log_warn(&format!(
-                "[CodeBuddy Resolve] 启动路径未配置或无效，跳过 PID 匹配: {}",
+                "[CodeBuddy Resolve] Launch path not configured or invalid, skipping PID match: {}",
                 err
             ));
             return None;
@@ -489,7 +489,7 @@ fn resolve_expected_codebuddy_launch_path_for_match() -> Option<String> {
     };
     let normalized = normalize_path_for_compare(launch_path.to_string_lossy().as_ref());
     if normalized.is_empty() {
-        crate::modules::logger::log_warn("[CodeBuddy Resolve] 启动路径为空，跳过 PID 匹配");
+        crate::modules::logger::log_warn("[CodeBuddy Resolve] Launch path is empty, skipping PID match");
         return None;
     }
     Some(normalized)
@@ -500,7 +500,7 @@ fn resolve_expected_codebuddy_cn_launch_path_for_match() -> Option<String> {
         Ok(path) => path,
         Err(err) => {
             crate::modules::logger::log_warn(&format!(
-                "[CodeBuddy CN Resolve] 启动路径未配置或无效，跳过 PID 匹配: {}",
+                "[CodeBuddy CN Resolve] Launch path not configured or invalid, skipping PID match: {}",
                 err
             ));
             return None;
@@ -508,7 +508,7 @@ fn resolve_expected_codebuddy_cn_launch_path_for_match() -> Option<String> {
     };
     let normalized = normalize_path_for_compare(launch_path.to_string_lossy().as_ref());
     if normalized.is_empty() {
-        crate::modules::logger::log_warn("[CodeBuddy CN Resolve] 启动路径为空，跳过 PID 匹配");
+        crate::modules::logger::log_warn("[CodeBuddy CN Resolve] Launch path is empty, skipping PID match");
         return None;
     }
     Some(normalized)
@@ -560,7 +560,7 @@ fn resolve_expected_workbuddy_launch_path_for_match() -> Option<String> {
         Ok(path) => path,
         Err(err) => {
             crate::modules::logger::log_warn(&format!(
-                "[WorkBuddy Resolve] 启动路径未配置或无效，跳过 PID 匹配：{}",
+                "[WorkBuddy Resolve] Launch path not configured or invalid, skipping PID match: {}",
                 err
             ));
             return None;
@@ -568,7 +568,7 @@ fn resolve_expected_workbuddy_launch_path_for_match() -> Option<String> {
     };
     let normalized = normalize_path_for_compare(launch_path.to_string_lossy().as_ref());
     if normalized.is_empty() {
-        crate::modules::logger::log_warn("[WorkBuddy Resolve] 启动路径为空，跳过 PID 匹配");
+        crate::modules::logger::log_warn("[WorkBuddy Resolve] Launch path is empty, skipping PID match");
         return None;
     }
     Some(normalized)
@@ -580,7 +580,7 @@ fn resolve_expected_codex_launch_path_for_match() -> Option<String> {
         Ok(path) => path,
         Err(err) => {
             crate::modules::logger::log_warn(&format!(
-                "[Codex Resolve] 启动路径未配置或无效，跳过 PID 匹配: {}",
+                "[Codex Resolve] Launch path not configured or invalid, skipping PID match: {}",
                 err
             ));
             return None;
@@ -588,7 +588,7 @@ fn resolve_expected_codex_launch_path_for_match() -> Option<String> {
     };
     let normalized = normalize_path_for_compare(launch_path.to_string_lossy().as_ref());
     if normalized.is_empty() {
-        crate::modules::logger::log_warn("[Codex Resolve] 启动路径为空，跳过 PID 匹配");
+        crate::modules::logger::log_warn("[Codex Resolve] Launch path is empty, skipping PID match");
         return None;
     }
     Some(normalized)
@@ -622,10 +622,10 @@ fn collect_antigravity_process_entries_from_powershell(
         Ok(value) => value,
         Err(err) => {
             if err.kind() == std::io::ErrorKind::TimedOut {
-                crate::modules::logger::log_warn("[AG Probe] PowerShell 进程探测超时（5s）");
+                crate::modules::logger::log_warn("[AG Probe] PowerShell process probe timed out (5s)");
             } else {
                 crate::modules::logger::log_warn(&format!(
-                    "[AG Probe] PowerShell 进程探测失败: {}",
+                    "[AG Probe] PowerShell process probe failed: {}",
                     err
                 ));
             }
@@ -635,7 +635,7 @@ fn collect_antigravity_process_entries_from_powershell(
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         crate::modules::logger::log_warn(&format!(
-            "[AG Probe] PowerShell 进程探测返回非 0 状态: {}, stderr={}",
+            "[AG Probe] PowerShell process probe returned non-zero status: {}, stderr={}",
             output.status,
             stderr.trim()
         ));
@@ -970,7 +970,7 @@ fn resolve_expected_antigravity_legacy_launch_path_for_match() -> Option<String>
         Ok(path) => path,
         Err(err) => {
             crate::modules::logger::log_warn(&format!(
-                "[AG Legacy Resolve] 启动路径未配置或无效，跳过 PID 匹配: {}",
+                "[AG Legacy Resolve] Launch path not configured or invalid, skipping PID match: {}",
                 err
             ));
             return None;
@@ -978,7 +978,7 @@ fn resolve_expected_antigravity_legacy_launch_path_for_match() -> Option<String>
     };
     let normalized = normalize_path_for_compare(launch_path.to_string_lossy().as_ref());
     if normalized.is_empty() {
-        crate::modules::logger::log_warn("[AG Legacy Resolve] 启动路径为空，跳过 PID 匹配");
+        crate::modules::logger::log_warn("[AG Legacy Resolve] Launch path is empty, skipping PID match");
         return None;
     }
     Some(normalized)
@@ -999,7 +999,7 @@ fn collect_antigravity_legacy_process_entries_from_powershell(
         Ok(value) => value,
         Err(err) => {
             crate::modules::logger::log_warn(&format!(
-                "[AG Legacy Probe] PowerShell 进程探测失败: {}",
+                "[AG Legacy Probe] PowerShell process probe failed: {}",
                 err
             ));
             return result;
@@ -1166,7 +1166,7 @@ fn resolve_pid_from_entries_by_user_data_dir(
         }
         if is_pid_running(pid) {
             crate::modules::logger::log_warn(&format!(
-                "[PID Resolve] 忽略不匹配的 last_pid={}，target={}，matched_pids={}",
+                "[PID Resolve] Ignoring mismatched last_pid={}, target={}, matched_pids={}",
                 pid,
                 summarize_text_for_process_log(target_dir, 96),
                 summarize_pid_list_for_log(&matches)
@@ -1603,7 +1603,7 @@ pub fn resolve_antigravity_pid_from_entries(
         }
         if is_pid_running(pid) {
             crate::modules::logger::log_warn(&format!(
-                "[AG Resolve] 忽略不匹配的 last_pid={}，target={}，matched_pids={}",
+                "[AG Resolve] Ignoring mismatched last_pid={}, target={}, matched_pids={}",
                 pid,
                 summarize_text_for_process_log(&target, 96),
                 summarize_pid_list_for_log(&matches)
@@ -1652,7 +1652,7 @@ pub fn resolve_antigravity_legacy_pid_from_entries(
         }
         if is_pid_running(pid) {
             crate::modules::logger::log_warn(&format!(
-                "[AG Legacy Resolve] 忽略不匹配的 last_pid={}，target={}，matched_pids={}",
+                "[AG Legacy Resolve] Ignoring mismatched last_pid={}, target={}, matched_pids={}",
                 pid,
                 summarize_text_for_process_log(&target, 96),
                 summarize_pid_list_for_log(&matches)
@@ -1860,7 +1860,7 @@ pub fn resolve_codex_pid_from_entries(
         }
         if is_pid_running(pid) {
             crate::modules::logger::log_warn(&format!(
-                "[Codex Resolve] 忽略不匹配的 last_pid={}，target={}，matched_pids={}",
+                "[Codex Resolve] Ignoring mismatched last_pid={}, target={}, matched_pids={}",
                 pid,
                 target
                     .as_deref()
@@ -1915,7 +1915,7 @@ pub fn resolve_codex_pid_from_entries(
         }
         if is_pid_running(pid) && !matches.is_empty() {
             crate::modules::logger::log_warn(&format!(
-                "[Codex Resolve] 忽略不匹配的 last_pid={}，target={}，matched_pids={}",
+                "[Codex Resolve] Ignoring mismatched last_pid={}, target={}, matched_pids={}",
                 pid,
                 summarize_text_for_process_log(&target, 96),
                 summarize_pid_list_for_log(&matches)
@@ -2252,10 +2252,10 @@ fn collect_codebuddy_process_entries_from_powershell(
         Ok(value) => value,
         Err(err) => {
             if err.kind() == std::io::ErrorKind::TimedOut {
-                crate::modules::logger::log_warn("[CodeBuddy Probe] PowerShell 进程探测超时（5s）");
+                crate::modules::logger::log_warn("[CodeBuddy Probe] PowerShell process probe timed out (5s)");
             } else {
                 crate::modules::logger::log_warn(&format!(
-                    "[CodeBuddy Probe] PowerShell 进程探测失败: {}",
+                    "[CodeBuddy Probe] PowerShell process probe failed: {}",
                     err
                 ));
             }
@@ -2265,7 +2265,7 @@ fn collect_codebuddy_process_entries_from_powershell(
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         crate::modules::logger::log_warn(&format!(
-            "[CodeBuddy Probe] PowerShell 进程探测返回非 0 状态: {}, stderr={}",
+            "[CodeBuddy Probe] PowerShell process probe returned non-zero status: {}, stderr={}",
             output.status,
             stderr.trim()
         ));
@@ -2423,10 +2423,10 @@ fn collect_workbuddy_process_entries_from_powershell(
         Ok(value) => value,
         Err(err) => {
             if err.kind() == std::io::ErrorKind::TimedOut {
-                crate::modules::logger::log_warn("[WorkBuddy Probe] PowerShell 进程探测超时（5s）");
+                crate::modules::logger::log_warn("[WorkBuddy Probe] PowerShell process probe timed out (5s)");
             } else {
                 crate::modules::logger::log_warn(&format!(
-                    "[WorkBuddy Probe] PowerShell 进程探测失败：{}",
+                    "[WorkBuddy Probe] PowerShell process probe failed: {}",
                     err
                 ));
             }
@@ -2436,7 +2436,7 @@ fn collect_workbuddy_process_entries_from_powershell(
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         crate::modules::logger::log_warn(&format!(
-            "[WorkBuddy Probe] PowerShell 进程探测返回非 0 状态：{}, stderr={}",
+            "[WorkBuddy Probe] PowerShell process probe returned non-zero status: {}, stderr={}",
             output.status,
             stderr.trim()
         ));
@@ -3264,7 +3264,7 @@ pub fn collect_minimax_code_process_entries() -> Vec<(u32, Option<String>)> {
         Ok(path) => normalize_path_for_compare(path.to_string_lossy().as_ref()),
         Err(err) => {
             crate::modules::logger::log_warn(&format!(
-                "[MiniMax Code Probe] 启动路径未配置或无效，跳过进程探测：{}",
+                "[MiniMax Code Probe] Launch path not configured or invalid, skipping process probe: {}",
                 err
             ));
             return Vec::new();
@@ -3281,7 +3281,7 @@ pub fn collect_minimax_code_process_entries() -> Vec<(u32, Option<String>)> {
             return entries;
         }
         crate::modules::logger::log_warn(
-            "[MiniMax Code Probe] PowerShell 探测为空，回退 sysinfo 探测",
+            "[MiniMax Code Probe] PowerShell probe returned empty, falling back to sysinfo probe",
         );
         return collect_minimax_code_process_entries_from_sysinfo_fallback(&expected_launch);
     }
@@ -3414,11 +3414,11 @@ fn collect_minimax_code_process_entries_from_powershell(
         Err(err) => {
             if err.kind() == std::io::ErrorKind::TimedOut {
                 crate::modules::logger::log_warn(
-                    "[MiniMax Code Probe] PowerShell 进程探测超时（5s）",
+                    "[MiniMax Code Probe] PowerShell process probe timed out (5s)",
                 );
             } else {
                 crate::modules::logger::log_warn(&format!(
-                    "[MiniMax Code Probe] PowerShell 进程探测失败：{}",
+                    "[MiniMax Code Probe] PowerShell process probe failed: {}",
                     err
                 ));
             }
@@ -3428,7 +3428,7 @@ fn collect_minimax_code_process_entries_from_powershell(
     if !output.status.success() {
         let stderr = String::from_utf8_lossy(&output.stderr);
         crate::modules::logger::log_warn(&format!(
-            "[MiniMax Code Probe] PowerShell 进程探测返回非 0 状态：{}, stderr={}",
+            "[MiniMax Code Probe] PowerShell process probe returned non-zero status: {}, stderr={}",
             output.status,
             stderr.trim()
         ));
@@ -3541,7 +3541,7 @@ fn collect_minimax_code_process_entries_from_sysinfo_fallback(
     entries.dedup_by(|a, b| a.0 == b.0);
     if entries.is_empty() {
         crate::modules::logger::log_info(&format!(
-            "[MiniMax Code Probe] sysinfo 回退探测未匹配到进程；expected={}, candidates=0",
+            "[MiniMax Code Probe] sysinfo fallback probe matched no process; expected={}, candidates=0",
             expected
         ));
     }
@@ -3918,7 +3918,7 @@ where
     ));
 
     crate::modules::logger::log_info(&format!(
-        "准备关闭 {} 个{}主进程...",
+        "Closing {} {} main process(es)...",
         pids.len(),
         process_display_name
     ));

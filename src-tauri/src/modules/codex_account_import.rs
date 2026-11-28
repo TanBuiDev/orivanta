@@ -46,7 +46,7 @@ fn import_from_local_at_inner(codex_home: &Path) -> Result<CodexAccount, String>
             snapshot.subscription_active_until,
         )?;
         logger::log_info(&format!(
-            "Codex 本机导入已采用官方凭据存储: account_id={}, home={}",
+            "Codex local import adopted official credential store: account_id={}, home={}",
             account.id,
             codex_home.display()
         ));
@@ -100,7 +100,7 @@ fn import_from_local_at_inner(codex_home: &Path) -> Result<CodexAccount, String>
                 snapshot.subscription_active_until,
             )?;
             logger::log_info(&format!(
-                "Codex 本机导入已采用官方凭据存储: account_id={}, home={}",
+                "Codex local import adopted official credential store: account_id={}, home={}",
                 account.id,
                 codex_home.display()
             ));
@@ -418,7 +418,7 @@ fn apply_imported_group_assignment(
     };
     if let Err(error) = assign_imported_account_to_group_by_name(&account.id, group_name) {
         logger::log_warn(&format!(
-            "Codex 导入分组归类失败: account_id={}, group={}, error={}",
+            "Failed to assign Codex imported account to group: account_id={}, group={}, error={}",
             account.id, group_name, error
         ));
     }
@@ -1335,7 +1335,7 @@ fn upsert_account_from_access_token_with_hints(
     save_account_index(&index)?;
 
     logger::log_info(&format!(
-        "Codex accessToken 账号已保存: email={}, account_id={:?}, organization_id={:?}",
+        "Codex accessToken account saved: email={}, account_id={:?}, organization_id={:?}",
         email, account_id, organization_id
     ));
 
@@ -2106,7 +2106,7 @@ fn save_codex_batch_import_session_snapshot_best_effort(
 ) {
     if let Err(error) = save_codex_batch_import_session_snapshot(session_id, session) {
         logger::log_warn(&format!(
-            "[Codex Batch Import] 保存导入会话快照失败: session_id={}, error={}",
+            "[Codex Batch Import] Failed to save import session snapshot: session_id={}, error={}",
             session_id, error
         ));
     }

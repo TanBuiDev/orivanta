@@ -76,7 +76,7 @@ pub(crate) fn schedule_legacy_groups() -> Result<(), String> {
                     Ok(false) => pending.push_back((store, 0)),
                     Err(error) => {
                         super::logger::log_warn(&format!(
-                            "[AccountGroups] 分组迁移失败: scope={}, attempt={}, error={error}",
+                            "[AccountGroups] Group migration failed: scope={}, attempt={}, error={error}",
                             store.scope,
                             failures + 1,
                         ));

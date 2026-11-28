@@ -442,7 +442,7 @@ pub async fn claude_start_instance(
 }
 
 fn start_claude_instance_impl(instance_id: String) -> Result<ClaudeInstanceProfileView, String> {
-    modules::logger::log_info(&format!("开始启动 Claude 实例: {}", instance_id));
+    modules::logger::log_info(&format!("Starting Claude instance: {}", instance_id));
 
     if instance_id == DEFAULT_INSTANCE_ID {
         let default_settings = modules::claude_instance::load_default_settings()?;

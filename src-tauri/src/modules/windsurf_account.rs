@@ -165,11 +165,11 @@ fn repair_account_index_from_details(reason: &str) -> Option<WindsurfAccountInde
     index.accounts = accounts.iter().map(|account| account.summary()).collect();
 
     if let Err(error) = save_account_index(&index) {
-        logger::log_warn(&format!("[Windsurf Account] 保存恢复索引失败: reason={reason}, error={error}"));
+        logger::log_warn(&format!("[Windsurf Account] Failed to save recovery index: reason={reason}, error={error}"));
         return None;
     }
     logger::log_info(&format!(
-        "[Windsurf Account] 已恢复账号索引: reason={reason}, accounts={}",
+        "[Windsurf Account] Recovered account index: reason={reason}, accounts={}",
         index.accounts.len()
     ));
     Some(index)
@@ -741,7 +741,7 @@ pub fn upsert_account(payload: WindsurfOAuthCompletePayload) -> Result<WindsurfA
     save_account_index(&index)?;
 
     logger::log_info(&format!(
-        "Windsurf 账号已保存: id={}, login={}",
+        "Windsurf account saved: id={}, login={}",
         account.id, account.github_login
     ));
     Ok(account)
@@ -751,7 +751,7 @@ async fn refresh_account_token_once(account_id: &str) -> Result<WindsurfAccount,
     let started_at = Instant::now();
     let mut account = load_account(account_id).ok_or_else(|| "账号不存在".to_string())?;
     logger::log_info(&format!(
-        "[Windsurf Refresh] 开始刷新账号: id={}, login={}",
+        "[Windsurf Refresh] Starting account refresh: id={}, login={}",
         account.id, account.github_login
     ));
     merge_local_auth_status_into_account(&mut account);
@@ -759,7 +759,7 @@ async fn refresh_account_token_once(account_id: &str) -> Result<WindsurfAccount,
         Ok(value) => value,
         Err(err) => {
             logger::log_warn(&format!(
-                "[Windsurf Refresh] 刷新失败: id={}, login={}, error={}",
+                "[Windsurf Refresh] Refresh failed: id={}, login={}, error={}",
                 account.id, account.github_login, err
             ));
             return Err(err);
@@ -768,7 +768,7 @@ async fn refresh_account_token_once(account_id: &str) -> Result<WindsurfAccount,
     let preserved_quota = merge_refresh_payload_with_existing(&account, &mut payload);
     if preserved_quota {
         logger::log_warn(&format!(
-            "[Windsurf Refresh] 未获取到有效配额快照，保留旧配额: id={}, login={}",
+            "[Windsurf Refresh] No valid quota snapshot retrieved, keeping previous quota: id={}, login={}",
             account.id, account.github_login
         ));
     }
@@ -791,7 +791,7 @@ async fn refresh_account_token_once(account_id: &str) -> Result<WindsurfAccount,
     let updated = account.clone();
     upsert_account_record(account)?;
     logger::log_info(&format!(
-        "[Windsurf Refresh] 刷新完成: id={}, login={}, preserved_quota={}, elapsed={}ms",
+        "[Windsurf Refresh] Refresh completed: id={}, login={}, preserved_quota={}, elapsed={}ms",
         updated.id,
         updated.github_login,
         preserved_quota,
@@ -817,7 +817,7 @@ pub async fn refresh_all_tokens() -> Result<Vec<(String, Result<WindsurfAccount,
     const MAX_CONCURRENT: usize = 5;
     let accounts = list_accounts();
     logger::log_info(&format!(
-        "[Windsurf Refresh] 开始批量刷新: total={}",
+        "[Windsurf Refresh] Starting batch refresh: total={}",
         accounts.len()
     ));
 
@@ -844,14 +844,14 @@ pub async fn refresh_all_tokens() -> Result<Vec<(String, Result<WindsurfAccount,
             Ok(item) => {
                 if let Err(err) = &item.1 {
                     logger::log_warn(&format!(
-                        "[Windsurf Refresh] 账号刷新失败: id={}, error={}",
+                        "[Windsurf Refresh] Account refresh failed: id={}, error={}",
                         item.0, err
                     ));
                 }
                 results.push(item);
             }
             Err(err) => {
-                logger::log_warn(&format!("[Windsurf Refresh] 执行任务失败: {}", err));
+                logger::log_warn(&format!("[Windsurf Refresh] Task execution failed: {}", err));
             }
         }
     }
@@ -859,7 +859,7 @@ pub async fn refresh_all_tokens() -> Result<Vec<(String, Result<WindsurfAccount,
     let success_count = results.iter().filter(|(_, item)| item.is_ok()).count();
     let failed_count = results.len().saturating_sub(success_count);
     logger::log_info(&format!(
-        "[Windsurf Refresh] 批量刷新结束: success={}, failed={}",
+        "[Windsurf Refresh] Batch refresh finished: success={}, failed={}",
         success_count, failed_count
     ));
     Ok(results)

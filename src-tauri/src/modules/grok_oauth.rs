@@ -199,7 +199,7 @@ fn hydrate_pending() {
                 Ok(None) => {}
                 Err(error) => {
                     crate::modules::logger::log_warn(&format!(
-                        "[Grok OAuth] 读取 pending 状态失败，已忽略: {}",
+                        "[Grok OAuth] Failed to read pending state, ignored: {}",
                         error
                     ));
                 }
@@ -446,7 +446,7 @@ pub async fn complete_login(login_id: &str) -> Result<GrokOAuthCompletePayload, 
             PollResult::TransportFailure(error) => {
                 consecutive_transport_errors = consecutive_transport_errors.saturating_add(1);
                 crate::modules::logger::log_warn(&format!(
-                    "[Grok OAuth] token 轮询传输失败，第 {}/{} 次: {}",
+                    "[Grok OAuth] Token polling transport failed, attempt {}/{}: {}",
                     consecutive_transport_errors, MAX_CONSECUTIVE_POLL_TRANSPORT_ERRORS, error
                 ));
                 if consecutive_transport_errors >= MAX_CONSECUTIVE_POLL_TRANSPORT_ERRORS {

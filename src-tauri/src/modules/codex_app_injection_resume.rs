@@ -16,7 +16,7 @@ pub(crate) fn schedule_desktop_resume(
     tauri::async_runtime::spawn(async move {
         let result = resume(&instance, pid, port, settings).await;
         match result {
-            Ok("submitted") => logger::log_info("[Codex Session Resume] 已发送续跑提示"),
+            Ok("submitted") => logger::log_info("[Codex Session Resume] Sent resume prompt"),
             Ok("deduplicated") => {}
             Ok(status) => logger::log_warn(&format!("[Codex Session Resume] {status}")),
             Err(error) => logger::log_warn(&format!("[Codex Session Resume] {error}")),

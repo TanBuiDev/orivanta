@@ -378,7 +378,7 @@ async fn prepare_bound_account(
             // invalid_grant / 吊销：账号状态已在 prepare 里落库；启动弹框不展示账号错误，
             // 仅保证仍可生成命令、profile 尽量落盘。
             logger::log_warn(&format!(
-                "[Grok Launch] 账号需重新授权（不阻断启动命令）: account_id={}, error={}",
+                "[Grok Launch] Account requires re-auth (not blocking launch command): account_id={}, error={}",
                 account_id, error
             ));
             if let Some(account) = grok_account::load_account(&account_id) {
@@ -387,7 +387,7 @@ async fn prepare_bound_account(
                 if should_write_fallback {
                     if let Err(write_error) = write_account_launch_profiles(instance_id, &account) {
                         logger::log_warn(&format!(
-                            "[Grok Launch] reauth 状态下写入 profile 失败: account_id={}, error={}",
+                            "[Grok Launch] Failed to write profile during reauth state: account_id={}, error={}",
                             account_id, write_error
                         ));
                     }

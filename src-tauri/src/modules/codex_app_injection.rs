@@ -754,7 +754,7 @@ fn should_enable_profile_injection(profile_dir: &Path, bind_account_id: Option<&
     match codex_local_access::profile_uses_mixed_model_gateway(profile_dir) {
         Ok(enabled) => enabled,
         Err(_) => {
-            logger::log_warn("[Codex Voice] 无法读取实例的混合模型路由状态，未启动语音接入");
+            logger::log_warn("[Codex Voice] Failed to read instance hybrid model routing state, voice integration not started");
             false
         }
     }
@@ -1059,7 +1059,7 @@ async fn fetch_deepseek_balance(
         Ok(snapshot) => Some(snapshot),
         Err(error) => {
             logger::log_warn(&format!(
-                "[Codex App Injection] DeepSeek 余额查询失败: {}",
+                "[Codex App Injection] DeepSeek balance query failed: {}",
                 error
             ));
             None
@@ -1129,7 +1129,7 @@ async fn api_service_grok_quota_lines(locale: &str) -> Option<Vec<InjectionGrokQ
         Ok(lines) => lines,
         Err(error) => {
             logger::log_warn(&format!(
-                "[Codex App Injection] Grok 额度读取任务失败: {}",
+                "[Codex App Injection] Grok quota read task failed: {}",
                 error
             ));
             None
@@ -2842,7 +2842,7 @@ async fn monitor_cdp_target(
                 ));
                 if let Some(signal) = cdp_console_auth_signal(params) {
                     logger::log_warn(&format!(
-                        "[Codex Auth CDP] 捕获官方认证错误信号: instance_id={}, profile={}, target_id={}, source=console, code={}",
+                        "[Codex Auth CDP] Captured official auth error signal: instance_id={}, profile={}, target_id={}, source=console, code={}",
                         instance_id, profile_key, target_label, signal,
                     ));
                     logger::log_codex_auth_diagnostic(&format!(
@@ -2883,7 +2883,7 @@ async fn monitor_cdp_target(
                     entry.get("text").and_then(Value::as_str).unwrap_or(""),
                 ) {
                     logger::log_warn(&format!(
-                        "[Codex Auth CDP] 捕获官方认证错误信号: instance_id={}, profile={}, target_id={}, source=log, code={}",
+                        "[Codex Auth CDP] Captured official auth error signal: instance_id={}, profile={}, target_id={}, source=log, code={}",
                         instance_id, profile_key, target_label, signal,
                     ));
                     logger::log_codex_auth_diagnostic(&format!(
@@ -3226,7 +3226,7 @@ async fn run_auth_diagnostic_loop(
             ));
             if observation.login_signal() {
                 logger::log_warn(&format!(
-                    "[Codex Auth CDP] 检测到官方登录状态: instance_id={}, route={}, login_route={}, login_ui_signal={}, login_signal={}",
+                    "[Codex Auth CDP] Detected official login state: instance_id={}, route={}, login_route={}, login_ui_signal={}, login_signal={}",
                     instance_id,
                     observation.route,
                     observation.login_route,
@@ -3255,7 +3255,7 @@ async fn run_injection_loop(
         Ok(script) => script,
         Err(error) => {
             logger::log_warn(&format!(
-                "[Codex Voice] 读取启动配置失败: instance_id={}, error={}",
+                "[Codex Voice] Failed to read startup config: instance_id={}, error={}",
                 instance_id, error
             ));
             None
@@ -3308,7 +3308,7 @@ async fn run_injection_loop(
                     .is_none();
             }
             if failed && !voice_failure_logged {
-                logger::log_warn(&format!("[Codex Voice] 页面接入失败: instance_id={}, reason=cdp_install_or_evaluation_failed", instance_id));
+                logger::log_warn(&format!("[Codex Voice] Page integration failed: instance_id={}, reason=cdp_install_or_evaluation_failed", instance_id));
             }
             voice_failure_logged = failed;
         }
@@ -3323,7 +3323,7 @@ async fn run_injection_loop(
             // Discard that old snapshot and keep loading until the follow-up fetch.
             let value = result.ok().flatten();
             if value.is_none() && !quota_fetch_due {
-                logger::log_warn("[Codex App Injection] 额度快照更新失败，保留缓存");
+                logger::log_warn("[Codex App Injection] Quota snapshot update failed, keeping cache");
             }
             finish_quota_snapshot(
                 value,
@@ -3368,29 +3368,29 @@ async fn run_injection_loop(
             match result {
                 Ok(Ok(Some((0, 0)))) => {
                     refreshed_empty_pool = true;
-                    logger::log_info("[Codex App Injection] API 服务账号池为空，额度已归零");
+                    logger::log_info("[Codex App Injection] API service account pool is empty, quota reset to zero");
                 }
                 Ok(Ok(Some((success_count, total)))) if success_count as usize == total => {
                     logger::log_info(&format!(
-                        "[Codex App Injection] API 服务额度刷新完成: success={}/{}",
+                        "[Codex App Injection] API service quota refresh completed: success={}/{}",
                         success_count, total
                     ));
                 }
                 Ok(Ok(Some((success_count, total)))) => {
                     logger::log_warn(&format!(
-                        "[Codex App Injection] API 服务额度部分刷新完成: success={}/{}",
+                        "[Codex App Injection] API service quota partial refresh completed: success={}/{}",
                         success_count, total
                     ));
                 }
                 Ok(Ok(None)) => {
-                    logger::log_info("[Codex App Injection] 已等待另一个实例完成 API 服务额度刷新")
+                    logger::log_info("[Codex App Injection] Waited for another instance to finish API service quota refresh")
                 }
                 Ok(Err(error)) => logger::log_warn(&format!(
-                    "[Codex App Injection] API 服务额度刷新失败: {}",
+                    "[Codex App Injection] API service quota refresh failed: {}",
                     error
                 )),
                 Err(error) => logger::log_warn(&format!(
-                    "[Codex App Injection] API 服务额度刷新任务异常结束: {}",
+                    "[Codex App Injection] API service quota refresh task exited abnormally: {}",
                     error
                 )),
             }
@@ -3405,7 +3405,7 @@ async fn run_injection_loop(
             balance_snapshot_pending = false;
             quota_refresh_error = Some("refreshFailed");
             snapshot_wait_started = None;
-            logger::log_warn("[Codex App Injection] 刷新快照等待超时，保留缓存和后台单飞任务");
+            logger::log_warn("[Codex App Injection] Snapshot refresh wait timed out, keeping cache and background singleflight task");
         }
         let locale = config::get_user_config().language;
         // DeepSeek 绑定（网关列出 / CDP 注入 / 直连官方）统一在底部显示账号余额；
@@ -3466,16 +3466,16 @@ async fn run_injection_loop(
                             handled_refresh_token = Some(model.clone());
                             observed_model = Some(model.clone());
                             logger::log_info(&format!(
-                                "[Codex App Injection] DeepSeek CDP 已切换启动模型: model={}",
+                                "[Codex App Injection] DeepSeek CDP switched startup model: model={}",
                                 model
                             ));
                         }
                         Ok(Err(error)) => logger::log_warn(&format!(
-                            "[Codex App Injection] DeepSeek CDP 切换模型失败: {}",
+                            "[Codex App Injection] DeepSeek CDP model switch failed: {}",
                             error
                         )),
                         Err(error) => logger::log_warn(&format!(
-                            "[Codex App Injection] DeepSeek CDP 切换模型任务异常: {}",
+                            "[Codex App Injection] DeepSeek CDP model switch task error: {}",
                             error
                         )),
                     }

@@ -200,7 +200,7 @@ fn load_pending_state_from_disk() -> Option<OAuthState> {
         Ok(None) => None,
         Err(err) => {
             logger::log_warn(&format!(
-                "Codex OAuth 读取持久化 pending 状态失败，已忽略: {}",
+                "Codex OAuth failed to read persisted pending state, ignored: {}",
                 err
             ));
             let _ = crate::modules::oauth_pending_state::clear(OAUTH_STATE_FILE);
@@ -220,7 +220,7 @@ fn persist_state_to_disk(state: Option<&OAuthState>) {
         None => crate::modules::oauth_pending_state::clear(OAUTH_STATE_FILE),
     };
     if let Err(err) = result {
-        logger::log_warn(&format!("Codex OAuth 写入持久化 pending 状态失败: {}", err));
+        logger::log_warn(&format!("Codex OAuth failed to write persisted pending state: {}", err));
     }
 }
 
@@ -347,7 +347,7 @@ fn ensure_callback_listener_for_state(app_handle: &AppHandle, state: &OAuthState
                 Ok(server) => server,
                 Err(error) => {
                     logger::log_warn(&format!(
-                        "Codex OAuth 回调监听恢复失败: login_id={}, port={}, error={}",
+                        "Codex OAuth callback listener recovery failed: login_id={}, port={}, error={}",
                         state.login_id, state.port, error
                     ));
                     return;
@@ -367,19 +367,19 @@ fn ensure_callback_listener_for_state(app_handle: &AppHandle, state: &OAuthState
                 app_handle_clone,
             ));
             logger::log_info(&format!(
-                "Codex OAuth 已恢复回调监听: login_id={}, port={}",
+                "Codex OAuth callback listener recovered: login_id={}, port={}",
                 state.login_id, state.port
             ));
         }
         Err(err) if err.kind() == ErrorKind::AddrInUse => {
             logger::log_info(&format!(
-                "Codex OAuth 回调端口已占用，视为监听中: login_id={}, port={}",
+                "Codex OAuth callback port already in use, treating as listening: login_id={}, port={}",
                 state.login_id, state.port
             ));
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "Codex OAuth 回调监听恢复失败: login_id={}, port={}, error={}",
+                "Codex OAuth callback listener recovery failed: login_id={}, port={}, error={}",
                 state.login_id, state.port, err
             ));
         }
@@ -394,7 +394,7 @@ fn bind_callback_listener() -> Result<(u16, TcpListener), String> {
             Ok(listener) => return Ok((port, listener)),
             Err(error) if error.kind() == ErrorKind::AddrInUse => {
                 logger::log_warn(&format!(
-                    "Codex OAuth 回调端口被占用，尝试下一个端口: port={}",
+                    "Codex OAuth callback port in use, trying next port: port={}",
                     port
                 ));
             }
@@ -525,14 +525,14 @@ async fn poll_device_token(
                 let body = match response.text().await {
                     Ok(body) => body,
                     Err(error) => {
-                        logger::log_warn(&format!("读取 Codex 设备令牌响应失败: {}", error));
+                        logger::log_warn(&format!("Failed to read Codex device token response: {}", error));
                         continue;
                     }
                 };
                 let value: serde_json::Value = match serde_json::from_str(&body) {
                     Ok(value) => value,
                     Err(error) => {
-                        logger::log_warn(&format!("解析 Codex 设备令牌响应失败: {}", error));
+                        logger::log_warn(&format!("Failed to parse Codex device token response: {}", error));
                         continue;
                     }
                 };
@@ -592,7 +592,7 @@ async fn poll_device_token(
                     return;
                 }
             }
-            Err(error) => logger::log_warn(&format!("Codex 设备授权轮询请求失败: {}", error)),
+            Err(error) => logger::log_warn(&format!("Codex device authorization polling request failed: {}", error)),
         }
         tokio::time::sleep(Duration::from_secs(poll_interval_seconds.max(1))).await;
     }
@@ -600,7 +600,7 @@ async fn poll_device_token(
 
 fn emit_device_auth_error(app_handle: &AppHandle, login_id: &str, error: String) {
     logger::log_warn(&format!(
-        "Codex 设备授权失败: login_id={}, error={}",
+        "Codex device authorization failed: login_id={}, error={}",
         login_id, error
     ));
     clear_oauth_state_for_login_id(login_id);
@@ -887,13 +887,13 @@ pub(crate) fn build_incognito_oauth_window(
                 && url.password().is_none()
                 && url.fragment().is_none()
             {
-                logger::log_info("Codex OAuth 无痕窗口正在访问本地回调地址");
+                logger::log_info("Codex OAuth incognito window is accessing local callback URL");
                 return true;
             }
             let allowed = matches!(url.scheme(), "https" | "about");
             if !allowed {
                 logger::log_warn(&format!(
-                    "Codex OAuth 无痕窗口已阻止非 HTTPS 导航: scheme={}",
+                    "Codex OAuth incognito window blocked non-HTTPS navigation: scheme={}",
                     url.scheme()
                 ));
             }
@@ -1009,7 +1009,7 @@ pub async fn start_oauth_login(
                 }
                 ensure_callback_listener_for_state(&app_handle, state);
                 logger::log_info(&format!(
-                    "Codex OAuth 复用进行中的登录会话: login_id={}, port={}, redirect_uri={}",
+                    "Codex OAuth reusing in-progress login session: login_id={}, port={}, redirect_uri={}",
                     state.login_id, state.port, state.redirect_uri
                 ));
                 return Ok(to_start_response(state, proxy_use));
@@ -1068,7 +1068,7 @@ pub async fn start_oauth_login(
     ));
 
     logger::log_info(&format!(
-        "Codex OAuth 登录会话已创建: login_id={}, port={}, redirect_uri={}",
+        "Codex OAuth login session created: login_id={}, port={}, redirect_uri={}",
         login_id, port, redirect_uri
     ));
 
@@ -1091,7 +1091,7 @@ async fn start_callback_server(
     let timeout = std::time::Duration::from_secs(OAUTH_TIMEOUT_SECONDS as u64);
 
     logger::log_info(&format!(
-        "Codex OAuth 回调服务器启动: login_id={}, port={}, timeout_seconds={}",
+        "Codex OAuth callback server started: login_id={}, port={}, timeout_seconds={}",
         expected_login_id,
         port,
         timeout.as_secs()
@@ -1111,7 +1111,7 @@ async fn start_callback_server(
 
         if should_stop {
             logger::log_info(&format!(
-                "Codex OAuth 已取消或状态已变更，停止回调监听: login_id={}",
+                "Codex OAuth cancelled or state changed, stopping callback listener: login_id={}",
                 expected_login_id
             ));
             break;
@@ -1119,7 +1119,7 @@ async fn start_callback_server(
 
         if start.elapsed() > timeout {
             logger::log_error(&format!(
-                "Codex OAuth 回调超时: login_id={}, callback_url={}, elapsed={}s",
+                "Codex OAuth callback timed out: login_id={}, callback_url={}, elapsed={}s",
                 expected_login_id,
                 callback_url,
                 start.elapsed().as_secs()
@@ -1134,7 +1134,7 @@ async fn start_callback_server(
             if url.starts_with("/auth/callback") {
                 let has_query = url.contains('?');
                 logger::log_info(&format!(
-                    "Codex OAuth 收到回调请求: login_id={}, path=/auth/callback, has_query={}",
+                    "Codex OAuth received callback request: login_id={}, path=/auth/callback, has_query={}",
                     expected_login_id, has_query
                 ));
                 let query = url.split('?').nth(1).unwrap_or("");
@@ -1142,7 +1142,7 @@ async fn start_callback_server(
                 let code = params.get("code").cloned().unwrap_or_default();
                 let state = params.get("state").cloned().unwrap_or_default();
                 logger::log_info(&format!(
-                    "Codex OAuth 回调参数检查: login_id={}, has_code={}, has_state={}",
+                    "Codex OAuth callback params check: login_id={}, has_code={}, has_state={}",
                     expected_login_id,
                     !code.is_empty(),
                     !state.is_empty()
@@ -1150,7 +1150,7 @@ async fn start_callback_server(
 
                 if state != expected_state {
                     logger::log_warn(&format!(
-                        "Codex OAuth 回调 state 不匹配: login_id={}, expected_state={}, actual_state={}",
+                        "Codex OAuth callback state mismatch: login_id={}, expected_state={}, actual_state={}",
                         expected_login_id, expected_state, state
                     ));
                     let response = Response::from_string("State mismatch").with_status_code(400);
@@ -1172,7 +1172,7 @@ async fn start_callback_server(
                     let mut param_keys = params.keys().cloned().collect::<Vec<_>>();
                     param_keys.sort();
                     logger::log_warn(&format!(
-                        "Codex OAuth 回调缺少 code: login_id={}, param_keys={:?}",
+                        "Codex OAuth callback missing code: login_id={}, param_keys={:?}",
                         expected_login_id, param_keys
                     ));
                     let response = Response::from_string("Missing code").with_status_code(400);
@@ -1230,7 +1230,7 @@ async fn start_callback_server(
                         },
                     );
                     logger::log_info(&format!(
-                        "Codex OAuth 回调校验通过并已通知前端: login_id={}",
+                        "Codex OAuth callback verified and notified frontend: login_id={}",
                         expected_login_id
                     ));
                     if let Err(error) = close_oauth_window(&app_handle) {
@@ -1244,7 +1244,7 @@ async fn start_callback_server(
                 let _ = request.respond(response);
                 clear_oauth_state_if_matches(&expected_state, &expected_login_id);
                 logger::log_info(&format!(
-                    "Codex OAuth 收到本地取消请求: login_id={}",
+                    "Codex OAuth received local cancel request: login_id={}",
                     expected_login_id
                 ));
                 break;
@@ -1260,7 +1260,7 @@ async fn start_callback_server(
     if clear_state_on_exit {
         clear_oauth_state_if_matches(&expected_state, &expected_login_id);
         logger::log_info(&format!(
-            "Codex OAuth 已在超时后清理状态: login_id={}",
+            "Codex OAuth cleaned up state after timeout: login_id={}",
             expected_login_id
         ));
         let _ = app_handle.emit(
@@ -1280,7 +1280,7 @@ async fn start_callback_server(
             },
         );
         logger::log_info(&format!(
-            "Codex OAuth 已发送超时事件到前端: login_id={}, callback_url={}, timeout_seconds={}",
+            "Codex OAuth sent timeout event to frontend: login_id={}, callback_url={}, timeout_seconds={}",
             expected_login_id,
             callback_url,
             timeout.as_secs()
@@ -1318,7 +1318,7 @@ async fn exchange_code_for_token_internal(
         ("code_verifier", code_verifier),
     ];
 
-    logger::log_info("Codex OAuth 开始交换 Token");
+    logger::log_info("Codex OAuth starting token exchange");
 
     // 官方 authorization-code exchange 使用 raw auth client，不附加运行时 originator headers。
     let response = client
@@ -1361,7 +1361,7 @@ async fn exchange_code_for_token_internal(
             }),
         );
         logger::log_error(&format!(
-            "Token 交换失败: status={}, body_len={}",
+            "Token exchange failed: status={}, body_len={}",
             status,
             body.len()
         ));
@@ -1372,7 +1372,7 @@ async fn exchange_code_for_token_internal(
         ));
     }
 
-    logger::log_info("Codex OAuth Token 交换成功");
+    logger::log_info("Codex OAuth token exchange succeeded");
 
     let token_response: serde_json::Value =
         serde_json::from_str(&body).map_err(|e| format!("解析 Token 响应失败: {}", e))?;
@@ -1429,7 +1429,7 @@ pub async fn complete_oauth_login(login_id: &str) -> Result<CodexOAuthCompletion
     let attempt_id = COMPLETE_ATTEMPT_SEQ.fetch_add(1, Ordering::Relaxed) + 1;
     let started_at_ms = chrono::Utc::now().timestamp_millis();
     logger::log_info(&format!(
-        "Codex OAuth 开始完成登录: attempt_id={}, login_id={}, started_at_ms={}",
+        "Codex OAuth starting login completion: attempt_id={}, login_id={}, started_at_ms={}",
         attempt_id, login_id, started_at_ms
     ));
     let (code, code_verifier, port, exchange_redirect_uri, proxy_required) = {
@@ -1442,7 +1442,7 @@ pub async fn complete_oauth_login(login_id: &str) -> Result<CodexOAuthCompletion
         }
         if state.login_id != login_id {
             logger::log_warn(&format!(
-                "Codex OAuth loginId 不匹配: attempt_id={}, requested={}, current={}",
+                "Codex OAuth loginId mismatch: attempt_id={}, requested={}, current={}",
                 attempt_id, login_id, state.login_id
             ));
             return Err("OAuth loginId 不匹配".to_string());
@@ -1453,7 +1453,7 @@ pub async fn complete_oauth_login(login_id: &str) -> Result<CodexOAuthCompletion
             .clone()
             .ok_or("授权尚未完成，请先在浏览器中授权")?;
         logger::log_info(&format!(
-            "Codex OAuth 准备完成登录: attempt_id={}, login_id={}",
+            "Codex OAuth preparing to complete login: attempt_id={}, login_id={}",
             attempt_id, login_id
         ));
         (
@@ -1486,7 +1486,7 @@ pub async fn complete_oauth_login(login_id: &str) -> Result<CodexOAuthCompletion
         Err(e) => {
             let finished_ms = chrono::Utc::now().timestamp_millis();
             logger::log_error(&format!(
-                "Codex OAuth 完成登录失败: attempt_id={}, login_id={}, duration_ms={}, error={}",
+                "Codex OAuth failed to complete login: attempt_id={}, login_id={}, duration_ms={}, error={}",
                 attempt_id,
                 login_id,
                 finished_ms - started_at_ms,
@@ -1508,7 +1508,7 @@ pub async fn complete_oauth_login(login_id: &str) -> Result<CodexOAuthCompletion
     set_oauth_state(None);
 
     logger::log_info(&format!(
-        "Codex OAuth 完成并清理状态: attempt_id={}, login_id={}, duration_ms={}",
+        "Codex OAuth completed and cleaned up state: attempt_id={}, login_id={}, duration_ms={}",
         attempt_id,
         login_id,
         chrono::Utc::now().timestamp_millis() - started_at_ms
@@ -1524,18 +1524,18 @@ pub fn cancel_oauth_flow_for(login_id: Option<&str>) -> Result<(), String> {
     let port = {
         let oauth_state = OAUTH_STATE.lock().unwrap();
         let Some(current) = oauth_state.as_ref() else {
-            logger::log_info("Codex OAuth 取消请求已忽略：当前无活动流程");
+            logger::log_info("Codex OAuth cancel request ignored: no active flow");
             return Ok(());
         };
         logger::log_info(&format!(
-            "Codex OAuth 收到取消请求: current_login_id={}, current_port={}",
+            "Codex OAuth received cancel request: current_login_id={}, current_port={}",
             current.login_id, current.port,
         ));
 
         if let Some(login_id) = login_id {
             if current.login_id != login_id {
                 logger::log_warn(&format!(
-                    "Codex OAuth 取消失败，loginId 不匹配: requested={}, current={}",
+                    "Codex OAuth cancel failed, loginId mismatch: requested={}, current={}",
                     login_id, current.login_id
                 ));
                 return Err("OAuth loginId 不匹配".to_string());
@@ -1551,7 +1551,7 @@ pub fn cancel_oauth_flow_for(login_id: Option<&str>) -> Result<(), String> {
         notify_cancel(port);
     }
     logger::log_info(&format!(
-        "Codex OAuth 流程已取消: login_id={}",
+        "Codex OAuth flow cancelled: login_id={}",
         login_id.unwrap_or("<none>")
     ));
     Ok(())
@@ -1603,7 +1603,7 @@ pub fn submit_callback_url(login_id: &str, callback_url: &str) -> Result<(), Str
     persist_state_to_disk(Some(current));
 
     logger::log_info(&format!(
-        "Codex OAuth 已接收手动回调链接: login_id={}",
+        "Codex OAuth received manual callback URL: login_id={}",
         login_id
     ));
     Ok(())
@@ -1756,7 +1756,7 @@ pub async fn refresh_access_token_with_account_proxy(
         .build()
         .map_err(|e| format!("创建 Token 刷新客户端失败: {}", e))?;
 
-    logger::log_info("Codex Token 刷新中...");
+    logger::log_info("Codex Token refreshing...");
 
     let response = apply_codex_auth_identity_headers(client.post(TOKEN_ENDPOINT))
         .json(&serde_json::json!({
@@ -1796,7 +1796,7 @@ pub async fn refresh_access_token_with_account_proxy(
             }),
         );
         logger::log_error(&format!(
-            "Token 刷新失败: status={}, error_code={:?}, body_len={}",
+            "Token refresh failed: status={}, error_code={:?}, body_len={}",
             status,
             error_code,
             body.len()
@@ -1809,7 +1809,7 @@ pub async fn refresh_access_token_with_account_proxy(
         return Err(message);
     }
 
-    logger::log_info("Codex Token 刷新成功");
+    logger::log_info("Codex Token refresh succeeded");
 
     let token_response: serde_json::Value =
         serde_json::from_str(&body).map_err(|e| format!("解析 Token 响应失败: {}", e))?;

@@ -628,7 +628,7 @@ pub fn patch_general_config(
                 if let Some(previous) = previous_auto_launch {
                     if let Err(rollback_error) = apply_app_auto_launch_enabled(&app, previous) {
                         modules::logger::log_error(&format!(
-                            "[SystemConfig] 配置保存失败后回滚应用自启动状态失败: {}",
+                            "[SystemConfig] Failed to roll back auto-start state after config save failure: {}",
                             rollback_error
                         ));
                     }
@@ -654,7 +654,7 @@ pub fn patch_general_config(
     if floating_always_on_top_changed {
         if let Err(err) = modules::floating_card_window::apply_floating_card_always_on_top(&app) {
             modules::logger::log_warn(&format!(
-                "[FloatingCard] 保存通用设置后应用置顶状态失败: {}",
+                "[FloatingCard] Failed to apply always-on-top state after saving general settings: {}",
                 err
             ));
         }
@@ -668,21 +668,21 @@ pub fn patch_general_config(
     #[cfg(target_os = "macos")]
     if tray_icon_style_changed {
         if let Err(err) = modules::tray::apply_tray_icon_style(&app) {
-            modules::logger::log_warn(&format!("[Tray] 保存通用设置后应用图标样式失败: {}", err));
+            modules::logger::log_warn(&format!("[Tray] Failed to apply icon style after saving general settings: {}", err));
         }
     }
 
     #[cfg(target_os = "macos")]
     if menu_bar_quota_changed {
         if let Err(err) = modules::tray::update_tray_menu(&app) {
-            modules::logger::log_warn(&format!("[Tray] 保存菜单栏额度设置后刷新失败: {}", err));
+            modules::logger::log_warn(&format!("[Tray] Failed to refresh after saving menu bar quota settings: {}", err));
         }
     }
 
     if updates.contains_key("codex_hide_relay_quota") {
         use tauri::Emitter;
         if let Err(err) = app.emit("codex:relay-balance-changed", new_config.codex_hide_relay_quota) {
-            modules::logger::log_warn(&format!("[Codex] 余额开关通知失败: {}", err));
+            modules::logger::log_warn(&format!("[Codex] Balance toggle notification failed: {}", err));
         }
     }
 
@@ -690,7 +690,7 @@ pub fn patch_general_config(
         use tauri::Emitter;
         if let Err(err) = app.emit(modules::floating_card_window::FLOATING_CARD_APPEARANCE_CHANGED_EVENT,
             modules::floating_card_window::FloatingCardAppearance::from(&new_config)) {
-            modules::logger::log_warn(&format!("[FloatingCard] 通用设置外观通知失败: {}", err));
+            modules::logger::log_warn(&format!("[FloatingCard] General settings appearance notification failed: {}", err));
         }
     }
 
@@ -698,7 +698,7 @@ pub fn patch_general_config(
         websocket::broadcast_language_changed(&new_config.language, "desktop");
         modules::sync_settings::write_sync_setting("language", &new_config.language);
         if let Err(err) = modules::tray::update_tray_menu(&app) {
-            modules::logger::log_warn(&format!("[Tray] 语言变更后刷新托盘失败: {}", err));
+            modules::logger::log_warn(&format!("[Tray] Failed to refresh tray after language change: {}", err));
         }
     }
 

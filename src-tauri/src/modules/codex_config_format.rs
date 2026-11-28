@@ -176,7 +176,7 @@ fn recover_invalid_codex_config(
                     )?;
                     write_repaired_codex_config(path, &doc)?;
                     crate::modules::logger::log_warn(&format!(
-                        "[Codex Config] 已从备份恢复损坏的 config.toml: path={}, backup={}, quarantined={:?}, error={}",
+                        "[Codex Config] Restored corrupted config.toml from backup: path={}, backup={}, quarantined={:?}, error={}",
                         path.display(),
                         backup_path.display(),
                         quarantined,
@@ -191,7 +191,7 @@ fn recover_invalid_codex_config(
     let quarantined =
         crate::modules::atomic_write::quarantine_file(path, "invalid-toml")?;
     crate::modules::logger::log_warn(&format!(
-        "[Codex Config] 已隔离无法解析的 config.toml 并继续使用空配置: path={}, quarantined={:?}, error={}",
+        "[Codex Config] Quarantined unparseable config.toml and continuing with empty config: path={}, quarantined={:?}, error={}",
         path.display(),
         quarantined,
         parse_error
@@ -216,7 +216,7 @@ pub fn repair_codex_config_toml_file(path: &Path) -> Result<(Document, bool), St
             if reencoded || changed {
                 write_repaired_codex_config(path, &doc)?;
                 crate::modules::logger::log_info(&format!(
-                    "[Codex Config] 已规范化 config.toml: path={}, reencoded={}, sanitized={}",
+                    "[Codex Config] Normalized config.toml: path={}, reencoded={}, sanitized={}",
                     path.display(),
                     reencoded,
                     changed

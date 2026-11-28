@@ -390,10 +390,10 @@ fn header_value(headers: &reqwest::header::HeaderMap, name: reqwest::header::Hea
 
 fn log_subscription_tier_result(email: &str, subscription_tier: Option<&String>, reason: &str) {
     if let Some(tier) = subscription_tier {
-        crate::modules::logger::log_info(&format!("📊 [{}] 订阅识别成功: {}", email, tier));
+        crate::modules::logger::log_info(&format!("📊 [{}] Subscription detected: {}", email, tier));
     } else {
         crate::modules::logger::log_warn(&format!(
-            "⚠️ [{}] 订阅识别失败: UNKNOWN ({})",
+            "⚠️ [{}] Subscription detection failed: UNKNOWN ({})",
             email, reason
         ));
     }
@@ -1001,7 +1001,7 @@ pub async fn fetch_project_metadata_with_context(
                                         credits = extract_credits_from_tier(paid_tier);
                                         if !credits.is_empty() {
                                             crate::modules::logger::log_info(&format!(
-                                                "💰 [{}] 积分数据: {} 条 ({})",
+                                                "💰 [{}] Credits data: {} entries ({})",
                                                 email,
                                                 credits.len(),
                                                 credits
@@ -1099,7 +1099,7 @@ pub async fn fetch_project_metadata_with_context(
                                             }
                                             Err(err) => {
                                                 crate::modules::logger::log_warn(&format!(
-                                                    "⚠️ [{}] onboardUser 失败: {}",
+                                                    "⚠️ [{}] onboardUser failed: {}",
                                                     email, err
                                                 ));
                                             }
@@ -1123,11 +1123,11 @@ pub async fn fetch_project_metadata_with_context(
                                     header_value(&headers, reqwest::header::CONTENT_LENGTH)
                                 );
                                     crate::modules::logger::log_error(&format!(
-                                        "❌ [{}] loadCodeAssist 解析失败: {}, {}",
+                                        "❌ [{}] Failed to parse loadCodeAssist: {}, {}",
                                         email, err, header_info
                                     ));
                                     crate::modules::logger::log_error(&format!(
-                                        "❌ [{}] loadCodeAssist 原始响应长度: {}",
+                                        "❌ [{}] loadCodeAssist raw response length: {}",
                                         email,
                                         text.len()
                                     ));
@@ -1144,7 +1144,7 @@ pub async fn fetch_project_metadata_with_context(
                                 header_value(&headers, reqwest::header::CONTENT_LENGTH)
                             );
                             crate::modules::logger::log_error(&format!(
-                                "❌ [{}] loadCodeAssist 请求失败: {}, {}",
+                                "❌ [{}] loadCodeAssist request failed: {}, {}",
                                 email, err, header_info
                             ));
                         }
@@ -1219,7 +1219,7 @@ pub async fn fetch_project_metadata_with_context(
     }
 
     if let Some(err) = last_error {
-        crate::modules::logger::log_error(&format!("❌ [{}] loadCodeAssist 失败: {}", email, err));
+        crate::modules::logger::log_error(&format!("❌ [{}] loadCodeAssist failed: {}", email, err));
         log_subscription_tier_result(email, subscription_tier.as_ref(), &err);
     } else {
         log_subscription_tier_result(email, subscription_tier.as_ref(), "未知错误");
@@ -1695,7 +1695,7 @@ async fn fetch_quota_with_project_metadata(
                         return Ok(QuotaFetchResult { quota, error: Some(error) });
                     }
                     crate::modules::logger::log_warn(
-                        "[Quota] fetchAvailableModels 返回 403，继续检查配额摘要",
+                        "[Quota] fetchAvailableModels returned 403, continuing to check quota summary",
                     );
                     models_error = Some(error);
                     json!({"models": {}})
@@ -1718,7 +1718,7 @@ async fn fetch_quota_with_project_metadata(
                 let mut quota_summary_error: Option<QuotaFetchError> = None;
                 let summary_url = format!("{}/v1internal:retrieveUserQuotaSummary", base_url);
                 crate::modules::logger::log_info(&format!(
-                    "[Quota] 发送 retrieveUserQuotaSummary, url: {}",
+                    "[Quota] Sending retrieveUserQuotaSummary, url: {}",
                     summary_url
                 ));
                 match client
@@ -1733,13 +1733,13 @@ async fn fetch_quota_with_project_metadata(
                     Ok(res) => {
                         let status = res.status();
                         crate::modules::logger::log_info(&format!(
-                            "[Quota] retrieveUserQuotaSummary 返回状态码: {}",
+                            "[Quota] retrieveUserQuotaSummary status code: {}",
                             status
                         ));
                         if status.is_success() {
                             if let Ok(summary_body) = res.text().await {
                                 crate::modules::logger::log_info(&format!(
-                                    "[Quota] retrieveUserQuotaSummary 响应长度: {}",
+                                    "[Quota] retrieveUserQuotaSummary response length: {}",
                                     summary_body.len()
                                 ));
                                 if let Ok(val) =
@@ -1750,23 +1750,23 @@ async fn fetch_quota_with_project_metadata(
                                     if let Some(obj) = payload_value.as_object_mut() {
                                         obj.insert("quota_summary".to_string(), val);
                                         crate::modules::logger::log_info(
-                                            "[Quota] 成功将 quota_summary 合并到 payload_value",
+                                            "[Quota] Successfully merged quota_summary into payload_value",
                                         );
                                     }
                                 } else {
                                     crate::modules::logger::log_error(
-                                        "[Quota] retrieveUserQuotaSummary JSON 解析失败",
+                                        "[Quota] Failed to parse retrieveUserQuotaSummary JSON",
                                     );
                                 }
                             } else {
                                 crate::modules::logger::log_error(
-                                    "[Quota] retrieveUserQuotaSummary 读取 body 失败",
+                                    "[Quota] Failed to read retrieveUserQuotaSummary response body",
                                 );
                             }
                         } else {
                             let err_text = res.text().await.unwrap_or_default();
                             crate::modules::logger::log_warn(&format!(
-                                "[Quota] retrieveUserQuotaSummary 请求未成功: {}, body: {}",
+                                "[Quota] retrieveUserQuotaSummary request failed: {}, body: {}",
                                 status, err_text
                             ));
                             let parsed = parse_google_api_error_with_email(
@@ -1791,7 +1791,7 @@ async fn fetch_quota_with_project_metadata(
                     }
                     Err(e) => {
                         crate::modules::logger::log_warn(&format!(
-                            "[Quota] retrieveUserQuotaSummary 发送失败: {}",
+                            "[Quota] Failed to send retrieveUserQuotaSummary: {}",
                             e
                         ));
                     }

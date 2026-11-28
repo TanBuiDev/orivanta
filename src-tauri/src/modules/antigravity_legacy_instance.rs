@@ -177,7 +177,7 @@ pub fn resolve_auth_mode() -> AntigravityDesktopAuthMode {
     });
     let Some(info) = info else {
         modules::logger::log_warn(
-            "[Antigravity Legacy Instance] 无法确认 Antigravity 安装版本，默认采用系统凭据认证模式",
+            "[Antigravity Legacy Instance] Unable to determine Antigravity installed version, defaulting to system credential auth mode",
         );
         return AntigravityDesktopAuthMode::SystemCredential;
     };

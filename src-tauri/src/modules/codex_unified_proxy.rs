@@ -194,7 +194,7 @@ pub async fn ensure_loaded() -> Result<UnifiedProxyState, String> {
     })).await.map_err(|_| "UNIFIED_PROXY_TIMEOUT".to_string())
         .and_then(|result| result.map_err(|_| STORAGE_ERROR.to_string()))
         .and_then(|result| result);
-    if result.is_err() { logger::log_warn("[UnifiedProxy] 统一代理状态读取失败，保留错误并等待重试"); }
+    if result.is_err() { logger::log_warn("[UnifiedProxy] Failed to read unified proxy state, keeping error and awaiting retry"); }
     let mut cache = STATE.write().map_err(|_| STORAGE_ERROR)?;
     cache.finish_read(revision, result);
     cache.current()
@@ -383,7 +383,7 @@ async fn finish_resync(
     rebuilt: Result<String, String>,
 ) {
     let Ok(Ok(permit)) = tokio::time::timeout(RESYNC_COMMIT_TIMEOUT, RESYNC_COMMIT_LOCK.acquire()).await else {
-        logger::log_warn("[UnifiedProxy] 重新同步仍在写入，本次等待超时，请重试来源更新");
+        logger::log_warn("[UnifiedProxy] Resync write still in progress, wait timed out; please retry source update");
         return;
     };
     let result = tokio::time::timeout(RESYNC_COMMIT_TIMEOUT, tokio::task::spawn_blocking(move || {
@@ -394,12 +394,12 @@ async fn finish_resync(
             crate::modules::codex_proxy_runtime::spawn_reload_after_unified_change();
         }
         if result.is_err() {
-            logger::log_warn("[UnifiedProxy] 重新同步写入失败，保留原出口，等待重试");
+            logger::log_warn("[UnifiedProxy] Resync write failed, keeping previous egress and awaiting retry");
         }
         result
     })).await;
     if result.is_err() {
-        logger::log_warn("[UnifiedProxy] 重新同步写入超时，后台完成后仍会更新运行态");
+        logger::log_warn("[UnifiedProxy] Resync write timed out, runtime state will still update once background write finishes");
     }
 }
 

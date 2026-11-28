@@ -61,7 +61,7 @@ pub async fn wakeup_initialize_state(
         let legacy_state = legacy_state.and_then(|snapshot| match serde_json::from_value(snapshot) {
             Ok(state) => Some(state),
             Err(error) => {
-                modules::logger::log_warn(&format!("[WakeupTasks] 旧 WebView 任务格式无效: {error}"));
+                modules::logger::log_warn(&format!("[WakeupTasks] Invalid legacy WebView task format: {error}"));
                 None
             }
         });

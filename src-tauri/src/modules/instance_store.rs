@@ -62,7 +62,7 @@ fn schedule_registries(root: &Path) {
                     Ok(true) => {}
                     Err(error) => {
                         super::logger::log_warn(&format!(
-                            "[InstanceRegistry] 迁移失败: path={}, error={error}",
+                            "[InstanceRegistry] Migration failed: path={}, error={error}",
                             path.display()
                         ));
                         if failures < 4 {

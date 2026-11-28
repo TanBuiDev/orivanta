@@ -489,7 +489,7 @@ fn powershell_output(args: &[&str]) -> std::io::Result<std::process::Output> {
             Err(error) => {
                 drop(spawn_guard);
                 crate::modules::logger::log_warn(&format!(
-                    "[PowerShell] 启动候选失败，尝试下一个: exe={} error={}",
+                    "[PowerShell] Launch candidate failed, trying next: exe={} error={}",
                     executable.display(),
                     error
                 ));
@@ -1808,7 +1808,7 @@ fn managed_proxy_env_pairs() -> Vec<(&'static str, String)> {
 fn managed_proxy_env_pairs_for_launch(bypass_loopback: bool) -> Vec<(&'static str, String)> {
     let config = config::get_user_config();
     if config.global_proxy_enabled && config.global_proxy_url.trim().is_empty() {
-        crate::modules::logger::log_warn("[Proxy] 全局代理已启用，但代理地址为空，跳过注入");
+        crate::modules::logger::log_warn("[Proxy] Global proxy is enabled, but proxy address is empty; skipping injection");
     }
     let inherited = [
         "http_proxy",
@@ -2257,13 +2257,13 @@ pub(crate) fn background_child_pid(child: Child) -> u32 {
             let mut child = child;
             if let Err(error) = child.wait() {
                 crate::modules::logger::log_warn(&format!(
-                    "[Process] 回收已启动的子进程失败 pid={pid}: {error}"
+                    "[Process] Failed to reap spawned child process pid={pid}: {error}"
                 ));
             }
         })
     {
         crate::modules::logger::log_warn(&format!(
-            "[Process] 无法启动子进程回收线程 pid={pid}: {error}"
+            "[Process] Failed to spawn child process reaper thread pid={pid}: {error}"
         ));
     }
     pid

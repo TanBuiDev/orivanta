@@ -1528,46 +1528,46 @@ fn build_localhost_http_client(request_timeout: Duration, label: &str) -> Result
 fn log_upstream_http_client_signature(signature: &UpstreamHttpClientSignature) {
     match (signature.proxy_source, signature.proxy_url.as_deref()) {
         (UpstreamProxySource::ApiService, Some(proxy_url)) => logger::log_info(&format!(
-            "[CodexLocalAccess][legacy] 上游 HTTP 客户端已应用 API 服务代理 proxy_url={}",
+            "[CodexLocalAccess][legacy] Upstream HTTP client applied API service proxy proxy_url={}",
             redact_proxy_url_for_log(proxy_url)
         )),
         (UpstreamProxySource::Global, Some(proxy_url)) => logger::log_info(&format!(
-            "[CodexLocalAccess][legacy] 上游 HTTP 客户端已跟随全局代理 proxy_url={}，API 服务上游请求不应用 no_proxy 绕过",
+            "[CodexLocalAccess][legacy] Upstream HTTP client followed global proxy proxy_url={}, API service upstream requests do not apply no_proxy bypass",
             redact_proxy_url_for_log(proxy_url)
         )),
         (UpstreamProxySource::SystemEnv, Some(proxy_url)) => logger::log_info(&format!(
-            "[CodexLocalAccess][legacy] 上游 HTTP 客户端已使用环境代理 proxy_url={}，API 服务上游请求不应用 no_proxy 绕过",
+            "[CodexLocalAccess][legacy] Upstream HTTP client used environment proxy proxy_url={}, API service upstream requests do not apply no_proxy bypass",
             redact_proxy_url_for_log(proxy_url)
         )),
         (UpstreamProxySource::SystemAuto, None) => logger::log_info(
-            "[CodexLocalAccess][legacy] 未配置 API 服务代理、全局代理或环境代理，已回退到 reqwest 系统自动代理配置",
+            "[CodexLocalAccess][legacy] No API service proxy, global proxy, or environment proxy configured, falling back to reqwest system auto-proxy config",
         ),
-        _ => logger::log_warn("[CodexLocalAccess][legacy] 上游 HTTP 客户端代理状态异常"),
+        _ => logger::log_warn("[CodexLocalAccess][legacy] Upstream HTTP client proxy status abnormal"),
     }
 }
 
 fn log_sidecar_proxy_signature(signature: &UpstreamHttpClientSignature) {
     match (signature.proxy_source, signature.proxy_url.as_deref()) {
         (UpstreamProxySource::ApiService, Some(proxy_url)) => logger::log_info(&format!(
-            "[CodexLocalAccess][sidecar] 上游代理已按旧网关规则应用 API 服务代理 proxy_url={}",
+            "[CodexLocalAccess][sidecar] Upstream proxy applied API service proxy per legacy gateway rules proxy_url={}",
             redact_proxy_url_for_log(proxy_url)
         )),
         (UpstreamProxySource::Global, Some(proxy_url)) => logger::log_info(&format!(
-            "[CodexLocalAccess][sidecar] 上游代理已按旧网关规则跟随全局代理 proxy_url={}",
+            "[CodexLocalAccess][sidecar] Upstream proxy followed global proxy per legacy gateway rules proxy_url={}",
             redact_proxy_url_for_log(proxy_url)
         )),
         (UpstreamProxySource::SystemEnv, Some(proxy_url)) => logger::log_info(&format!(
-            "[CodexLocalAccess][sidecar] 上游代理已按旧网关规则使用环境代理 proxy_url={}",
+            "[CodexLocalAccess][sidecar] Upstream proxy used environment proxy per legacy gateway rules proxy_url={}",
             redact_proxy_url_for_log(proxy_url)
         )),
         (UpstreamProxySource::SystemAuto, Some(proxy_url)) => logger::log_info(&format!(
-            "[CodexLocalAccess][sidecar] 上游代理已从系统代理配置解析并写入 sidecar proxy_url={}",
+            "[CodexLocalAccess][sidecar] Upstream proxy resolved from system proxy config and written to sidecar proxy_url={}",
             redact_proxy_url_for_log(proxy_url)
         )),
         (UpstreamProxySource::SystemAuto, None) => logger::log_info(
-            "[CodexLocalAccess][sidecar] 未解析到可写入 sidecar 的系统代理配置，sidecar 将按自身默认网络行为连接上游",
+            "[CodexLocalAccess][sidecar] No system proxy config resolved for sidecar; sidecar will connect upstream using its default network behavior",
         ),
-        _ => logger::log_warn("[CodexLocalAccess][sidecar] 上游代理状态异常"),
+        _ => logger::log_warn("[CodexLocalAccess][sidecar] Upstream proxy status abnormal"),
     }
 }
 

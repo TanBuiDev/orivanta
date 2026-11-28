@@ -256,7 +256,7 @@ async fn maybe_trigger_auth_refresh_check() {
             Ok(()) => {}
             Err(err) => {
                 super::logger::log_warn(&format!(
-                    "[WebReport] AuthRefresh check 刷新失败: service={}, error={}",
+                    "[WebReport] AuthRefresh check refresh failed: service={}, error={}",
                     policy.key, err
                 ));
                 failed_services.push(policy.key);

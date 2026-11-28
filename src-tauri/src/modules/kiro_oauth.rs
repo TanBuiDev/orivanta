@@ -155,7 +155,7 @@ fn load_pending_login_from_disk() -> Option<PendingOAuthState> {
         Ok(None) => None,
         Err(err) => {
             logger::log_warn(&format!(
-                "[Kiro OAuth] 读取持久化登录状态失败，已忽略: {}",
+                "[Kiro OAuth] Failed to read persisted login state (ignored): {}",
                 err
             ));
             let _ = crate::modules::oauth_pending_state::clear(OAUTH_STATE_FILE);
@@ -170,7 +170,7 @@ fn persist_pending_login(state: Option<&PendingOAuthState>) {
         None => crate::modules::oauth_pending_state::clear(OAUTH_STATE_FILE),
     };
     if let Err(err) = result {
-        logger::log_warn(&format!("[Kiro OAuth] 持久化登录状态失败，已忽略: {}", err));
+        logger::log_warn(&format!("[Kiro OAuth] Failed to persist login state (ignored): {}", err));
     }
 }
 
@@ -229,7 +229,7 @@ fn ensure_callback_server_for_state(state: &PendingOAuthState) {
                 .await
                 {
                     logger::log_error(&format!(
-                        "[Kiro OAuth] 回调服务恢复失败: login_id={}, error={}",
+                        "[Kiro OAuth] Failed to restore callback server: login_id={}, error={}",
                         expected_login_id, err
                     ));
                     set_callback_result_for_login(
@@ -240,19 +240,19 @@ fn ensure_callback_server_for_state(state: &PendingOAuthState) {
                 }
             });
             logger::log_info(&format!(
-                "[Kiro OAuth] 已恢复本地回调服务: login_id={}, port={}",
+                "[Kiro OAuth] Restored local callback server: login_id={}, port={}",
                 state.login_id, state.callback_port
             ));
         }
         Err(err) if err.kind() == ErrorKind::AddrInUse => {
             logger::log_info(&format!(
-                "[Kiro OAuth] 本地回调端口已占用，视为监听中: login_id={}, port={}",
+                "[Kiro OAuth] Local callback port already in use, treating as listening: login_id={}, port={}",
                 state.login_id, state.callback_port
             ));
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[Kiro OAuth] 本地回调恢复失败: login_id={}, port={}, error={}",
+                "[Kiro OAuth] Failed to restore local callback: login_id={}, port={}, error={}",
                 state.login_id, state.callback_port, err
             ));
         }
@@ -967,7 +967,7 @@ async fn start_callback_server(
     let started = std::time::Instant::now();
 
     logger::log_info(&format!(
-        "[Kiro OAuth] 本地回调服务启动: login_id={}, port={}",
+        "[Kiro OAuth] Local callback server started: login_id={}, port={}",
         expected_login_id, callback_port
     ));
 
@@ -1100,7 +1100,7 @@ async fn start_callback_server(
             };
 
             logger::log_info(&format!(
-                "[Kiro OAuth] 收到回调: login_id={}, path={}, login_option={}, has_code={}",
+                "[Kiro OAuth] Callback received: login_id={}, path={}, login_option={}, has_code={}",
                 expected_login_id,
                 callback.path,
                 callback.login_option,
@@ -2066,7 +2066,7 @@ pub async fn enrich_payload_with_runtime_usage(
                 return payload;
             }
             logger::log_warn(&format!(
-                "[Kiro Refresh] runtime usage 首次请求失败，准备尝试 refresh token: {}",
+                "[Kiro Refresh] Initial runtime usage request failed, trying refresh token: {}",
                 err
             ));
         }
@@ -2087,7 +2087,7 @@ pub async fn enrich_payload_with_runtime_usage(
         Err(err) => {
             set_payload_status(&mut payload, KIRO_ACCOUNT_STATUS_ERROR, Some(err.clone()));
             logger::log_warn(&format!(
-                "[Kiro Refresh] refresh token 失败，跳过 runtime usage 回填: {}",
+                "[Kiro Refresh] Refresh token failed, skipping runtime usage backfill: {}",
                 err
             ));
             return payload;
@@ -2106,7 +2106,7 @@ pub async fn enrich_payload_with_runtime_usage(
                 set_payload_status(&mut payload, KIRO_ACCOUNT_STATUS_ERROR, Some(err.clone()));
             }
             logger::log_warn(&format!(
-                "[Kiro Refresh] runtime usage 二次请求失败: {}",
+                "[Kiro Refresh] Second runtime usage request failed: {}",
                 err
             ));
         }
@@ -2644,7 +2644,7 @@ pub async fn start_login(
         .await
         {
             logger::log_error(&format!(
-                "[Kiro OAuth] 本地回调服务异常: login_id={}, error={}",
+                "[Kiro OAuth] Local callback server error: login_id={}, error={}",
                 expected_login_id, err
             ));
             set_callback_result_for_login(
@@ -2656,7 +2656,7 @@ pub async fn start_login(
     });
 
     logger::log_info(&format!(
-        "[Kiro OAuth] 登录会话已创建: login_id={}, callback_url={}, expires_in={}s",
+        "[Kiro OAuth] Login session created: login_id={}, callback_url={}, expires_in={}s",
         pending.login_id, pending.callback_url, OAUTH_TIMEOUT_SECONDS
     ));
 
@@ -2985,7 +2985,7 @@ pub fn submit_callback_url(login_id: &str, callback_url: &str) -> Result<(), Str
 
     set_callback_result_for_login(login_id, &expected_state, Ok(callback));
     logger::log_info(&format!(
-        "[Kiro OAuth] 已接收手动回调链接: login_id={}",
+        "[Kiro OAuth] Manual callback URL received: login_id={}",
         login_id
     ));
     Ok(())

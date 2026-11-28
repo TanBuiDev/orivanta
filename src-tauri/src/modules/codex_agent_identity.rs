@@ -426,7 +426,7 @@ async fn ensure_agent_identity_task_with_base_url(
             codex_local_access::sync_sidecar_auth_file_for_account_with_current_task(&current)
         {
             logger::log_warn(&format!(
-                "Agent Identity task 已保存，但同步 API 服务凭据失败: account_id={}, error={}",
+                "Agent Identity task saved, but syncing API service credentials failed: account_id={}, error={}",
                 current.id, error
             ));
         }

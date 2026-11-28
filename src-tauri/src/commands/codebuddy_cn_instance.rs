@@ -73,14 +73,14 @@ fn ensure_codebuddy_cn_state_db_path(user_data_dir: &str) -> Result<PathBuf, Str
             match fs::copy(&default_db, &preferred) {
                 Ok(_) => {
                     modules::logger::log_info(&format!(
-                        "[CodeBuddy CN Inject] 已回退复制默认 state.vscdb: from={}, to={}",
+                        "[CodeBuddy CN Inject] Fallback copied default state.vscdb: from={}, to={}",
                         default_db.to_string_lossy(),
                         preferred.to_string_lossy()
                     ));
                 }
                 Err(err) => {
                     modules::logger::log_warn(&format!(
-                        "[CodeBuddy CN Inject] 复制默认 state.vscdb 失败，改为写入新库: from={}, to={}, error={}",
+                        "[CodeBuddy CN Inject] Failed to copy default state.vscdb, writing new DB instead: from={}, to={}, error={}",
                         default_db.to_string_lossy(),
                         preferred.to_string_lossy(),
                         err
@@ -135,7 +135,7 @@ fn inject_bound_account_for_instance_start_blocking(
     let account = modules::codebuddy_cn_account::load_account(bind_id)
         .ok_or_else(|| format!("绑定账号不存在: {}", bind_id))?;
     modules::logger::log_info(&format!(
-        "[CodeBuddy CN Instance] 实例启动检测到绑定账号，准备注入: bind_account_id={}, email={}, user_data_dir={}",
+        "[CodeBuddy CN Instance] Detected bound account on instance launch, preparing injection: bind_account_id={}, email={}, user_data_dir={}",
         bind_id, account.email, user_data_dir
     ));
 
@@ -164,7 +164,7 @@ fn inject_bound_account_for_instance_start_blocking(
         {
             if source_uid != target_uid {
                 modules::logger::log_info(&format!(
-                    "[CodeBuddy CN Session Transfer] 账号切换前开始合并本地会话: source_uid={}, target_uid={}, user_data_dir={}",
+                    "[CodeBuddy CN Session Transfer] Merging local sessions before account switch: source_uid={}, target_uid={}, user_data_dir={}",
                     source_uid, target_uid, user_data_dir
                 ));
                 modules::codebuddy_session_transfer::transfer_local_sessions(
@@ -175,7 +175,7 @@ fn inject_bound_account_for_instance_start_blocking(
             }
         } else if current_session.is_some() {
             modules::logger::log_warn(
-                "[CodeBuddy CN Session Transfer] 当前登录信息中未找到 UID，已跳过来源会话合并",
+                "[CodeBuddy CN Session Transfer] UID not found in current login info, skipping source session merge",
             );
         }
     }
@@ -208,7 +208,7 @@ fn inject_bound_account_for_instance_start_blocking(
     verify_state_db_injection(&state_db_path, &db_key)?;
 
     modules::logger::log_info(&format!(
-        "CodeBuddy CN 账号注入完成: email={}, db={}",
+        "CodeBuddy CN account injection completed: email={}, db={}",
         account.email,
         state_db_path.to_string_lossy()
     ));
