@@ -64,6 +64,14 @@ test("an active turn on a later page keeps the desktop busy", async () => {
   assert.equal(requests[2].params.cursor, "second-page");
 });
 
+test("terminal systemError threads hold no active turn and do not block progress", async () => {
+  const { state } = await probe({
+    pages: twoPages,
+    states: { first: "systemError", second: "systemError" },
+  });
+  assert.equal(state, "idle");
+});
+
 test("a complete idle response or empty loaded list allows progress", async () => {
   const { state } = await probe({
     pages: twoPages,
@@ -86,4 +94,14 @@ test("an unconfirmed turn, incomplete list, or broken bridge gives no idle signa
   assert.equal((await probe({
     pages: new Map([[null, { data: [], nextCursor: "same" }], ["same", { data: [], nextCursor: "same" }]]),
   })).state, "unknown");
+});
+
+test("a terminal error does not hide an active or unconfirmed thread on another page", async () => {
+  for (const [second, expected] of [["active", "busy"], ["notLoaded", "unknown"], ["idle", "idle"]]) {
+    const { state } = await probe({
+      pages: twoPages,
+      states: { first: "systemError", second },
+    });
+    assert.equal(state, expected, second);
+  }
 });
