@@ -112,9 +112,8 @@ export function AntigravityProxyAccountDialog({ account, onClose }: { account: A
       <div className="modal-body">
         <ModalErrorMessage message={error || (view?.error ? t('codex.proxy.unified.errorStale') : '')} />
         {loading ? <p role="status">{t('common.loading')}</p> : !view ? <button type="button" className="btn btn-secondary" onClick={() => setRevision((value) => value + 1)}>{t('common.retry')}</button>
-          : resources ? <><button type="button" className="btn btn-secondary compact" onClick={() => { setResources(false); setRevision((value) => value + 1); }}>{t('common.back')}</button>
-            <CodexProxyResources onBindingsChanged={async () => { await useAntigravityProxyStore.getState().reload(); }}
-              onAssign={(sourceId, itemId, selected, groupId, next) => { setCatalog(next); setMode('independent'); setDraft({ sourceId, itemId, selections: selected, groupId }); setResources(false); }} /></>
+          : resources ? <CodexProxyResources onBindingsChanged={async () => { await useAntigravityProxyStore.getState().reload(); }}
+              onAssign={(sourceId, itemId, selected, groupId, next) => { setCatalog(next); setMode('independent'); setDraft({ sourceId, itemId, selections: selected, groupId }); setResources(false); }} />
             : <>
               <div className="codex-proxy-account-mode-options" role="radiogroup" aria-label={t('codex.proxy.managerAccounts.mode')}>
                 {(['follow', 'independent'] as const).map((value) => <button type="button" key={value} role="radio" aria-checked={mode === value}
@@ -147,8 +146,11 @@ export function AntigravityProxyAccountDialog({ account, onClose }: { account: A
               <p className="codex-proxy-page-note">{t('antigravity.proxy.hostHint')}</p>
             </>}
       </div>
-      <footer className="modal-footer"><button type="button" className="btn btn-secondary" disabled={busy || pending} onClick={onClose}>{t('common.close')}</button>
-        {!resources && <button type="button" className="btn btn-primary" disabled={!canSave} onClick={() => void submit()}>{busy ? <RefreshCw size={15} className="loading-spinner" /> : <Check size={15} />}{t('common.save')}</button>}</footer>
+      <footer className="modal-footer">
+        {resources && <button type="button" className="btn btn-secondary" disabled={busy || pending} onClick={() => { setResources(false); setRevision((value) => value + 1); }}>{t('common.back')}</button>}
+        <button type="button" className="btn btn-secondary" disabled={busy || pending} onClick={onClose}>{t('common.close')}</button>
+        {!resources && <button type="button" className="btn btn-primary" disabled={!canSave} onClick={() => void submit()}>{busy ? <RefreshCw size={15} className="loading-spinner" /> : <Check size={15} />}{t('common.save')}</button>}
+      </footer>
     </div>
   </div>, document.body);
 }

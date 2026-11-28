@@ -3012,34 +3012,30 @@ export function QuickSettingsPopover({
                         </div>
                       </div>
 
-                      <div className="qs-row qs-row--top">
-                        <div className="qs-row-label">
-                          <span>{t('settings.general.codexAutoSwitchAccountScope', 'Codex 自动切号账号范围')}</span>
-                        </div>
-                        <div className="qs-row-control qs-row-control--fill">
-                          <AutoSwitchAccountScopeSelector
-                            mode={codexAutoSwitchAccountScopeMode}
-                            onModeChange={(mode) => {
-                              // all_accounts ignores selected IDs at runtime; clear
-                              // the list so config does not keep a stale subset.
-                              if (mode === AUTO_SWITCH_SCOPE_ALL_ACCOUNTS) {
-                                saveConfig({
-                                  codex_auto_switch_account_scope_mode: mode,
-                                  codex_auto_switch_selected_account_ids: [],
-                                });
-                                return;
-                              }
-                              saveConfig({ codex_auto_switch_account_scope_mode: mode });
-                            }}
-                            selectedAccountIds={codexAutoSwitchSelectedAccountIds}
-                            onSelectedAccountIdsChange={(ids) =>
-                              saveConfig({ codex_auto_switch_selected_account_ids: ids })
+                      <div className="qs-row">
+                        <AutoSwitchAccountScopeSelector
+                          mode={codexAutoSwitchAccountScopeMode}
+                          onModeChange={(mode) => {
+                            // all_accounts ignores selected IDs at runtime; clear
+                            // the list so config does not keep a stale subset.
+                            if (mode === AUTO_SWITCH_SCOPE_ALL_ACCOUNTS) {
+                              saveConfig({
+                                codex_auto_switch_account_scope_mode: mode,
+                                codex_auto_switch_selected_account_ids: [],
+                              });
+                              return;
                             }
-                            accounts={codexScopeAccounts}
-                            groups={codexScopeGroups}
-                            useDialog
-                          />
-                        </div>
+                            saveConfig({ codex_auto_switch_account_scope_mode: mode });
+                          }}
+                          selectedAccountIds={codexAutoSwitchSelectedAccountIds}
+                          onSelectedAccountIdsChange={(ids) =>
+                            saveConfig({ codex_auto_switch_selected_account_ids: ids })
+                          }
+                          accounts={codexScopeAccounts}
+                          groups={codexScopeGroups}
+                          useDialog
+                          compactLabel={t('settings.general.codexAutoSwitchAccountScope', 'Codex 自动切号账号范围')}
+                        />
                       </div>
 
                       <div className="qs-hint">
@@ -3452,33 +3448,29 @@ export function QuickSettingsPopover({
                       </div>
                     )}
 
-                    <div className="qs-row qs-row--top">
-                      <div className="qs-row-label">
-                        <span>{t('settings.general.autoSwitchAccountScope', '自动切号账号范围')}</span>
-                      </div>
-                      <div className="qs-row-control qs-row-control--fill">
-                        <AutoSwitchAccountScopeSelector
-                          mode={autoSwitchAccountScopeMode}
-                          onModeChange={(mode) => {
-                            if (mode === AUTO_SWITCH_SCOPE_ALL_ACCOUNTS) {
-                              saveConfig({
-                                auto_switch_account_scope_mode: mode,
-                                auto_switch_selected_account_ids: [],
-                              });
-                              return;
-                            }
-                            saveConfig({ auto_switch_account_scope_mode: mode });
-                          }}
-                          selectedAccountIds={autoSwitchSelectedAccountIds}
-                          onSelectedAccountIdsChange={(ids) =>
-                            saveConfig({ auto_switch_selected_account_ids: ids })
+                    <div className="qs-row">
+                      <AutoSwitchAccountScopeSelector
+                        mode={autoSwitchAccountScopeMode}
+                        onModeChange={(mode) => {
+                          if (mode === AUTO_SWITCH_SCOPE_ALL_ACCOUNTS) {
+                            saveConfig({
+                              auto_switch_account_scope_mode: mode,
+                              auto_switch_selected_account_ids: [],
+                            });
+                            return;
                           }
-                          accounts={antigravityScopeAccounts}
-                          groups={antigravityScopeGroups}
-                          typeOptions={antigravityScopeTypeOptions}
-                          useDialog
-                        />
-                      </div>
+                          saveConfig({ auto_switch_account_scope_mode: mode });
+                        }}
+                        selectedAccountIds={autoSwitchSelectedAccountIds}
+                        onSelectedAccountIdsChange={(ids) =>
+                          saveConfig({ auto_switch_selected_account_ids: ids })
+                        }
+                        accounts={antigravityScopeAccounts}
+                        groups={antigravityScopeGroups}
+                        typeOptions={antigravityScopeTypeOptions}
+                        useDialog
+                        compactLabel={t('settings.general.autoSwitchAccountScope', '自动切号账号范围')}
+                      />
                     </div>
                   </div>
                 )}

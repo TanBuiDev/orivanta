@@ -36,6 +36,7 @@ interface AutoSwitchAccountScopeSelectorProps {
   groups: AutoSwitchScopeGroup[];
   typeOptions?: MultiSelectFilterOption[];
   useDialog?: boolean;
+  compactLabel?: ReactNode;
 }
 
 function toggleMultiValue(values: string[], value: string) {
@@ -53,6 +54,7 @@ export function AutoSwitchAccountScopeSelector({
   groups,
   typeOptions,
   useDialog = false,
+  compactLabel,
 }: AutoSwitchAccountScopeSelectorProps) {
   const { t } = useTranslation();
   const selectAllRef = useRef<HTMLInputElement | null>(null);
@@ -378,18 +380,44 @@ export function AutoSwitchAccountScopeSelector({
   );
 
   return (
-    <div className={`settings-account-scope ${useDialog ? 'settings-account-scope--compact' : ''}`}>
+    <div
+      className={`settings-account-scope ${
+        useDialog
+          ? compactLabel
+            ? 'settings-account-scope--labeled'
+            : 'settings-account-scope--compact'
+          : ''
+      }`}
+    >
       {useDialog ? (
-        <div className="settings-account-scope-compact-row">
-          <span className="settings-account-scope-compact-summary">{accountScopeSummaryText}</span>
-          <button
-            type="button"
-            className="btn btn-secondary"
-            onClick={() => setDialogOpen(true)}
-          >
-            {t('settings.general.autoSwitchAccountScopeChoose')}
-          </button>
-        </div>
+        compactLabel ? (
+          <div className="settings-account-scope-compact-labeled">
+            <div className="settings-account-scope-compact-meta">
+              <span className="settings-account-scope-compact-title">{compactLabel}</span>
+              <span className="settings-account-scope-compact-summary">
+                {accountScopeSummaryText}
+              </span>
+            </div>
+            <button
+              type="button"
+              className="btn btn-secondary settings-account-scope-compact-btn"
+              onClick={() => setDialogOpen(true)}
+            >
+              {t('settings.general.autoSwitchAccountScopeChoose')}
+            </button>
+          </div>
+        ) : (
+          <div className="settings-account-scope-compact-row">
+            <span className="settings-account-scope-compact-summary">{accountScopeSummaryText}</span>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => setDialogOpen(true)}
+            >
+              {t('settings.general.autoSwitchAccountScopeChoose')}
+            </button>
+          </div>
+        )
       ) : (
         <>
           <div className="settings-account-scope-mode">

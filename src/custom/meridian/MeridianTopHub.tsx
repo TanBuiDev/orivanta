@@ -2,7 +2,6 @@ import { useRef, type KeyboardEvent } from 'react';
 import {
   FileText,
   Moon,
-  RefreshCw,
   Search,
   SlidersHorizontal,
   Sun,
@@ -28,7 +27,7 @@ interface MeridianTopHubProps {
   onToggleTheme: () => void;
   onOpenLogViewer: () => void;
   onOpenPlatformLayout: () => void;
-  onRefreshActiveView: () => void;
+  onRefreshActiveView?: () => void;
   easterEggClickCount: number;
   onEasterEggTriggerClick: () => void;
   hasBreakoutSession: boolean;
@@ -46,7 +45,6 @@ export function MeridianTopHub({
   onToggleTheme,
   onOpenLogViewer,
   onOpenPlatformLayout,
-  onRefreshActiveView,
   easterEggClickCount: _easterEggClickCount,
   onEasterEggTriggerClick,
   hasBreakoutSession,
@@ -158,16 +156,6 @@ export function MeridianTopHub({
           <Search size={14} aria-hidden="true" />
           <span className="meridian-hub-search-label">{t('common.search')}</span>
           <kbd className="meridian-hub-kbd">Ctrl+K</kbd>
-        </button>
-
-        <button
-          type="button"
-          className="meridian-hub-icon-btn"
-          onClick={onRefreshActiveView}
-          aria-label={t('common.refresh')}
-          title={t('common.refresh')}
-        >
-          <RefreshCw size={16} aria-hidden="true" />
         </button>
 
         <button

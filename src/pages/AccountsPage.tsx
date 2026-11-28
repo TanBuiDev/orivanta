@@ -2833,6 +2833,11 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
             <span className={`tier-badge ${tierBadge.className}`}>
               {tierBadge.label}
             </span>
+            <AntigravityAccountProxyButton
+              account={account}
+              variant="badge"
+              onOpen={(accountId) => setProxyDialogAccountId(accountId)}
+            />
             <AntigravityGcpTosBadge account={account} />
             {isPendingAntigravityAccount(account) && (
               <span className="status-pill warning">{t('codex.pendingAuth.badge', '待授权')}</span>
@@ -2995,11 +3000,6 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
                 <span>{t('common.refresh')}</span>
               </button>
 
-              <AntigravityAccountProxyButton
-                account={account}
-                onOpen={(accountId) => setProxyDialogAccountId(accountId)}
-              />
-
               <ActionMenu
                 className="meridian-card-more-menu"
                 preferredPlacement="top"
@@ -3053,6 +3053,12 @@ export function useAccountsPageController({ onNavigate }: AccountsPageProps) {
                       <CircleAlert size={14} />
                       <span>{t('accounts.actions.viewDetails')}</span>
                     </button>
+                    <AntigravityAccountProxyButton
+                      account={account}
+                      variant="menu-item"
+                      onAfterOpen={close}
+                      onOpen={(accountId) => setProxyDialogAccountId(accountId)}
+                    />
                     <div className="meridian-dropdown-divider" role="separator" />
                     <button
                       type="button"

@@ -738,8 +738,11 @@ function isElementVisible(element: HTMLElement): boolean {
 }
 
 function triggerPageRefreshButton(): boolean {
+  const scope = document.querySelector('.meridian-main-wrapper') ?? document;
   const buttons = Array.from(
-    document.querySelectorAll<HTMLButtonElement>('button.btn.btn-secondary.icon-only:not(:disabled)'),
+    scope.querySelectorAll<HTMLButtonElement>(
+      'button.btn.btn-secondary:not(:disabled), button.meridian-ctx-btn:not(:disabled)',
+    ),
   );
 
   const target = buttons.find((button) => {

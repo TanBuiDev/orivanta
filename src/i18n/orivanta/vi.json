@@ -149,7 +149,16 @@
   "error": {
     "fileCorrupted": {
       "description": "Không thể đọc nội dung tệp {{fileName}} vì tệp bị hỏng.",
+      "filePath": "đường dẫn tệp",
       "openFolderFailed": "Không thể mở thư mục: {{error}}"
+    }
+  },
+  "manual": {
+    "dataPrivacy": {
+      "keywords": {
+        "5": "Nhật ký",
+        "6": "thư mục nhật ký"
+      }
     }
   },
   "sponsors": {
@@ -225,6 +234,7 @@
       "launchHint": "Lưu khi đổi tài khoản và khởi chạy qua Orivanta. Khởi động lại máy khách đang chạy. Hội thoại mới dùng mặc định; chỉnh tốc độ riêng của hội thoại cũ trong máy khách."
     },
     "proxy": {
+      "action": "Proxy",
       "disabledWarning": "Kết nối trực tiếp có thể không truy cập được dịch vụ. Khởi động lại Codex trên máy tính để kết nối trực tiếp mà không cần bộ chuyển tiếp cục bộ của Orivanta. Trước đó, các máy khách dùng bộ chuyển tiếp chỉ thử truy cập trực tiếp cho kết nối mới; kết nối hiện có có thể giữ tuyến cũ.",
       "restoreEntryPortBusy": "Không thể liên kết cổng proxy ban đầu; cổng có thể đang được sử dụng hoặc được hệ thống dành riêng. Giải phóng cổng rồi thử lại, hoặc khởi động lại ứng dụng khách qua Orivanta để cấp điểm vào khả dụng.",
       "restoreEntryNotRunning": "Không tìm thấy ứng dụng máy tính đang chạy sử dụng đầu vào proxy đã ghi thuộc phiên bản Orivanta này."
@@ -280,6 +290,11 @@
   "antigravityTokenUsage": {
     "rebuildConfirm": {
       "message": "Xóa bộ nhớ đệm quét cục bộ của Orivanta và đọc lại toàn bộ dữ liệu phiên Antigravity ở chế độ chỉ đọc. Tiếp tục?"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "hostHint": "Giữ Orivanta đang chạy. Sau khi khởi động lại Orivanta, hãy mở lại ứng dụng khách qua Orivanta để khôi phục cổng proxy."
     }
   },
   "platformLayout": {

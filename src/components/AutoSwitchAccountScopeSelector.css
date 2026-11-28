@@ -10,17 +10,56 @@
   min-width: 0;
 }
 
+.settings-account-scope--labeled {
+  width: 100%;
+  min-width: 0;
+}
+
+.settings-account-scope-compact-labeled {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+}
+
+.settings-account-scope-compact-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.settings-account-scope-compact-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary);
+  line-height: 1.4;
+}
+
+.settings-account-scope-compact-btn {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
 .settings-account-scope-compact-row {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
 }
 
 .settings-account-scope-compact-summary {
   font-size: 12px;
   color: var(--text-secondary);
+  line-height: 1.35;
   white-space: nowrap;
+}
+
+.settings-account-scope-compact-labeled .settings-account-scope-compact-summary {
+  white-space: normal;
 }
 
 .settings-account-scope-mode {

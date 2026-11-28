@@ -832,6 +832,38 @@
   font-weight: 600;
 }
 
+.ag-account-proxy-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  flex-shrink: 0;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--meridian-brand) 38%, transparent);
+  background: var(--meridian-brand-soft);
+  color: var(--meridian-brand);
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
+}
+
+.ag-account-proxy-badge:hover {
+  background: color-mix(in srgb, var(--meridian-brand) 18%, transparent);
+  transform: translateY(-0.5px);
+}
+
+.ag-account-proxy-badge.is-error {
+  border-color: color-mix(in srgb, var(--danger, #ef4444) 45%, transparent);
+  background: color-mix(in srgb, var(--danger, #ef4444) 12%, transparent);
+  color: var(--danger, #ef4444);
+}
+
+.meridian-dropdown-item.is-proxy-bound {
+  color: var(--meridian-brand);
+  font-weight: 600;
+}
+
 .meridian-card-more-menu,
 .meridian-toolbar-more-menu {
   position: relative;
