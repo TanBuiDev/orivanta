@@ -8,6 +8,50 @@ import {
   resolveAntigravityModelPricing,
 } from './antigravityTokenPricing.ts';
 
+test('resolves Gemini 4 and Gemini 3.8 Flash official pricing (intro and post-intro)', () => {
+  const introDate = Date.UTC(2026, 10, 29);
+  const postDec1 = Date.UTC(2026, 11, 2);
+  const postJan1 = Date.UTC(2027, 0, 2);
+
+  const carbonIntro = resolveAntigravityModelPricing('gemini-4-carbon', 'Gemini 4 Carbon (High)', introDate);
+  assert.ok(carbonIntro);
+  assert.equal(carbonIntro.inputPerMillion, 2.0);
+  assert.equal(carbonIntro.outputPerMillion, 10.0);
+  assert.equal(carbonIntro.cacheReadPerMillion, 0.1);
+
+  const carbonStd = resolveAntigravityModelPricing('gemini-4-carbon', 'Gemini 4 Carbon (High)', postDec1);
+  assert.ok(carbonStd);
+  assert.equal(carbonStd.inputPerMillion, 4.0);
+  assert.equal(carbonStd.outputPerMillion, 20.0);
+
+  const argon = resolveAntigravityModelPricing('gemini-4-argon', 'Gemini 4 Argon Trial', introDate);
+  assert.ok(argon);
+  assert.equal(argon.inputPerMillion, 2.0);
+
+  const neon = resolveAntigravityModelPricing('gemini-4-neon', 'Gemini 4 Neon', introDate);
+  assert.ok(neon);
+  assert.equal(neon.inputPerMillion, 3.0);
+  assert.equal(neon.outputPerMillion, 15.0);
+  assert.equal(neon.cacheReadPerMillion, 0.15);
+
+  const hydrogen = resolveAntigravityModelPricing('gemini-4-hydrogen', 'Gemini 4 Hydrogen Tiered (High)', introDate);
+  assert.ok(hydrogen);
+  assert.equal(hydrogen.inputPerMillion, 1.5);
+  assert.equal(hydrogen.outputPerMillion, 7.5);
+  assert.equal(hydrogen.cacheReadPerMillion, 0.075);
+
+  const g38Intro = resolveAntigravityModelPricing('gemini-3.8-flash', 'Gemini 3.8 Flash (High)', introDate);
+  assert.ok(g38Intro);
+  assert.equal(g38Intro.inputPerMillion, 0.75);
+  assert.equal(g38Intro.outputPerMillion, 3.75);
+  assert.equal(g38Intro.cacheReadPerMillion, 0.075);
+
+  const g38Std = resolveAntigravityModelPricing('gemini-3.8-flash', 'Gemini 3.8 Flash (High)', postJan1);
+  assert.ok(g38Std);
+  assert.equal(g38Std.inputPerMillion, 1.5);
+  assert.equal(g38Std.outputPerMillion, 7.5);
+});
+
 test('resolves Gemini 3 Pro/Flash and Claude Sonnet/Opus pricing from id or displayName', () => {
   const g3Pro = resolveAntigravityModelPricing('MODEL_PLACEHOLDER_M7', 'Gemini 3.1 Pro (High)');
   assert.ok(g3Pro);

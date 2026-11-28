@@ -22,11 +22,114 @@ export interface AntigravityCostBreakdown {
 
 interface PricingRule {
   match: (normalized: string) => boolean;
-  pricing: AntigravityModelPricing;
+  pricing: AntigravityModelPricing | ((nowMs: number) => AntigravityModelPricing);
 }
 
+const DEC_1_2026_UTC = Date.UTC(2026, 11, 1);
+const JAN_1_2027_UTC = Date.UTC(2027, 0, 1);
+
 const PRICING_RULES: PricingRule[] = [
+  // Gemini 4 (Google AI Studio official pricing, 95% implicit cache discount)
+  {
+    match: (s) => /gemini[\s._-]*4(?:\.\d+)?[\s._-]*carbon/.test(s),
+    pricing: (nowMs) =>
+      nowMs >= DEC_1_2026_UTC
+        ? {
+            label: 'Gemini 4 Carbon',
+            inputPerMillion: 4.0,
+            outputPerMillion: 20.0,
+            cacheReadPerMillion: 0.2,
+            cacheWritePerMillion: 4.0,
+          }
+        : {
+            label: 'Gemini 4 Carbon (Intro)',
+            inputPerMillion: 2.0,
+            outputPerMillion: 10.0,
+            cacheReadPerMillion: 0.1,
+            cacheWritePerMillion: 2.0,
+          },
+  },
+  {
+    match: (s) => /gemini[\s._-]*4(?:\.\d+)?[\s._-]*argon/.test(s),
+    pricing: (nowMs) =>
+      nowMs >= DEC_1_2026_UTC
+        ? {
+            label: 'Gemini 4 Argon',
+            inputPerMillion: 4.0,
+            outputPerMillion: 20.0,
+            cacheReadPerMillion: 0.2,
+            cacheWritePerMillion: 4.0,
+          }
+        : {
+            label: 'Gemini 4 Argon (Intro)',
+            inputPerMillion: 2.0,
+            outputPerMillion: 10.0,
+            cacheReadPerMillion: 0.1,
+            cacheWritePerMillion: 2.0,
+          },
+  },
+  {
+    match: (s) => /gemini[\s._-]*4(?:\.\d+)?[\s._-]*neon/.test(s),
+    pricing: {
+      label: 'Gemini 4 Neon',
+      inputPerMillion: 3.0,
+      outputPerMillion: 15.0,
+      cacheReadPerMillion: 0.15,
+      cacheWritePerMillion: 3.0,
+    },
+  },
+  {
+    match: (s) => /gemini[\s._-]*4(?:\.\d+)?[\s._-]*hydrogen/.test(s),
+    pricing: {
+      label: 'Gemini 4 Hydrogen',
+      inputPerMillion: 1.5,
+      outputPerMillion: 7.5,
+      cacheReadPerMillion: 0.075,
+      cacheWritePerMillion: 1.5,
+    },
+  },
+  // Gemini 3.8 / 3.6 Flash (Google AI Studio official pricing)
+  {
+    match: (s) => /gemini[\s._-]*3\.[68][\s._-]*flash/.test(s),
+    pricing: (nowMs) =>
+      nowMs >= JAN_1_2027_UTC
+        ? {
+            label: 'Gemini 3.6/3.8 Flash',
+            inputPerMillion: 1.5,
+            outputPerMillion: 7.5,
+            cacheReadPerMillion: 0.15,
+            cacheWritePerMillion: 1.5,
+          }
+        : {
+            label: 'Gemini 3.6/3.8 Flash (Intro)',
+            inputPerMillion: 0.75,
+            outputPerMillion: 3.75,
+            cacheReadPerMillion: 0.075,
+            cacheWritePerMillion: 0.75,
+          },
+  },
+  // Gemini 3.5 Flash-Lite
+  {
+    match: (s) => /gemini[\s._-]*3\.5[\s._-]*flash[\s._-]*lite/.test(s),
+    pricing: {
+      label: 'Gemini 3.5 Flash-Lite',
+      inputPerMillion: 0.3,
+      outputPerMillion: 2.5,
+      cacheReadPerMillion: 0.03,
+      cacheWritePerMillion: 0.3,
+    },
+  },
   // Gemini 3 / 3.1
+  {
+    match: (s) => /gemini[\s._-]*3(?:\.\d+)?[\s._-]*flash[\s._-]*lite/.test(s),
+    pricing: {
+      label: 'Gemini 3 Flash-Lite',
+      inputPerMillion: 0.25,
+      outputPerMillion: 1.5,
+      cacheReadPerMillion: 0.025,
+      cacheWritePerMillion: 0.25,
+    },
+  },
   {
     match: (s) => /gemini[\s._-]*3(?:\.\d+)?[\s._-]*flash/.test(s),
     pricing: {
@@ -215,6 +318,7 @@ const PRICING_RULES: PricingRule[] = [
 export function resolveAntigravityModelPricing(
   modelId: string | null | undefined,
   modelDisplayName?: string | null,
+  nowMs: number = Date.now(),
 ): AntigravityModelPricing | null {
   const candidates = [modelId, modelDisplayName]
     .filter((value): value is string => Boolean(value && value.trim()))
@@ -223,7 +327,9 @@ export function resolveAntigravityModelPricing(
   for (const candidate of candidates) {
     for (const rule of PRICING_RULES) {
       if (rule.match(candidate)) {
-        return rule.pricing;
+        return typeof rule.pricing === 'function'
+          ? rule.pricing(nowMs)
+          : rule.pricing;
       }
     }
   }
