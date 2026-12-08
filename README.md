@@ -4,21 +4,21 @@
 
 Orivanta là bản tùy biến phi thương mại của **Cockpit Tools** do **jlcodes99** và các cộng tác viên phát triển. Dự án giữ lịch sử Git và kiến trúc React, Tauri và Rust của Cockpit Tools. Orivanta có nhận diện riêng, giao diện mặc định tiếng Việt, hồ sơ ứng dụng riêng và quy trình duyệt cập nhật upstream.
 
-## Phát triển
+## Phát triển trên Windows local
+
+Build và kiểm thử chạy trên máy local. GitHub lưu mã nguồn theo yêu cầu và GitHub Actions đang tắt. Commit local trước, chỉ push hoặc tạo Pull Request khi được yêu cầu.
 
 Sử dụng Node.js 22, npm và Rust stable. Tauri cần bộ công cụ biên dịch và thư viện nền tảng tương ứng. [Điều kiện cài đặt Tauri](https://v2.tauri.app/start/prerequisites/)
 
 ```sh
 npm ci
 npm run typecheck
-npm test
+npm test -- src/utils/codexSessionUsageFormat.test.ts
 node scripts/check_locales.cjs
-node --test scripts/custom/*.test.cjs
-npm run build
-npm run tauri:dev
+node --test scripts/custom/orivanta.test.cjs
 ```
 
-`npm run dev` khởi động frontend tại `http://localhost:1470`. Các thao tác cần Tauri sử dụng `npm run tauri:dev`. Xem [kiến trúc](docs/custom/ARCHITECTURE.md) trước khi thử cài đặt song song. Theo dõi bản phát hành tại [GitHub Releases của Orivanta](https://github.com/TanBuiDev/orivanta/releases).
+Chọn lệnh kiểm tra theo phạm vi. `npm run dev` khởi động frontend tại `http://localhost:1470`. Dùng `npm run build` để kiểm tra build frontend khi cần và `npm run tauri:dev` để kiểm thử desktop thực tế. Chrome với IPC giả lập kiểm tra giao diện, CSS và i18n. Xem [kiến trúc](docs/custom/ARCHITECTURE.md) trước khi thử cài đặt song song. Theo dõi bản phát hành tại [GitHub Releases của Orivanta](https://github.com/TanBuiDev/orivanta/releases).
 
 ## Duy trì
 

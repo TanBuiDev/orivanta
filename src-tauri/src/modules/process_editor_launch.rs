@@ -57,7 +57,7 @@ pub fn start_vscode_with_args(
 
         let open_pid = spawn_open_app_with_options(&app_root, &args, true)
             .map_err(|e| format!("启动 VS Code 失败: {}", e))?;
-        crate::modules::logger::log_info("VS Code 启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("VS Code launch command sent (open -n -a)");
         // 轮询获取真实 PID
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
@@ -68,7 +68,7 @@ pub fn start_vscode_with_args(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[VSCode Start] 启动后 6s 内未匹配到实例 PID，回退 open pid={}",
+            "[VSCode Start] No instance PID matched within 6s of launch, falling back to open pid={}",
             open_pid
         ));
         return Ok(open_pid);
@@ -104,7 +104,7 @@ pub fn start_vscode_with_args(
 
         let child =
             spawn_command_with_trace(&mut cmd).map_err(|e| format!("启动 VS Code 失败: {}", e))?;
-        crate::modules::logger::log_info("VS Code 启动命令已发送");
+        crate::modules::logger::log_info("VS Code launch command sent");
         return Ok(child.id());
     }
 
@@ -133,7 +133,7 @@ pub fn start_vscode_with_args(
 
         let pid =
             spawn_detached_unix(&mut cmd).map_err(|e| format!("启动 VS Code 失败: {}", e))?;
-        crate::modules::logger::log_info("VS Code 启动命令已发送");
+        crate::modules::logger::log_info("VS Code launch command sent");
         return Ok(pid);
     }
 
@@ -180,7 +180,7 @@ pub fn start_codebuddy_with_args_with_new_window(
 
         let open_pid = spawn_open_app_with_options(&app_root, &args, true)
             .map_err(|e| format!("启动 CodeBuddy 失败: {}", e))?;
-        crate::modules::logger::log_info("CodeBuddy 启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("CodeBuddy launch command sent (open -n -a)");
         // 轮询获取真实 PID
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
@@ -191,7 +191,7 @@ pub fn start_codebuddy_with_args_with_new_window(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[CodeBuddy Start] 启动后 6s 内未匹配到实例 PID，回退 open pid={}",
+            "[CodeBuddy Start] No instance PID matched within 6s of launch, falling back to open pid={}",
             open_pid
         ));
         return Ok(open_pid);
@@ -232,7 +232,7 @@ pub fn start_codebuddy_with_args_with_new_window(
 
         let child = spawn_command_with_trace(&mut cmd)
             .map_err(|e| format!("启动 CodeBuddy 失败: {}", e))?;
-        crate::modules::logger::log_info("CodeBuddy 启动命令已发送");
+        crate::modules::logger::log_info("CodeBuddy launch command sent");
         return Ok(child.id());
     }
 
@@ -266,7 +266,7 @@ pub fn start_codebuddy_with_args_with_new_window(
 
         let pid =
             spawn_detached_unix(&mut cmd).map_err(|e| format!("启动 CodeBuddy 失败: {}", e))?;
-        crate::modules::logger::log_info("CodeBuddy 启动命令已发送");
+        crate::modules::logger::log_info("CodeBuddy launch command sent");
         return Ok(pid);
     }
 
@@ -306,7 +306,7 @@ pub fn start_codebuddy_default_with_args_with_new_window(
 
         let open_pid = spawn_open_app_with_options(&app_root, &args, true)
             .map_err(|e| format!("启动 CodeBuddy 失败: {}", e))?;
-        crate::modules::logger::log_info("CodeBuddy 默认实例启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("CodeBuddy default instance launch command sent (open -n -a)");
         // 轮询获取真实 PID
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
@@ -317,7 +317,7 @@ pub fn start_codebuddy_default_with_args_with_new_window(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[CodeBuddy Start] 启动后 6s 内未匹配到默认实例 PID，回退 open pid={}",
+            "[CodeBuddy Start] No default instance PID matched within 6s of launch, falling back to open pid={}",
             open_pid
         ));
         return Ok(open_pid);
@@ -351,7 +351,7 @@ pub fn start_codebuddy_default_with_args_with_new_window(
         }
         let child = spawn_command_with_trace(&mut cmd)
             .map_err(|e| format!("启动 CodeBuddy 失败: {}", e))?;
-        crate::modules::logger::log_info("CodeBuddy 默认实例启动命令已发送");
+        crate::modules::logger::log_info("CodeBuddy default instance launch command sent");
         return Ok(child.id());
     }
 
@@ -378,7 +378,7 @@ pub fn start_codebuddy_default_with_args_with_new_window(
         }
         let pid =
             spawn_detached_unix(&mut cmd).map_err(|e| format!("启动 CodeBuddy 失败: {}", e))?;
-        crate::modules::logger::log_info("CodeBuddy 默认实例启动命令已发送");
+        crate::modules::logger::log_info("CodeBuddy default instance launch command sent");
         return Ok(pid);
     }
 
@@ -425,7 +425,7 @@ pub fn start_codebuddy_cn_with_args_with_new_window(
 
         let open_pid = spawn_open_app_with_options(&app_root, &args, true)
             .map_err(|e| format!("启动 CodeBuddy CN 失败: {}", e))?;
-        crate::modules::logger::log_info("CodeBuddy CN 启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("CodeBuddy CN launch command sent (open -n -a)");
         // 轮询获取真实 PID
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
@@ -436,7 +436,7 @@ pub fn start_codebuddy_cn_with_args_with_new_window(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[CodeBuddy CN Start] 启动后 6s 内未匹配到实例 PID，回退 open pid={}",
+            "[CodeBuddy CN Start] No instance PID matched within 6s of launch, falling back to open pid={}",
             open_pid
         ));
         return Ok(open_pid);
@@ -477,7 +477,7 @@ pub fn start_codebuddy_cn_with_args_with_new_window(
 
         let child = spawn_command_with_trace(&mut cmd)
             .map_err(|e| format!("启动 CodeBuddy CN 失败: {}", e))?;
-        crate::modules::logger::log_info("CodeBuddy CN 启动命令已发送");
+        crate::modules::logger::log_info("CodeBuddy CN launch command sent");
         return Ok(child.id());
     }
 
@@ -511,7 +511,7 @@ pub fn start_codebuddy_cn_with_args_with_new_window(
 
         let pid =
             spawn_detached_unix(&mut cmd).map_err(|e| format!("启动 CodeBuddy CN 失败: {}", e))?;
-        crate::modules::logger::log_info("CodeBuddy CN 启动命令已发送");
+        crate::modules::logger::log_info("CodeBuddy CN launch command sent");
         return Ok(pid);
     }
 
@@ -551,7 +551,7 @@ pub fn start_codebuddy_cn_default_with_args_with_new_window(
 
         let open_pid = spawn_open_app_with_options(&app_root, &args, true)
             .map_err(|e| format!("启动 CodeBuddy CN 失败: {}", e))?;
-        crate::modules::logger::log_info("CodeBuddy CN 默认实例启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("CodeBuddy CN default instance launch command sent (open -n -a)");
         // 轮询获取真实 PID
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
@@ -562,7 +562,7 @@ pub fn start_codebuddy_cn_default_with_args_with_new_window(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[CodeBuddy CN Start] 启动后 6s 内未匹配到默认实例 PID，回退 open pid={}",
+            "[CodeBuddy CN Start] No default instance PID matched within 6s of launch, falling back to open pid={}",
             open_pid
         ));
         return Ok(open_pid);
@@ -596,7 +596,7 @@ pub fn start_codebuddy_cn_default_with_args_with_new_window(
         }
         let child = spawn_command_with_trace(&mut cmd)
             .map_err(|e| format!("启动 CodeBuddy CN 失败: {}", e))?;
-        crate::modules::logger::log_info("CodeBuddy CN 默认实例启动命令已发送");
+        crate::modules::logger::log_info("CodeBuddy CN default instance launch command sent");
         return Ok(child.id());
     }
 
@@ -623,7 +623,7 @@ pub fn start_codebuddy_cn_default_with_args_with_new_window(
         }
         let pid =
             spawn_detached_unix(&mut cmd).map_err(|e| format!("启动 CodeBuddy CN 失败: {}", e))?;
-        crate::modules::logger::log_info("CodeBuddy CN 默认实例启动命令已发送");
+        crate::modules::logger::log_info("CodeBuddy CN default instance launch command sent");
         return Ok(pid);
     }
 
@@ -714,7 +714,7 @@ pub fn start_workbuddy_with_args_with_new_window(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[WorkBuddy Start] 启动后 6s 内未匹配到实例 PID，回退 child pid={}",
+            "[WorkBuddy Start] No instance PID matched within 6s of launch, falling back to child pid={}",
             pid
         ));
         return Ok(pid);
@@ -872,7 +872,7 @@ pub fn start_minimax_code_with_args_with_new_window(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[MiniMax Code Start] 启动后 6s 内未匹配到实例 PID，回退 child pid={}",
+            "[MiniMax Code Start] No instance PID matched within 6s after launch, falling back to child pid={}",
             pid
         ));
         return Ok(pid);
@@ -985,7 +985,7 @@ pub fn start_minimax_code_default_with_args_with_new_window(
 
         let open_pid = spawn_open_app_with_options(&app_root, &args, true)
             .map_err(|e| format!("启动 MiniMax Code 失败：{}", e))?;
-        crate::modules::logger::log_info("MiniMax Code 默认实例启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("MiniMax Code default instance launch command sent (open -n -a)");
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
         while probe_started.elapsed() < timeout {
@@ -995,7 +995,7 @@ pub fn start_minimax_code_default_with_args_with_new_window(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[MiniMax Code Start] 启动后 6s 内未匹配到默认实例 PID，回退 open pid={}",
+            "[MiniMax Code Start] No default instance PID matched within 6s after launch, falling back to open pid={}",
             open_pid
         ));
         return Ok(open_pid);
@@ -1029,7 +1029,7 @@ pub fn start_minimax_code_default_with_args_with_new_window(
         }
         let child = spawn_command_with_trace(&mut cmd)
             .map_err(|e| format!("启动 MiniMax Code 失败：{}", e))?;
-        crate::modules::logger::log_info("MiniMax Code 默认实例启动命令已发送");
+        crate::modules::logger::log_info("MiniMax Code default instance launch command sent");
         return Ok(child.id());
     }
 
@@ -1056,7 +1056,7 @@ pub fn start_minimax_code_default_with_args_with_new_window(
         }
         let pid =
             spawn_detached_unix(&mut cmd).map_err(|e| format!("启动 MiniMax Code 失败：{}", e))?;
-        crate::modules::logger::log_info("MiniMax Code 默认实例启动命令已发送");
+        crate::modules::logger::log_info("MiniMax Code default instance launch command sent");
         return Ok(pid);
     }
 
@@ -1092,7 +1092,7 @@ pub fn start_workbuddy_default_with_args_with_new_window(
 
         let open_pid = spawn_open_app_with_options(&app_root, &args, true)
             .map_err(|e| format!("启动 WorkBuddy 失败：{}", e))?;
-        crate::modules::logger::log_info("WorkBuddy 默认实例启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("WorkBuddy default instance launch command sent (open -n -a)");
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
         while probe_started.elapsed() < timeout {
@@ -1102,7 +1102,7 @@ pub fn start_workbuddy_default_with_args_with_new_window(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[WorkBuddy Start] 启动后 6s 内未匹配到默认实例 PID，回退 open pid={}",
+            "[WorkBuddy Start] No default instance PID matched within 6s after launch, falling back to open pid={}",
             open_pid
         ));
         return Ok(open_pid);
@@ -1136,7 +1136,7 @@ pub fn start_workbuddy_default_with_args_with_new_window(
         }
         let child = spawn_command_with_trace(&mut cmd)
             .map_err(|e| format!("启动 WorkBuddy 失败：{}", e))?;
-        crate::modules::logger::log_info("WorkBuddy 默认实例启动命令已发送");
+        crate::modules::logger::log_info("WorkBuddy default instance launch command sent");
         return Ok(child.id());
     }
 
@@ -1163,7 +1163,7 @@ pub fn start_workbuddy_default_with_args_with_new_window(
         }
         let pid =
             spawn_detached_unix(&mut cmd).map_err(|e| format!("启动 WorkBuddy 失败：{}", e))?;
-        crate::modules::logger::log_info("WorkBuddy 默认实例启动命令已发送");
+        crate::modules::logger::log_info("WorkBuddy default instance launch command sent");
         return Ok(pid);
     }
 
@@ -1261,7 +1261,7 @@ pub fn start_qoder_with_args_with_new_window(
         let env_pairs = env.iter().map(|(key, value)| (*key, value.as_str())).collect::<Vec<_>>();
         let open_pid = spawn_open_app_with_options_and_env(&app_root, &args, true, &env_pairs)
             .map_err(|e| format!("QODER_LAUNCH_FAILED: {}", e))?;
-        crate::modules::logger::log_info("Qoder 启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("Qoder launch command sent (open -n -a)");
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
         while probe_started.elapsed() < timeout {
@@ -1271,7 +1271,7 @@ pub fn start_qoder_with_args_with_new_window(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[Qoder Start] 启动后 6s 内未匹配到实例 PID，回退 open pid={}",
+            "[Qoder Start] No instance PID matched within 6s after launch, falling back to open pid={}",
             open_pid
         ));
         return Ok(open_pid);
@@ -1312,7 +1312,7 @@ pub fn start_qoder_with_args_with_new_window(
 
         let child =
             spawn_command_with_trace(&mut cmd).map_err(|e| format!("QODER_LAUNCH_FAILED: {}", e))?;
-        crate::modules::logger::log_info("Qoder 启动命令已发送");
+        crate::modules::logger::log_info("Qoder launch command sent");
         return Ok(child.id());
     }
 
@@ -1345,7 +1345,7 @@ pub fn start_qoder_with_args_with_new_window(
         }
 
         let pid = spawn_detached_unix(&mut cmd).map_err(|e| format!("QODER_LAUNCH_FAILED: {}", e))?;
-        crate::modules::logger::log_info("Qoder 启动命令已发送");
+        crate::modules::logger::log_info("Qoder launch command sent");
         return Ok(pid);
     }
 
@@ -1386,7 +1386,7 @@ pub fn start_qoder_default_with_args_with_new_window(
         let env_pairs = env.iter().map(|(key, value)| (*key, value.as_str())).collect::<Vec<_>>();
         let open_pid = spawn_open_app_with_options_and_env(&app_root, &args, true, &env_pairs)
             .map_err(|e| format!("QODER_LAUNCH_FAILED: {}", e))?;
-        crate::modules::logger::log_info("Qoder 默认实例启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("Qoder default instance launch command sent (open -n -a)");
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
         while probe_started.elapsed() < timeout {
@@ -1396,7 +1396,7 @@ pub fn start_qoder_default_with_args_with_new_window(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[Qoder Start] 启动后 6s 内未匹配到默认实例 PID，回退 open pid={}",
+            "[Qoder Start] No default instance PID matched within 6s after launch, falling back to open pid={}",
             open_pid
         ));
         return Ok(open_pid);
@@ -1430,7 +1430,7 @@ pub fn start_qoder_default_with_args_with_new_window(
         }
         let child =
             spawn_command_with_trace(&mut cmd).map_err(|e| format!("QODER_LAUNCH_FAILED: {}", e))?;
-        crate::modules::logger::log_info("Qoder 默认实例启动命令已发送");
+        crate::modules::logger::log_info("Qoder default instance launch command sent");
         return Ok(child.id());
     }
 
@@ -1456,7 +1456,7 @@ pub fn start_qoder_default_with_args_with_new_window(
             }
         }
         let pid = spawn_detached_unix(&mut cmd).map_err(|e| format!("QODER_LAUNCH_FAILED: {}", e))?;
-        crate::modules::logger::log_info("Qoder 默认实例启动命令已发送");
+        crate::modules::logger::log_info("Qoder default instance launch command sent");
         return Ok(pid);
     }
 
@@ -1499,7 +1499,7 @@ pub fn start_trae_with_args_with_new_window(
 
         let open_pid = spawn_open_app_with_options(&app_root, &args, true)
             .map_err(|e| format!("启动 Trae 失败: {}", e))?;
-        crate::modules::logger::log_info("Trae 启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("Trae launch command sent (open -n -a)");
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
         while probe_started.elapsed() < timeout {
@@ -1509,7 +1509,7 @@ pub fn start_trae_with_args_with_new_window(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[Trae Start] 启动后 6s 内未匹配到实例 PID，回退 open pid={}",
+            "[Trae Start] No instance PID matched within 6s after launch, falling back to open pid={}",
             open_pid
         ));
         return Ok(open_pid);
@@ -1550,7 +1550,7 @@ pub fn start_trae_with_args_with_new_window(
 
         let child =
             spawn_command_with_trace(&mut cmd).map_err(|e| format!("启动 Trae 失败: {}", e))?;
-        crate::modules::logger::log_info("Trae 启动命令已发送");
+        crate::modules::logger::log_info("Trae launch command sent");
         return Ok(child.id());
     }
 
@@ -1583,7 +1583,7 @@ pub fn start_trae_with_args_with_new_window(
         }
 
         let pid = spawn_detached_unix(&mut cmd).map_err(|e| format!("启动 Trae 失败: {}", e))?;
-        crate::modules::logger::log_info("Trae 启动命令已发送");
+        crate::modules::logger::log_info("Trae launch command sent");
         return Ok(pid);
     }
 
@@ -1671,7 +1671,7 @@ pub fn start_trae_platform_with_args_with_new_window(
 
         let child = spawn_command_with_trace(&mut cmd)
             .map_err(|e| format!("启动 {} 失败: {}", platform.display_name(), e))?;
-        crate::modules::logger::log_info(&format!("{} 启动命令已发送", platform.display_name()));
+        crate::modules::logger::log_info(&format!("{} launch command sent", platform.display_name()));
         return Ok(child.id());
     }
 
@@ -1705,7 +1705,7 @@ pub fn start_trae_platform_with_args_with_new_window(
 
         let pid = spawn_detached_unix(&mut cmd)
             .map_err(|e| format!("启动 {} 失败: {}", platform.display_name(), e))?;
-        crate::modules::logger::log_info(&format!("{} 启动命令已发送", platform.display_name()));
+        crate::modules::logger::log_info(&format!("{} launch command sent", platform.display_name()));
         return Ok(pid);
     }
 
@@ -1741,7 +1741,7 @@ pub fn start_trae_default_with_args_with_new_window(
 
         let open_pid = spawn_open_app_with_options(&app_root, &args, false)
             .map_err(|e| format!("启动 Trae 失败: {}", e))?;
-        crate::modules::logger::log_info("Trae 默认实例启动命令已发送（open -a）");
+        crate::modules::logger::log_info("Trae default instance launch command sent (open -a)");
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
         while probe_started.elapsed() < timeout {
@@ -1751,7 +1751,7 @@ pub fn start_trae_default_with_args_with_new_window(
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[Trae Start] 启动后 6s 内未匹配到默认实例 PID，回退 open pid={}",
+            "[Trae Start] No default instance PID matched within 6s after launch, falling back to open pid={}",
             open_pid
         ));
         return Ok(open_pid);
@@ -1785,7 +1785,7 @@ pub fn start_trae_default_with_args_with_new_window(
         }
         let child =
             spawn_command_with_trace(&mut cmd).map_err(|e| format!("启动 Trae 失败: {}", e))?;
-        crate::modules::logger::log_info("Trae 默认实例启动命令已发送");
+        crate::modules::logger::log_info("Trae default instance launch command sent");
         return Ok(child.id());
     }
 
@@ -1811,7 +1811,7 @@ pub fn start_trae_default_with_args_with_new_window(
             }
         }
         let pid = spawn_detached_unix(&mut cmd).map_err(|e| format!("启动 Trae 失败: {}", e))?;
-        crate::modules::logger::log_info("Trae 默认实例启动命令已发送");
+        crate::modules::logger::log_info("Trae default instance launch command sent");
         return Ok(pid);
     }
 
@@ -1881,7 +1881,7 @@ pub fn start_trae_platform_default_with_args_with_new_window(
         let child = spawn_command_with_trace(&mut cmd)
             .map_err(|e| format!("启动 {} 失败: {}", platform.display_name(), e))?;
         crate::modules::logger::log_info(&format!(
-            "{} 默认实例启动命令已发送",
+            "{} default instance launch command sent",
             platform.display_name()
         ));
         return Ok(child.id());
@@ -1911,7 +1911,7 @@ pub fn start_trae_platform_default_with_args_with_new_window(
         let pid = spawn_detached_unix(&mut cmd)
             .map_err(|e| format!("启动 {} 失败: {}", platform.display_name(), e))?;
         crate::modules::logger::log_info(&format!(
-            "{} 默认实例启动命令已发送",
+            "{} default instance launch command sent",
             platform.display_name()
         ));
         return Ok(pid);
@@ -1944,7 +1944,7 @@ pub fn start_vscode_default_with_args(extra_args: &[String]) -> Result<u32, Stri
 
         let open_pid = spawn_open_app_with_options(&app_root, &args, true)
             .map_err(|e| format!("启动 VS Code 失败: {}", e))?;
-        crate::modules::logger::log_info("VS Code 默认实例启动命令已发送（open -n -a）");
+        crate::modules::logger::log_info("VS Code default instance launch command sent (open -n -a)");
         // 轮询获取真实 PID
         let probe_started = Instant::now();
         let timeout = Duration::from_secs(6);
@@ -1955,7 +1955,7 @@ pub fn start_vscode_default_with_args(extra_args: &[String]) -> Result<u32, Stri
             thread::sleep(Duration::from_millis(200));
         }
         crate::modules::logger::log_warn(&format!(
-            "[VSCode Start] 启动后 6s 内未匹配到默认实例 PID，回退 open pid={}",
+            "[VSCode Start] No default instance PID matched within 6s after launch, falling back to open pid={}",
             open_pid
         ));
         return Ok(open_pid);
@@ -1979,7 +1979,7 @@ pub fn start_vscode_default_with_args(extra_args: &[String]) -> Result<u32, Stri
         cmd.args(&args);
         let child =
             spawn_command_with_trace(&mut cmd).map_err(|e| format!("启动 VS Code 失败: {}", e))?;
-        crate::modules::logger::log_info("VS Code 默认实例启动命令已发送");
+        crate::modules::logger::log_info("VS Code default instance launch command sent");
         return Ok(child.id());
     }
 
@@ -1996,7 +1996,7 @@ pub fn start_vscode_default_with_args(extra_args: &[String]) -> Result<u32, Stri
         cmd.args(&args);
         let pid =
             spawn_detached_unix(&mut cmd).map_err(|e| format!("启动 VS Code 失败: {}", e))?;
-        crate::modules::logger::log_info("VS Code 默认实例启动命令已发送");
+        crate::modules::logger::log_info("VS Code default instance launch command sent");
         return Ok(pid);
     }
 

@@ -155,7 +155,7 @@ pub fn open_oauth_window(app: &AppHandle, auth_url: &str, incognito: bool) -> Re
             if is_zcode_callback_url(url) {
                 let callback_url = url.to_string();
                 let app = callback_app.clone();
-                logger::log_info("[ZCode OAuth] 内置授权窗口已拦截 zcode:// 回调");
+                logger::log_info("[ZCode OAuth] Built-in auth window intercepted zcode:// callback");
                 tauri::async_runtime::spawn(async move {
                     handle_deep_link(&callback_url).await;
                     if let Some(window) = app.get_webview_window(ZCODE_OAUTH_WINDOW_LABEL) {
@@ -168,7 +168,7 @@ pub fn open_oauth_window(app: &AppHandle, auth_url: &str, incognito: bool) -> Re
             let allowed = matches!(url.scheme(), "https" | "about");
             if !allowed {
                 logger::log_warn(&format!(
-                    "[ZCode OAuth] 已阻止授权窗口导航到非 HTTPS 地址: scheme={}",
+                    "[ZCode OAuth] Blocked auth window navigation to non-HTTPS URL: scheme={}",
                     url.scheme()
                 ));
             }
@@ -178,7 +178,7 @@ pub fn open_oauth_window(app: &AppHandle, auth_url: &str, incognito: bool) -> Re
         .map_err(|error| format!("创建 ZCode OAuth 授权窗口失败: {}", error))?;
 
     logger::log_info(&format!(
-        "[ZCode OAuth] 已打开内置授权窗口: provider={}, incognito={}",
+        "[ZCode OAuth] Opened built-in auth window: provider={}, incognito={}",
         pending.provider, incognito
     ));
 
@@ -214,7 +214,7 @@ pub fn start_oauth_login(provider: &str) -> Result<ZcodeOAuthStartResponse, Stri
         .lock()
         .map_err(|_| "获取 ZCode OAuth 状态锁失败".to_string())? = Some(pending);
     logger::log_info(&format!(
-        "[ZCode OAuth] 登录会话已创建: login_id={}, provider={}",
+        "[ZCode OAuth] Login session created: login_id={}, provider={}",
         login_id, provider
     ));
     Ok(ZcodeOAuthStartResponse {
@@ -544,11 +544,11 @@ pub async fn submit_callback_url(login_id: &str, callback_url: &str) -> Result<(
     let result = exchange_callback(&pending, &code).await;
     match &result {
         Ok(_) => logger::log_info(&format!(
-            "[ZCode OAuth] Token 交换及账号保存成功: provider={}",
+            "[ZCode OAuth] Token exchange and account save succeeded: provider={}",
             pending.provider
         )),
         Err(error) => logger::log_error(&format!(
-            "[ZCode OAuth] Token 交换或账号保存失败: provider={}, error={}",
+            "[ZCode OAuth] Token exchange or account save failed: provider={}, error={}",
             pending.provider, error
         )),
     }
@@ -585,7 +585,7 @@ pub async fn handle_deep_link(callback_url: &str) -> bool {
         Err(_) => None,
     };
     let Some(pending) = pending else {
-        logger::log_warn("[ZCode OAuth] 收到回调，但没有进行中的登录会话");
+        logger::log_warn("[ZCode OAuth] Callback received, but no login session in progress");
         return true;
     };
     if let Err(error) = submit_callback_url(&pending.login_id, callback_url).await {
@@ -597,7 +597,7 @@ pub async fn handle_deep_link(callback_url: &str) -> bool {
                 current.error = Some(error.clone());
             }
         }
-        logger::log_error(&format!("[ZCode OAuth] 处理回调失败: {}", error));
+        logger::log_error(&format!("[ZCode OAuth] Failed to handle callback: {}", error));
     }
     true
 }

@@ -97,13 +97,20 @@ fn active_pending_state() -> Option<PendingOAuthState> {
     guard.clone()
 }
 
-fn html_success() -> &'static str {
-    "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\r\n\
-<html><body style='font-family:sans-serif;background:#0f172a;color:#e2e8f0;padding:32px;text-align:center;'>\
-<h2 style='color:#22c55e;'>Zed 登录已完成</h2>\
-<p>可以关闭此窗口并返回 Cockpit Tools。</p>\
-<script>setTimeout(function(){ window.close(); }, 1200);</script>\
-</body></html>"
+fn html_success() -> String {
+    let locale = crate::modules::config::get_user_config().language;
+    let body = crate::modules::i18n::render_oauth_callback_html(
+        &locale,
+        true,
+        Some("Zed"),
+        None,
+        None,
+        Some(1200),
+    );
+    format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\r\n{}",
+        body
+    )
 }
 
 fn decode_url_safe_base64(value: &str) -> Result<Vec<u8>, String> {
@@ -300,7 +307,7 @@ fn handle_callback_stream(
 
     let access_token = decrypt_access_token(private_key_der_b64, &encrypted_token)?;
     update_completed_credentials(login_id, user_id, access_token)?;
-    write_response(&mut stream, html_success());
+    write_response(&mut stream, &html_success());
     Ok(())
 }
 
@@ -308,7 +315,7 @@ fn spawn_listener(listener: TcpListener, login_id: String, port: u16, private_ke
     thread::spawn(move || {
         if let Err(err) = listener.set_nonblocking(true) {
             logger::log_warn(&format!(
-                "[Zed OAuth] 设置本地监听为 nonblocking 失败: login_id={}, err={}",
+                "[Zed OAuth] Failed to set local listener to nonblocking: login_id={}, err={}",
                 login_id, err
             ));
             return;
@@ -332,11 +339,11 @@ fn spawn_listener(listener: TcpListener, login_id: String, port: u16, private_ke
                 Ok((stream, _addr)) => {
                     match handle_callback_stream(stream, &login_id, port, &private_key_der_b64) {
                         Ok(()) => logger::log_info(&format!(
-                            "[Zed OAuth] 已接收浏览器回调: login_id={}",
+                            "[Zed OAuth] Received browser callback: login_id={}",
                             login_id
                         )),
                         Err(err) => logger::log_warn(&format!(
-                            "[Zed OAuth] 处理浏览器回调失败: login_id={}, err={}",
+                            "[Zed OAuth] Failed to handle browser callback: login_id={}, err={}",
                             login_id, err
                         )),
                     }
@@ -347,7 +354,7 @@ fn spawn_listener(listener: TcpListener, login_id: String, port: u16, private_ke
                 }
                 Err(err) => {
                     logger::log_warn(&format!(
-                        "[Zed OAuth] 本地监听 accept 失败: login_id={}, err={}",
+                        "[Zed OAuth] Local listener accept failed: login_id={}, err={}",
                         login_id, err
                     ));
                     break;
@@ -402,7 +409,7 @@ pub async fn start_login() -> Result<ZedOAuthStartResponse, String> {
     );
 
     logger::log_info(&format!(
-        "[Zed OAuth] 登录已启动: login_id={}, port={}",
+        "[Zed OAuth] Login started: login_id={}, port={}",
         state.login_id, state.port
     ));
     Ok(pending_state_to_response(&state))
@@ -469,7 +476,7 @@ pub fn cancel_login(login_id: Option<&str>) -> Result<(), String> {
 
     replace_pending_state(None)?;
     logger::log_info(&format!(
-        "[Zed OAuth] 登录已取消: login_id={}",
+        "[Zed OAuth] Login cancelled: login_id={}",
         state.login_id
     ));
     Ok(())
@@ -521,7 +528,7 @@ pub fn submit_callback_url(login_id: &str, callback_url: &str) -> Result<(), Str
     let access_token = decrypt_access_token(&state.private_key_der_b64, &encrypted_token)?;
     update_completed_credentials(login_id, user_id, access_token)?;
     logger::log_info(&format!(
-        "[Zed OAuth] 已接收手动回调链接: login_id={}",
+        "[Zed OAuth] Received manual callback URL: login_id={}",
         login_id
     ));
     Ok(())
@@ -531,7 +538,7 @@ pub fn restore_pending_oauth_listener() {
     let restored = match load_pending_state_from_disk() {
         Ok(state) => state,
         Err(err) => {
-            logger::log_warn(&format!("[Zed OAuth] 恢复 pending 状态失败: {}", err));
+            logger::log_warn(&format!("[Zed OAuth] Failed to restore pending state: {}", err));
             return;
         }
     };
@@ -545,13 +552,13 @@ pub fn restore_pending_oauth_listener() {
     }
 
     if let Err(err) = replace_pending_state(Some(state.clone())) {
-        logger::log_warn(&format!("[Zed OAuth] 恢复内存状态失败: {}", err));
+        logger::log_warn(&format!("[Zed OAuth] Failed to restore in-memory state: {}", err));
         return;
     }
 
     if state.completed_user_id.is_some() && state.completed_access_token.is_some() {
         logger::log_info(&format!(
-            "[Zed OAuth] 已恢复已完成但未消费的登录状态: login_id={}",
+            "[Zed OAuth] Restored completed but unconsumed login state: login_id={}",
             state.login_id
         ));
         return;
@@ -566,13 +573,13 @@ pub fn restore_pending_oauth_listener() {
                 state.private_key_der_b64.clone(),
             );
             logger::log_info(&format!(
-                "[Zed OAuth] 已恢复本地监听: login_id={}, port={}",
+                "[Zed OAuth] Restored local listener: login_id={}, port={}",
                 state.login_id, state.port
             ));
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[Zed OAuth] 恢复本地监听失败: login_id={}, port={}, err={}",
+                "[Zed OAuth] Failed to restore local listener: login_id={}, port={}, err={}",
                 state.login_id, state.port, err
             ));
         }

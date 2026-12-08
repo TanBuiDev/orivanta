@@ -111,28 +111,32 @@ function buildDefaultExpandedGroups(_groups: SessionGroup[]): string[] {
   return [];
 }
 
-function formatRelativeTime(value: number | null | undefined, isZh: boolean): string {
-  if (!value) return isZh ? '时间未知' : 'Unknown';
+function formatRelativeTime(value: number | null | undefined, lang: string, unknownLabel: string): string {
+  if (!value) return unknownLabel;
   const diffSeconds = Math.max(0, Math.floor(Date.now() / 1000) - value);
   const minute = 60;
   const hour = 60 * minute;
   const day = 24 * hour;
   const week = 7 * day;
 
-  if (diffSeconds < hour) {
-    const minutes = Math.max(1, Math.floor(diffSeconds / minute));
-    return isZh ? `${minutes} 分钟` : `${minutes}m`;
+  try {
+    const rtf = new Intl.RelativeTimeFormat(lang || 'en', { numeric: 'auto', style: 'narrow' });
+    if (diffSeconds < hour) {
+      return rtf.format(-Math.max(1, Math.floor(diffSeconds / minute)), 'minute');
+    }
+    if (diffSeconds < day) {
+      return rtf.format(-Math.floor(diffSeconds / hour), 'hour');
+    }
+    if (diffSeconds < week) {
+      return rtf.format(-Math.floor(diffSeconds / day), 'day');
+    }
+    return rtf.format(-Math.floor(diffSeconds / week), 'week');
+  } catch {
+    if (diffSeconds < hour) return `${Math.max(1, Math.floor(diffSeconds / minute))}m`;
+    if (diffSeconds < day) return `${Math.floor(diffSeconds / hour)}h`;
+    if (diffSeconds < week) return `${Math.floor(diffSeconds / day)}d`;
+    return `${Math.floor(diffSeconds / week)}w`;
   }
-  if (diffSeconds < day) {
-    const hours = Math.floor(diffSeconds / hour);
-    return isZh ? `${hours} 小时` : `${hours}h`;
-  }
-  if (diffSeconds < week) {
-    const days = Math.floor(diffSeconds / day);
-    return isZh ? `${days} 天` : `${days}d`;
-  }
-  const weeks = Math.floor(diffSeconds / week);
-  return isZh ? `${weeks} 周` : `${weeks}w`;
 }
 
 function resolveGroupLabel(cwd: string, projectName?: string | null): string {
@@ -352,7 +356,9 @@ export function CodexSessionManager() {
   const copyResetTimerRef = useRef<number | null>(null);
   const tokenStatsVersionRef = useRef(0);
   const transferTaskIdRef = useRef<string | null>(null);
-  const isZh = i18n.resolvedLanguage?.toLowerCase().startsWith('zh') ?? true;
+  const currentLang = i18n.resolvedLanguage || i18n.language || 'vi';
+  const unknownTimeLabel = t('common.unknown', 'Unknown');
+  const isZh = currentLang.toLowerCase().startsWith('zh');
 
   const visibleSessions = useMemo(
     () => filterCodexSessionsByKind(sessions, sessionKindFilter),
@@ -1934,7 +1940,7 @@ export function CodexSessionManager() {
                     </button>
                   </div>
                   <span className="codex-session-folder__time">
-                    {formatRelativeTime(group.latestUpdatedAt, isZh)}
+                    {formatRelativeTime(group.latestUpdatedAt, currentLang, unknownTimeLabel)}
                   </span>
                 </div>
                 {isExpanded ? (
@@ -2005,7 +2011,7 @@ export function CodexSessionManager() {
                               </span>
                             ) : null}
                             <span className="codex-session-row__time">
-                              {formatRelativeTime(session.updatedAt, isZh)}
+                              {formatRelativeTime(session.updatedAt, currentLang, unknownTimeLabel)}
                             </span>
                           </div>
                         </div>
@@ -2320,7 +2326,7 @@ export function CodexSessionManager() {
                                 <div className="codex-session-export-row__right">
                                   <span className="codex-session-import-row__size">{formatBytes(item.sizeBytes)}</span>
                                   <span className="codex-session-row__time">
-                                    {formatRelativeTime(item.updatedAt, isZh)}
+                                    {formatRelativeTime(item.updatedAt, currentLang, unknownTimeLabel)}
                                   </span>
                                   <button
                                     className="btn btn-secondary codex-session-export-row__remove"
@@ -2739,7 +2745,7 @@ export function CodexSessionManager() {
                         </div>
                         <div className="codex-session-restore-row__side">
                           <span className="codex-session-row__time">
-                            {formatRelativeTime(session.deletedAt, isZh)}
+                            {formatRelativeTime(session.deletedAt, currentLang, unknownTimeLabel)}
                           </span>
                           <button
                             className="btn btn-danger codex-session-restore-row__delete"

@@ -16,6 +16,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Database,
+  DollarSign,
   FolderOpen,
   GitBranch,
   MessageSquare,
@@ -57,6 +58,12 @@ import {
   formatSessionUsageCount,
   formatSessionUsageTokensShort,
 } from '../utils/codexSessionUsageFormat';
+import {
+  estimateModelRowCostUsd,
+  estimateModelsTotalCostUsd,
+  formatAntigravityUsdCost,
+  formatPricingTooltip,
+} from '../utils/antigravityTokenPricing';
 
 function TokenAmount({
   value,
@@ -118,6 +125,7 @@ export function AntigravityTokenUsagePage({
   const [kindFilter, setKindFilter] = useState<string>('');
   const [modelFilter, setModelFilter] = useState<string>('');
   const [workspaceFilter, setWorkspaceFilter] = useState<string>('');
+  const [activeTableTab, setActiveTableTab] = useState<'model' | 'workspace' | 'kind' | 'conversations'>('model');
   const [searchInput, setSearchInput] = useState<string>('');
   const [debouncedSearch, setDebouncedSearch] = useState<string>('');
   const [sortField, setSortField] =
@@ -512,7 +520,7 @@ export function AntigravityTokenUsagePage({
           {onNavigate ? (
             <button
               type="button"
-              className="btn btn-secondary btn-sm"
+              className="btn btn-secondary btn-sm ag-token-usage__back-btn"
               onClick={() => onNavigate('overview')}
             >
               {t('antigravityTokenUsage.actions.backToAccounts', 'Back to Accounts')}
@@ -520,63 +528,28 @@ export function AntigravityTokenUsagePage({
           ) : null}
         </div>
 
-        {settings ? (
-          <div className="ag-token-usage__dir-bar">
-            <span className="ag-token-usage__dir-path">
-              <FolderOpen size={14} />
-              <span>
-                {t('antigravityTokenUsage.dataDir.label', 'Data Dir:')}
-              </span>
-              <code title={settings.effectiveDataDir}>
-                {settings.effectiveDataDir}
-              </code>
-              {settings.isCustomDataDir ? (
-                <span className="ag-token-usage__custom-pill">
-                  {t('antigravityTokenUsage.dataDir.customBadge', 'Custom')}
-                </span>
-              ) : null}
-            </span>
-            <button
-              type="button"
-              className="btn btn-secondary btn-sm"
-              onClick={() => void handleChooseDataDir()}
-              disabled={syncing}
-            >
-              {t('antigravityTokenUsage.dataDir.choose', 'Change Folder')}
-            </button>
-            {settings.isCustomDataDir ? (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={() => void handleResetDataDir()}
-                disabled={syncing}
-              >
-                {t('antigravityTokenUsage.dataDir.reset', 'Reset Default')}
-              </button>
-            ) : null}
-          </div>
-        ) : null}
-
         <div className="ag-token-usage__toolbar">
-          <label className="ag-token-usage__field">
+          <div className="ag-token-usage__field meridian-range-pills-field">
             <span>
               {t('antigravityTokenUsage.range.label', 'Time Range')}
             </span>
-            <SingleSelectDropdown
-              value={range}
-              options={rangeOptions}
-              onChange={(val) => {
-                setPage(1);
-                setRange(normalizeAntigravityUsageRange(val));
-              }}
-              ariaLabel={t(
-                'antigravityTokenUsage.range.label',
-                'Time Range',
-              )}
-              menuWidth={150}
-              menuMaxHeight={240}
-            />
-          </label>
+            <div className="meridian-view-segmented" role="group" aria-label={t('antigravityTokenUsage.range.label', 'Time Range')}>
+              {rangeOptions.map((opt) => (
+                <button
+                  key={opt.value}
+                  type="button"
+                  className={`meridian-seg-btn${range === opt.value ? ' is-active' : ''}`}
+                  aria-pressed={range === opt.value}
+                  onClick={() => {
+                    setPage(1);
+                    setRange(normalizeAntigravityUsageRange(opt.value));
+                  }}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
+          </div>
 
           <label className="ag-token-usage__field">
             <span>
@@ -690,50 +663,151 @@ export function AntigravityTokenUsagePage({
           </div>
         </div>
 
-        <div className="ag-token-usage__status" role="status">
-          <span className="ag-token-usage__status-item">
-            {syncing
-              ? t(
-                  'antigravityTokenUsage.status.scanning',
-                  'Scanning Antigravity session databases…',
-                )
-              : summary
-                ? t('antigravityTokenUsage.status.ready', {
-                    dbFiles: summary.scan.totalDbFiles,
-                    sessions: kpi?.totalConversations ?? 0,
-                    turns: kpi?.totalTurns ?? 0,
-                    defaultValue: 'Scanned {{dbFiles}} DB files · {{sessions}} sessions · {{turns}} turns',
-                  })
-                : t('antigravityTokenUsage.status.idle', 'Not scanned yet')}
-          </span>
-          {summary ? (
-            <>
-              <span className="ag-token-usage__status-item">
-                {t('antigravityTokenUsage.status.cacheStats', {
-                  hits: summary.scan.cacheHits,
-                  misses: summary.scan.cacheMisses,
-                  durationMs: summary.scan.scanDurationMs,
-                  defaultValue: 'Cache {{hits}} hit / {{misses}} new ({{durationMs}} ms)',
-                })}
-              </span>
-              <span className="ag-token-usage__status-item">
+        {(kindFilter || modelFilter || workspaceFilter) ? (
+          <div className="meridian-usage-active-filters">
+            <span className="meridian-usage-active-filters-label">
+              {t('antigravityTokenUsage.tables.activeFilters', 'Active filters')}:
+            </span>
+            {kindFilter ? (
+              <button
+                type="button"
+                className="meridian-filter-chip is-active"
+                onClick={() => {
+                  setPage(1);
+                  setKindFilter('');
+                }}
+              >
+                {kindFilter} ×
+              </button>
+            ) : null}
+            {modelFilter ? (
+              <button
+                type="button"
+                className="meridian-filter-chip is-active"
+                onClick={() => {
+                  setPage(1);
+                  setModelFilter('');
+                }}
+              >
+                {modelFilter} ×
+              </button>
+            ) : null}
+            {workspaceFilter ? (
+              <button
+                type="button"
+                className="meridian-filter-chip is-active"
+                onClick={() => {
+                  setPage(1);
+                  setWorkspaceFilter('');
+                }}
+              >
+                {workspaceFilter} ×
+              </button>
+            ) : null}
+            <button
+              type="button"
+              className="btn btn-secondary btn-sm"
+              onClick={() => {
+                setPage(1);
+                setKindFilter('');
+                setModelFilter('');
+                setWorkspaceFilter('');
+              }}
+            >
+              {t('antigravityTokenUsage.tables.clearFilters', 'Clear filters')}
+            </button>
+          </div>
+        ) : null}
+
+        <details className="meridian-usage-source-details">
+          <summary className="meridian-usage-source-summary">
+            <span>{t('antigravityTokenUsage.tables.sourceDetails', 'Data Source & Scan Details')}</span>
+            {summary ? (
+              <span className="meridian-usage-source-meta">
                 {t('antigravityTokenUsage.status.scannedAt', {
                   time: formatDateTimeShort(summary.scan.scannedAt, lang),
                   defaultValue: 'Synced {{time}}',
                 })}
               </span>
-            </>
+            ) : null}
+          </summary>
+
+          {settings ? (
+            <div className="ag-token-usage__dir-bar">
+              <span className="ag-token-usage__dir-path">
+                <FolderOpen size={14} />
+                <span>
+                  {t('antigravityTokenUsage.dataDir.label', 'Data Dir:')}
+                </span>
+                <code title={settings.effectiveDataDir}>
+                  {settings.effectiveDataDir}
+                </code>
+                {settings.isCustomDataDir ? (
+                  <span className="ag-token-usage__custom-pill">
+                    {t('antigravityTokenUsage.dataDir.customBadge', 'Custom')}
+                  </span>
+                ) : null}
+              </span>
+              <button
+                type="button"
+                className="btn btn-secondary btn-sm"
+                onClick={() => void handleChooseDataDir()}
+                disabled={syncing}
+              >
+                {t('antigravityTokenUsage.dataDir.choose', 'Change Folder')}
+              </button>
+              {settings.isCustomDataDir ? (
+                <button
+                  type="button"
+                  className="btn btn-secondary btn-sm"
+                  onClick={() => void handleResetDataDir()}
+                  disabled={syncing}
+                >
+                  {t('antigravityTokenUsage.dataDir.reset', 'Reset Default')}
+                </button>
+              ) : null}
+            </div>
           ) : null}
-        </div>
+
+          <div className="ag-token-usage__status" role="status">
+            <span className="ag-token-usage__status-item">
+              {syncing
+                ? t(
+                    'antigravityTokenUsage.status.scanning',
+                    'Scanning Antigravity session databases…',
+                  )
+                : summary
+                  ? t('antigravityTokenUsage.status.ready', {
+                      dbFiles: summary.scan.totalDbFiles,
+                      sessions: kpi?.totalConversations ?? 0,
+                      turns: kpi?.totalTurns ?? 0,
+                      defaultValue: 'Scanned {{dbFiles}} DB files · {{sessions}} sessions · {{turns}} turns',
+                    })
+                  : t('antigravityTokenUsage.status.idle', 'Not scanned yet')}
+            </span>
+            {summary ? (
+              <>
+                <span className="ag-token-usage__status-item">
+                  {t('antigravityTokenUsage.status.cacheStats', {
+                    hits: summary.scan.cacheHits,
+                    misses: summary.scan.cacheMisses,
+                    durationMs: summary.scan.scanDurationMs,
+                    defaultValue: 'Cache {{hits}} hit / {{misses}} new ({{durationMs}} ms)',
+                  })}
+                </span>
+              </>
+            ) : null}
+          </div>
+
+          <p className="ag-token-usage__hint">
+            {t(
+              'antigravityTokenUsage.hint',
+              'Read-only scan of SQLite steps/gen_metadata (WAL-aware), RPC cache, and transcript JSONL. Output tokens exclude Thinking tokens (zero double-counting); estimated tokens (if any) are kept separate from exact API totals.',
+            )}
+          </p>
+        </details>
 
         {error ? <div className="ag-token-usage__error">{error}</div> : null}
-
-        <p className="ag-token-usage__hint">
-          {t(
-            'antigravityTokenUsage.hint',
-            'Read-only scan of SQLite steps/gen_metadata (WAL-aware), RPC cache, and transcript JSONL. Output tokens exclude Thinking tokens (zero double-counting); estimated tokens (if any) are kept separate from exact API totals.',
-          )}
-        </p>
 
         {loading && !bundle ? (
           <div className="ag-token-usage__empty">
@@ -822,6 +896,32 @@ export function AntigravityTokenUsagePage({
                       1,
                     )}
                   </strong>
+
+                  {(() => {
+                    const costSummary = estimateModelsTotalCostUsd(summary?.byModel ?? []);
+                    const hasModels = (summary?.byModel?.length ?? 0) > 0;
+                    const display = !hasModels
+                      ? '$0.00'
+                      : costSummary.pricedCount > 0
+                        ? formatAntigravityUsdCost(costSummary.totalUsd)
+                        : '—';
+                    const tooltip =
+                      costSummary.unpricedCount > 0
+                        ? `${t('antigravityTokenUsage.cost.tooltip', 'Estimated API value based on standard per-model list prices (input, output + thinking, cache)')} · ${t('antigravityTokenUsage.cost.unpricedModels', { models: costSummary.unpricedModels.join(', '), defaultValue: 'Unpriced: {{models}}' })}`
+                        : t(
+                            'antigravityTokenUsage.cost.tooltip',
+                            'Estimated API value based on standard per-model list prices (input, output + thinking, cache)',
+                          );
+                    return (
+                      <>
+                        <span title={tooltip}>
+                          <DollarSign size={13} />
+                          {t('antigravityTokenUsage.cost.label', 'Est. Cost (API)')}
+                        </span>
+                        <strong title={tooltip}>{display}</strong>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
 
@@ -902,6 +1002,27 @@ export function AntigravityTokenUsagePage({
                 </article>
               </div>
 
+              {(exact?.totalTokens ?? 0) > 0 ? (
+                <div className="meridian-token-stacked-bar" aria-hidden="true">
+                  <div
+                    className="meridian-token-seg is-input"
+                    style={{ width: `${((exact?.inputTokens ?? 0) / Math.max(1, exact?.totalTokens ?? 1)) * 100}%` }}
+                  />
+                  <div
+                    className="meridian-token-seg is-thinking"
+                    style={{ width: `${((exact?.thinkingTokens ?? 0) / Math.max(1, exact?.totalTokens ?? 1)) * 100}%` }}
+                  />
+                  <div
+                    className="meridian-token-seg is-output"
+                    style={{ width: `${((exact?.outputTokens ?? 0) / Math.max(1, exact?.totalTokens ?? 1)) * 100}%` }}
+                  />
+                  <div
+                    className="meridian-token-seg is-cache"
+                    style={{ width: `${(cacheTotal / Math.max(1, exact?.totalTokens ?? 1)) * 100}%` }}
+                  />
+                </div>
+              ) : null}
+
               {(estimated?.totalTokens ?? 0) > 0 ? (
                 <div className="ag-token-usage__estimated-banner">
                   <span>
@@ -925,7 +1046,50 @@ export function AntigravityTokenUsagePage({
 
             <AntigravityUsageTrend series={summary?.timeSeries ?? []} />
 
-            <div className="ag-token-usage__grids">
+            <div className="meridian-usage-table-tabs">
+              <div className="meridian-view-segmented" role="tablist">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTableTab === 'model'}
+                  className={`meridian-seg-btn${activeTableTab === 'model' ? ' is-active' : ''}`}
+                  onClick={() => setActiveTableTab('model')}
+                >
+                  {t('antigravityTokenUsage.tables.byModel', 'By Model')}
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTableTab === 'workspace'}
+                  className={`meridian-seg-btn${activeTableTab === 'workspace' ? ' is-active' : ''}`}
+                  onClick={() => setActiveTableTab('workspace')}
+                >
+                  {t('antigravityTokenUsage.tables.byWorkspace', 'By Workspace')}
+                </button>
+                {(summary?.byKind ?? []).length > 0 ? (
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={activeTableTab === 'kind'}
+                    className={`meridian-seg-btn${activeTableTab === 'kind' ? ' is-active' : ''}`}
+                    onClick={() => setActiveTableTab('kind')}
+                  >
+                    {t('antigravityTokenUsage.tables.byKind', 'By Session Type')}
+                  </button>
+                ) : null}
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={activeTableTab === 'conversations'}
+                  className={`meridian-seg-btn${activeTableTab === 'conversations' ? ' is-active' : ''}`}
+                  onClick={() => setActiveTableTab('conversations')}
+                >
+                  {t('antigravityTokenUsage.tables.conversations', 'Conversation Sessions')} ({formatSessionUsageCount(conversations?.totalItems ?? 0)})
+                </button>
+              </div>
+            </div>
+
+            {activeTableTab === 'model' ? (
               <section className="ag-token-section">
                 <div className="ag-token-section__head">
                   <h4>
@@ -948,12 +1112,15 @@ export function AntigravityTokenUsagePage({
                         <th className="is-num">
                           {t('antigravityTokenUsage.tables.turns', 'Turns')}
                         </th>
-                        <th className="is-num">Input</th>
-                        <th className="is-num">Thinking</th>
-                        <th className="is-num">Output</th>
-                        <th className="is-num">Cache</th>
+                        <th className="is-num">{t('antigravityTokenUsage.tables.input', 'Input')}</th>
+                        <th className="is-num">{t('antigravityTokenUsage.tables.thinking', 'Thinking')}</th>
+                        <th className="is-num">{t('antigravityTokenUsage.tables.output', 'Output')}</th>
+                        <th className="is-num">{t('antigravityTokenUsage.tables.cache', 'Cache')}</th>
                         <th className="is-num">
                           {t('antigravityTokenUsage.tables.total', 'Total')}
+                        </th>
+                        <th className="is-num">
+                          {t('antigravityTokenUsage.cost.short', 'Est. Cost')}
                         </th>
                         <th className="is-num">%</th>
                       </tr>
@@ -961,7 +1128,7 @@ export function AntigravityTokenUsagePage({
                     <tbody>
                       {(summary?.byModel ?? []).length === 0 ? (
                         <tr>
-                          <td colSpan={8}>
+                          <td colSpan={9}>
                             {t(
                               'antigravityTokenUsage.empty.noRows',
                               'No matching data',
@@ -969,7 +1136,9 @@ export function AntigravityTokenUsagePage({
                           </td>
                         </tr>
                       ) : (
-                        (summary?.byModel ?? []).map((row) => (
+                        (summary?.byModel ?? []).map((row) => {
+                          const { costUsd, pricing } = estimateModelRowCostUsd(row);
+                          return (
                           <tr
                             key={row.modelId}
                             className="is-clickable"
@@ -1033,6 +1202,19 @@ export function AntigravityTokenUsagePage({
                                 lang={lang}
                               />
                             </td>
+                            <td
+                              className="is-num"
+                              title={
+                                pricing
+                                  ? formatPricingTooltip(pricing)
+                                  : t(
+                                      'antigravityTokenUsage.cost.unpricedTooltip',
+                                      'No list price configured for this model',
+                                    )
+                              }
+                            >
+                              <strong>{formatAntigravityUsdCost(costUsd)}</strong>
+                            </td>
                             <td className="is-num">
                               <div className="ag-share-bar">
                                 <div className="ag-share-bar__track">
@@ -1047,13 +1229,16 @@ export function AntigravityTokenUsagePage({
                               </div>
                             </td>
                           </tr>
-                        ))
+                          );
+                        })
                       )}
                     </tbody>
                   </table>
                 </div>
               </section>
+            ) : null}
 
+            {activeTableTab === 'workspace' ? (
               <section className="ag-token-section">
                 <div className="ag-token-section__head">
                   <h4>
@@ -1079,9 +1264,9 @@ export function AntigravityTokenUsagePage({
                         <th className="is-num">
                           {t('antigravityTokenUsage.tables.turns', 'Turns')}
                         </th>
-                        <th className="is-num">Input</th>
-                        <th className="is-num">Thinking</th>
-                        <th className="is-num">Output</th>
+                        <th className="is-num">{t('antigravityTokenUsage.tables.input', 'Input')}</th>
+                        <th className="is-num">{t('antigravityTokenUsage.tables.thinking', 'Thinking')}</th>
+                        <th className="is-num">{t('antigravityTokenUsage.tables.output', 'Output')}</th>
                         <th className="is-num">
                           {t('antigravityTokenUsage.tables.total', 'Total')}
                         </th>
@@ -1180,9 +1365,9 @@ export function AntigravityTokenUsagePage({
                   </table>
                 </div>
               </section>
-            </div>
+            ) : null}
 
-            {(summary?.byKind ?? []).length > 0 ? (
+            {activeTableTab === 'kind' && (summary?.byKind ?? []).length > 0 ? (
               <section className="ag-token-section">
                 <div className="ag-token-section__head">
                   <h4>
@@ -1208,10 +1393,10 @@ export function AntigravityTokenUsagePage({
                         <th className="is-num">
                           {t('antigravityTokenUsage.tables.turns', 'Turns')}
                         </th>
-                        <th className="is-num">Input</th>
-                        <th className="is-num">Thinking</th>
-                        <th className="is-num">Output</th>
-                        <th className="is-num">Cache</th>
+                        <th className="is-num">{t('antigravityTokenUsage.tables.input', 'Input')}</th>
+                        <th className="is-num">{t('antigravityTokenUsage.tables.thinking', 'Thinking')}</th>
+                        <th className="is-num">{t('antigravityTokenUsage.tables.output', 'Output')}</th>
+                        <th className="is-num">{t('antigravityTokenUsage.tables.cache', 'Cache')}</th>
                         <th className="is-num">
                           {t('antigravityTokenUsage.tables.total', 'Total')}
                         </th>
@@ -1281,6 +1466,7 @@ export function AntigravityTokenUsagePage({
               </section>
             ) : null}
 
+            {activeTableTab === 'conversations' ? (
             <section className="ag-token-section">
               <div className="ag-token-section__head">
                 <h4>
@@ -1532,6 +1718,7 @@ export function AntigravityTokenUsagePage({
                 </div>
               ) : null}
             </section>
+            ) : null}
           </>
         )}
       </div>
@@ -1695,6 +1882,29 @@ export function AntigravityTokenUsagePage({
                             {convDetail.turnCount} / {convDetail.stepCount}
                           </strong>
                         </div>
+                        {(() => {
+                          const detailCost = estimateModelsTotalCostUsd(
+                            convDetail.modelBreakdown,
+                          );
+                          const display =
+                            detailCost.pricedCount > 0
+                              ? formatAntigravityUsdCost(detailCost.totalUsd)
+                              : '—';
+                          return (
+                            <div
+                              className="ag-conv-modal__kpi"
+                              title={t(
+                                'antigravityTokenUsage.cost.tooltip',
+                                'Estimated API value based on standard per-model list prices (input, output + thinking, cache)',
+                              )}
+                            >
+                              <span>
+                                {t('antigravityTokenUsage.cost.short', 'Est. Cost')}
+                              </span>
+                              <strong>{display}</strong>
+                            </div>
+                          );
+                        })()}
                       </div>
 
                       {convDetail.children.length > 0 ? (
@@ -1771,10 +1981,15 @@ export function AntigravityTokenUsagePage({
                                       'Total',
                                     )}
                                   </th>
+                                  <th className="is-num">
+                                    {t('antigravityTokenUsage.cost.short', 'Est. Cost')}
+                                  </th>
                                 </tr>
                               </thead>
                               <tbody>
-                                {convDetail.modelBreakdown.map((slice) => (
+                                {convDetail.modelBreakdown.map((slice) => {
+                                  const { costUsd, pricing } = estimateModelRowCostUsd(slice);
+                                  return (
                                   <tr key={slice.modelId}>
                                     <td>{slice.modelDisplayName}</td>
                                     <td className="is-num">
@@ -1813,8 +2028,22 @@ export function AntigravityTokenUsagePage({
                                         lang={lang}
                                       />
                                     </td>
+                                    <td
+                                      className="is-num"
+                                      title={
+                                        pricing
+                                          ? formatPricingTooltip(pricing)
+                                          : t(
+                                              'antigravityTokenUsage.cost.unpricedTooltip',
+                                              'No list price configured for this model',
+                                            )
+                                      }
+                                    >
+                                      <strong>{formatAntigravityUsdCost(costUsd)}</strong>
+                                    </td>
                                   </tr>
-                                ))}
+                                  );
+                                })}
                               </tbody>
                             </table>
                           </div>

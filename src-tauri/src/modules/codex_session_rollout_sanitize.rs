@@ -99,7 +99,7 @@ fn sanitize_rollout_signatures_with_grace(
         let (_, incompatible) = sanitize_rollout_content(&content);
         if incompatible > 0 {
             modules::logger::log_warn(&format!(
-                "[Codex Rollout Sanitize] 保留字节寻址历史，跳过日志签名改写: {}",
+                "[Codex Rollout Sanitize] Preserving byte-addressed history, skipping log signature rewrite: {}",
                 path.display()
             ));
         }
@@ -167,7 +167,7 @@ fn read_rollout_if_relevant(path: &Path) -> Result<Option<(String, fs::Metadata)
         // 非 UTF-8（例如压缩会话）保持原样，避免破坏文件。
         Err(error) if error.kind() == std::io::ErrorKind::InvalidData => {
             modules::logger::log_warn(&format!(
-                "[Codex Rollout Sanitize] 跳过非 UTF-8 会话日志 ({}): {}",
+                "[Codex Rollout Sanitize] Skipping non-UTF-8 session log ({}): {}",
                 path.display(),
                 error
             ));

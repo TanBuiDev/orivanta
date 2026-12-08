@@ -392,7 +392,7 @@ impl SessionUsageStore {
                         }
                         Err(error) => {
                             tracing::warn!(
-                                "[CODEX-SESSION-USAGE] 解析失败 {}: {error}",
+                                "[CODEX-SESSION-USAGE] Parse failed {}: {error}",
                                 file_path.display()
                             );
                             if result.errors.len() < 20 {

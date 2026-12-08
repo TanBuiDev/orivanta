@@ -61,7 +61,11 @@ pub enum WsMessage {
     // ============ 请求（扩展 -> Tools） ============
     /// 请求获取账号列表
     #[serde(rename = "request.get_accounts")]
-    GetAccounts { request_id: String },
+    GetAccounts {
+        request_id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        auth_token: Option<String>,
+    },
 
     /// 请求获取账号列表（包含 Token）
     #[serde(rename = "request.get_accounts_with_tokens")]
@@ -73,7 +77,11 @@ pub enum WsMessage {
 
     /// 请求获取当前账号
     #[serde(rename = "request.get_current_account")]
-    GetCurrentAccount { request_id: String },
+    GetCurrentAccount {
+        request_id: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        auth_token: Option<String>,
+    },
 
     /// 请求切换账号（真正的切换）
     #[serde(rename = "request.switch_account")]
@@ -81,6 +89,8 @@ pub enum WsMessage {
         account_id: String,
         #[serde(default)]
         request_id: Option<String>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        auth_token: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         runtime_target: Option<String>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -276,11 +286,11 @@ fn ws_auth_token() -> &'static str {
 
 fn require_ws_auth(auth_token: Option<&str>, operation: &str) -> Result<(), String> {
     let Some(token) = auth_token.map(str::trim).filter(|value| !value.is_empty()) else {
-        crate::modules::logger::log_warn(&format!("[WS] 拒绝未鉴权高危请求: {}", operation));
+        crate::modules::logger::log_warn(&format!("[WS] Rejected unauthenticated high-risk request: {}", operation));
         return Err("WebSocket 高危账号操作需要会话鉴权 token".to_string());
     };
     if token != ws_auth_token() {
-        crate::modules::logger::log_warn(&format!("[WS] 拒绝鉴权失败高危请求: {}", operation));
+        crate::modules::logger::log_warn(&format!("[WS] Rejected high-risk request with failed auth: {}", operation));
         return Err("WebSocket 会话鉴权失败".to_string());
     }
     Ok(())
@@ -367,6 +377,19 @@ fn is_allowed_remote_client(addr: &SocketAddr) -> bool {
     false
 }
 
+pub(super) fn is_allowed_ws_origin(origin: Option<&str>) -> bool {
+    let Some(raw) = origin else {
+        // Native Node / VS Code extension clients do not send an Origin header.
+        return true;
+    };
+    let normalized = raw.trim().to_ascii_lowercase();
+    normalized.starts_with("vscode-webview://")
+        || normalized.starts_with("vscode-file://")
+        || normalized.starts_with("tauri://")
+        || normalized.starts_with("http://tauri.localhost")
+        || normalized.starts_with("https://tauri.localhost")
+}
+
 /// 获取全局 WebSocket 服务实例
 pub fn get_server() -> &'static Arc<WsServer> {
     WS_SERVER.get_or_init(|| Arc::new(WsServer::new()))
@@ -378,7 +401,7 @@ pub fn broadcast_data_changed(source: &str) {
     server.broadcast(WsMessage::DataChanged {
         source: source.to_string(),
     });
-    crate::modules::logger::log_info(&format!("[WS] 广播数据变更: {}", source));
+    crate::modules::logger::log_info(&format!("[WS] Broadcasted data change: {}", source));
 
     // 同时发送 Tauri 事件通知前端刷新
     if let Some(app_handle) = crate::get_app_handle() {
@@ -395,7 +418,7 @@ pub fn broadcast_language_changed(language: &str, source: &str) {
         source: source.to_string(),
     });
     crate::modules::logger::log_info(&format!(
-        "[WS] 广播语言变更: {} (source={})",
+        "[WS] Broadcasted language change: {} (source={})",
         language, source
     ));
 
@@ -412,14 +435,14 @@ pub fn broadcast_account_switched(account_id: &str, email: &str) {
         account_id: account_id.to_string(),
         email: email.to_string(),
     });
-    crate::modules::logger::log_info("[WS] 广播账号切换");
+    crate::modules::logger::log_info("[WS] Broadcasted account switch");
 }
 
 /// 广播唤醒互斥开关
 pub fn broadcast_wakeup_override(enabled: bool) {
     let server = get_server();
     server.broadcast(WsMessage::WakeupOverride { enabled });
-    crate::modules::logger::log_info(&format!("[WS] 广播唤醒互斥: enabled={}", enabled));
+    crate::modules::logger::log_info(&format!("[WS] Broadcasted wakeup mutex: enabled={}", enabled));
 }
 
 pub async fn connected_client_count() -> usize {
@@ -512,7 +535,7 @@ pub async fn start_server() {
                 listener = Some(l);
                 if attempt > 0 {
                     crate::modules::logger::log_info(&format!(
-                        "[WS] 配置端口 {} 被占用，使用端口: {}",
+                        "[WS] Configured port {} is in use, using port: {}",
                         preferred_port, port
                     ));
                 }
@@ -523,7 +546,7 @@ pub async fn start_server() {
                     port += 1;
                 } else {
                     crate::modules::logger::log_error(&format!(
-                        "[WS] 无法绑定端口 ({}-{})，最后错误: {}",
+                        "[WS] Failed to bind port ({}-{}), last error: {}",
                         preferred_port,
                         preferred_port + PORT_RANGE - 1,
                         e
@@ -541,11 +564,11 @@ pub async fn start_server() {
 
     // 保存服务状态到共享文件（供 VS Code 扩展读取，含本进程会话鉴权 token）
     if let Err(e) = init_server_status(port, ws_auth_token().to_string()) {
-        crate::modules::logger::log_error(&format!("[WS] 保存服务状态失败: {}", e));
+        crate::modules::logger::log_error(&format!("[WS] Failed to save service state: {}", e));
     }
 
     crate::modules::logger::log_info(&format!(
-        "[WS] WebSocket 服务已启动: ws://127.0.0.1:{}",
+        "[WS] WebSocket service started: ws://127.0.0.1:{}",
         port
     ));
 
@@ -553,7 +576,7 @@ pub async fn start_server() {
 
     while let Ok((stream, addr)) = listener.accept().await {
         if !is_allowed_remote_client(&addr) {
-            crate::modules::logger::log_warn(&format!("[WS] 鎷掔粷闈炵櫧鍚嶅崟鏉ユ簮: {}", addr));
+            crate::modules::logger::log_warn(&format!("[WS] Rejected non-whitelisted origin: {}", addr));
             continue;
         }
         let server_clone = Arc::clone(server);
@@ -563,15 +586,36 @@ pub async fn start_server() {
 
 /// 处理单个客户端连接
 async fn handle_connection(server: Arc<WsServer>, stream: TcpStream, addr: SocketAddr) {
-    let ws_stream = match tokio_tungstenite::accept_async(stream).await {
+    let ws_stream = match tokio_tungstenite::accept_hdr_async(
+        stream,
+        |req: &tokio_tungstenite::tungstenite::handshake::server::Request,
+         response: tokio_tungstenite::tungstenite::handshake::server::Response| {
+            let origin = req.headers().get("Origin").and_then(|v| v.to_str().ok());
+            if is_allowed_ws_origin(origin) {
+                Ok(response)
+            } else {
+                crate::modules::logger::log_warn(&format!(
+                    "[WS] Rejected untrusted Origin {}: {:?}",
+                    addr, origin
+                ));
+                let mut err = tokio_tungstenite::tungstenite::http::Response::new(Some(
+                    "Forbidden Origin".to_string(),
+                ));
+                *err.status_mut() = tokio_tungstenite::tungstenite::http::StatusCode::FORBIDDEN;
+                Err(err)
+            }
+        },
+    )
+    .await
+    {
         Ok(ws) => ws,
         Err(e) => {
-            crate::modules::logger::log_error(&format!("[WS] 握手失败 {}: {}", addr, e));
+            crate::modules::logger::log_error(&format!("[WS] Handshake failed {}: {}", addr, e));
             return;
         }
     };
 
-    crate::modules::logger::log_info(&format!("[WS] 新连接: {}", addr));
+    crate::modules::logger::log_info(&format!("[WS] New connection: {}", addr));
 
     // 添加客户端
     {
@@ -598,16 +642,16 @@ async fn handle_connection(server: Arc<WsServer>, stream: TcpStream, addr: Socke
             msg = ws_receiver.next() => {
                 match msg {
                     Some(Ok(Message::Text(text))) => {
-                        if let Err(e) = handle_client_message(&server, &mut ws_sender, &text).await {
-                            crate::modules::logger::log_error(&format!("[WS] 处理消息失败: {}", e));
+                        if let Err(e) = handle_client_message(&server, &mut ws_sender, addr, &text).await {
+                            crate::modules::logger::log_error(&format!("[WS] Failed to handle message: {}", e));
                         }
                     }
                     Some(Ok(Message::Close(_))) => {
-                        crate::modules::logger::log_info(&format!("[WS] 客户端断开: {}", addr));
+                        crate::modules::logger::log_info(&format!("[WS] Client disconnected: {}", addr));
                         break;
                     }
                     Some(Err(e)) => {
-                        crate::modules::logger::log_error(&format!("[WS] 接收错误 {}: {}", addr, e));
+                        crate::modules::logger::log_error(&format!("[WS] Receive error {}: {}", addr, e));
                         break;
                     }
                     None => break,
@@ -631,7 +675,7 @@ async fn handle_connection(server: Arc<WsServer>, stream: TcpStream, addr: Socke
         clients.remove(&addr);
     }
 
-    crate::modules::logger::log_info(&format!("[WS] 连接关闭: {}", addr));
+    crate::modules::logger::log_info(&format!("[WS] Connection closed: {}", addr));
 }
 
 /// 处理客户端消息
@@ -641,6 +685,7 @@ async fn handle_client_message(
         tokio_tungstenite::WebSocketStream<TcpStream>,
         Message,
     >,
+    addr: SocketAddr,
     text: &str,
 ) -> Result<(), String> {
     let msg: WsMessage = serde_json::from_str(text).map_err(|e| format!("解析消息失败: {}", e))?;
@@ -654,10 +699,19 @@ async fn handle_client_message(
                 .map_err(|e| format!("发送 Pong 失败: {}", e))?;
         }
 
-        WsMessage::GetAccounts { request_id } => {
-            crate::modules::logger::log_info("[WS] 收到获取账号列表请求");
+        WsMessage::GetAccounts {
+            request_id,
+            auth_token,
+        } => {
+            crate::modules::logger::log_info("[WS] Received get account list request");
 
-            let response = match get_accounts_info() {
+            let auth_result = if !addr.ip().is_loopback() || auth_token.is_some() {
+                require_ws_auth(auth_token.as_deref(), "get_accounts")
+            } else {
+                Ok(())
+            };
+
+            let response = match auth_result.and_then(|_| get_accounts_info()) {
                 Ok((accounts, current_id)) => WsMessage::AccountsResponse {
                     request_id,
                     accounts,
@@ -681,7 +735,7 @@ async fn handle_client_message(
             request_id,
             auth_token,
         } => {
-            crate::modules::logger::log_info("[WS] 收到获取账号列表(含Token)请求");
+            crate::modules::logger::log_info("[WS] Received get account list (with tokens) request");
 
             let response = match require_ws_auth(auth_token.as_deref(), "get_accounts_with_tokens")
                 .and_then(|_| get_accounts_with_tokens_info())
@@ -705,10 +759,19 @@ async fn handle_client_message(
             }
         }
 
-        WsMessage::GetCurrentAccount { request_id } => {
-            crate::modules::logger::log_info("[WS] 收到获取当前账号请求");
+        WsMessage::GetCurrentAccount {
+            request_id,
+            auth_token,
+        } => {
+            crate::modules::logger::log_info("[WS] Received get current account request");
 
-            let response = match get_current_account_info() {
+            let auth_result = if !addr.ip().is_loopback() || auth_token.is_some() {
+                require_ws_auth(auth_token.as_deref(), "get_current_account")
+            } else {
+                Ok(())
+            };
+
+            let response = match auth_result.and_then(|_| get_current_account_info()) {
                 Ok(account) => WsMessage::CurrentAccountResponse {
                     request_id,
                     account,
@@ -730,10 +793,26 @@ async fn handle_client_message(
         WsMessage::SwitchAccount {
             account_id,
             request_id,
+            auth_token,
             runtime_target,
             launch_on_switch,
         } => {
-            crate::modules::logger::log_info("[WS] 收到切换请求");
+            crate::modules::logger::log_info("[WS] Received switch request");
+
+            if !addr.ip().is_loopback() || auth_token.is_some() {
+                if let Err(err_msg) = require_ws_auth(auth_token.as_deref(), "switch_account") {
+                    if let Some(request_id) = request_id {
+                        let response = WsMessage::ErrorResponse {
+                            request_id,
+                            error: err_msg,
+                        };
+                        if let Ok(json) = serde_json::to_string(&response) {
+                            let _ = sender.send(Message::Text(json.into())).await;
+                        }
+                    }
+                    return Ok(());
+                }
+            }
 
             // 异步执行切换
             let server_clone = server.tx.clone();
@@ -818,7 +897,7 @@ async fn handle_client_message(
             language,
             source,
         } => {
-            crate::modules::logger::log_info(&format!("[WS] 收到语言设置请求: {}", language));
+            crate::modules::logger::log_info(&format!("[WS] Received set language request: {}", language));
 
             let response = match handle_set_language(&language, source.as_deref()) {
                 Ok(msg) => WsMessage::SuccessResponse {
@@ -847,7 +926,7 @@ async fn handle_client_message(
             access_token,
             expires_at,
         } => {
-            crate::modules::logger::log_info("[WS] 收到添加账号请求");
+            crate::modules::logger::log_info("[WS] Received add account request");
 
             let response =
                 match require_ws_auth(auth_token.as_deref(), "add_account").and_then(|_| {
@@ -880,7 +959,7 @@ async fn handle_client_message(
             auth_token,
             email,
         } => {
-            crate::modules::logger::log_info("[WS] 收到删除账号请求");
+            crate::modules::logger::log_info("[WS] Received delete account request");
 
             let response = match require_ws_auth(auth_token.as_deref(), "delete_account")
                 .and_then(|_| handle_delete_account_by_email(&email))
@@ -908,7 +987,7 @@ async fn handle_client_message(
         }
 
         WsMessage::NotifyDataChanged { source } => {
-            crate::modules::logger::log_info(&format!("[WS] 收到数据变更通知: {}", source));
+            crate::modules::logger::log_info(&format!("[WS] Received data change notification: {}", source));
             // 广播给其他客户端
             server.broadcast(WsMessage::DataChanged { source });
         }
@@ -939,7 +1018,7 @@ async fn handle_client_message(
             };
 
             let Some(req_id) = request_id else {
-                crate::modules::logger::log_warn("[WS] 收到无感切号响应但缺少 request_id");
+                crate::modules::logger::log_warn("[WS] Received seamless switch response without request_id");
                 return Ok(());
             };
 
@@ -951,7 +1030,7 @@ async fn handle_client_message(
                 let _ = pending_tx.send(response_payload);
             } else {
                 crate::modules::logger::log_warn(&format!(
-                    "[WS] 收到无匹配请求的无感切号响应: request_id={}",
+                    "[WS] Received seamless switch response for unmatched request: request_id={}",
                     req_id
                 ));
             }
@@ -1078,7 +1157,7 @@ fn handle_add_account(
     // 使用 upsert_account 添加或更新账号
     account::upsert_account(email.to_string(), None, token)?;
 
-    crate::modules::logger::log_info("[WS] 账号已同步");
+    crate::modules::logger::log_info("[WS] Account synced");
     Ok(format!("账号已同步: {}", email))
 }
 
@@ -1093,12 +1172,12 @@ fn handle_delete_account_by_email(email: &str) -> Result<String, String> {
     match target {
         Some(acc) => {
             account::delete_account(&acc.id)?;
-            crate::modules::logger::log_info("[WS] 账号已删除");
+            crate::modules::logger::log_info("[WS] Account deleted");
             Ok(format!("账号已删除: {}", email))
         }
         None => {
             // 账号不存在不算错误，可能本来就没有
-            crate::modules::logger::log_info("[WS] 账号不存在，无需删除");
+            crate::modules::logger::log_info("[WS] Account does not exist, no need to delete");
             Ok(format!("账号不存在: {}", email))
         }
     }

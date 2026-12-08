@@ -1817,6 +1817,14 @@ wire_api = "responses"
         fs::remove_dir_all(&base_dir).expect("cleanup temp dir");
     }
 
+    #[test]
+    fn model_management_default_off_leaves_missing_profile_absent() {
+        let parent = tempfile::tempdir().unwrap();
+        let profile = parent.path().join("missing-profile");
+        assert!(!super::migrate_model_management_default_off_once(&profile).unwrap());
+        assert!(!profile.exists());
+    }
+
     /// 一次性迁移：把历史遗留的「模型管理」关闭并恢复跟随官方模型目录，
     #[test]
     fn model_management_default_off_does_not_remove_the_active_api_service_catalog() {

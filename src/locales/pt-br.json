@@ -37,7 +37,8 @@
     "cliAuth": "O agy segue suas configurações de autenticação. A chave de API ou as credenciais do Google Cloud têm prioridade quando configuradas.",
     "cliMissing": "O agy não foi encontrado. Instale a Antigravity CLI oficial e tente novamente.",
     "terminalFailed": "Não foi possível preparar o terminal. {{error}}",
-    "switchedTerminalFailed": "A conta foi trocada, mas o terminal não pôde ser aberto. {{error}}"
+    "switchedTerminalFailed": "A conta foi trocada, mas o terminal não pôde ser aberto. {{error}}",
+    "ideSharedAccountHint": "A partir do Antigravity IDE 2.6, todas as instâncias compartilham o mesmo login do Google. Trocar de conta aqui também afeta as outras instâncias abertas."
   },
   "pelican": {
     "caseKinds": {
@@ -198,6 +199,7 @@
     "providerClear": "Limpar seleção"
   },
   "common": {
+    "previewTruncated": "A prévia mostra apenas parte do conteúdo. A cópia ou o download inclui o JSON completo.",
     "collapseAll": "Recolher tudo",
     "expandAll": "Expandir tudo",
     "syncing": "Sincronizando…",
@@ -472,7 +474,16 @@
         "clearLogs": "Limpar",
         "historyLoadFailed": "Falha ao carregar os registros de check-in automático: {{message}}",
         "historyLoading": "Carregando registros de check-in automático...",
-        "noHistory": "Nenhum registro de check-in automático nos últimos 30 dias"
+        "noHistory": "Nenhum registro de check-in automático nos últimos 30 dias",
+        "durationMs": "{{value}} milissegundos",
+        "durationSec": "{{value}} segundos",
+        "durationTitle": "Duração total",
+        "statusSuccessCount": "Sucesso ({{done}}/{{total}})",
+        "statusPartialCount": "Parcial ({{done}}/{{total}})",
+        "statusIncomplete": "Incompleto",
+        "detailSuccess": "Registrado",
+        "detailAlreadyChecked": "Resgatado hoje",
+        "detailFailed": "Erro"
       },
       "addAccount": "Adicionar conta",
       "columns": {
@@ -925,7 +936,8 @@
       "stopped": "Parado",
       "restarting": "Reiniciando",
       "starting": "Começando",
-      "ready": "Pronta"
+      "ready": "Pronta",
+      "firstLaunchInitializing": "Preparando a primeira inicialização…"
     },
     "labels": {
       "path": "Diretório",
@@ -1304,7 +1316,7 @@
       "trayIconStyleDesc": "Escolha o ícone monocromático do sistema ou o ícone colorido original do app",
       "trayIconStyleTemplate": "Ícone monocromático",
       "trayIconStyleColor": "Ícone colorido",
-      "menuBarLeftClick": "Ação do clique esquerdo no ícone da barra de menus",
+      "menuBarLeftClick": "Clique esquerdo na barra de menus",
       "menuBarLeftClickMenu": "Abrir menu de cotas",
       "menuBarLeftClickWindow": "Abrir janela principal",
       "floatingCardStartup": "Mostrar cartão flutuante ao iniciar",
@@ -1565,7 +1577,6 @@
       "webdavAllowedDomainsDesc": "Separado por vírgulas; vazio = sem limite",
       "claudeQuotaDisplayRemaining": "Cota Claude como % restante",
       "claudeQuotaDisplayRemainingDesc": "Padrão: % usado. Ativar = % restante. Troca automática e alertas usam o consumo.",
-      "menuBarLeftClick": "Clique esquerdo na barra de menus",
       "menuBarLeftClickDesc": "O clique direito sempre abre o menu de cotas.",
       "menuBarLeftClickQuotaMenu": "Menu de cotas",
       "menuBarLeftClickMainWindow": "Janela principal",
@@ -1604,11 +1615,7 @@
         "nativePredictionsDesc": "Ativado por padrão. As sugestões usam o provedor de API e o modelo da conversa atual e geram consumo adicional da API. Após alterar esta configuração, reinicie as instâncias afetadas do Codex e mantenha o Cockpit Tools em execução."
       },
       "timeDisplayMode": "Hora exibida",
-      "timeDisplayModeDesc": "Hora nos cartões e listas de contas. Por padrão, a hora da troca de conta",
-      "menuBarLeftClick": "Clique esquerdo na barra de menus",
-      "menuBarLeftClickDesc": "O clique direito sempre abre o menu de cotas.",
-      "menuBarLeftClickQuotaMenu": "Menu de cotas",
-      "menuBarLeftClickMainWindow": "Janela principal"
+      "timeDisplayModeDesc": "Hora nos cartões e listas de contas. Por padrão, a hora da troca de conta"
     },
     "network": {
       "apiTitle": "API de cockpit antigravidade",
@@ -1839,6 +1846,9 @@
         "codexTopLayoutImportFailed": "As outras configurações foram importadas, mas o layout das abas não pôde ser salvo. Tente importar novamente.",
         "platformLayoutImportFailed": "Algumas configurações podem ter sido importadas. Não foi possível salvar o layout das plataformas. Tente importar novamente.",
         "unsupportedVersion": "Esta versão do app não oferece suporte a essa versão do pacote"
+      },
+      "webdav": {
+        "ancestorsHint": "Dica: o diretório pai não existe. Verifique o caminho remoto WebDAV."
       }
     },
     "webdav": {
@@ -1974,7 +1984,14 @@
       "windowsApp": "App da Microsoft Store",
       "defaultOnly": "Apenas desktop padrão; escolha o Claude.exe real para perfis multi-instância.",
       "claudeScanEmpty": "Nenhum alvo do Claude Desktop foi encontrado. Escolha o Claude.exe manualmente ou ajuste as raízes de escaneamento.",
-      "claudeTargetPlaceholder": "Caminho do Claude.exe ou shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Caminho do Claude.exe ou shell:AppsFolder\\...",
+      "autoDetect": "Detectar",
+      "installationGuide": "Guia oficial de instalação",
+      "noInstallation": "{{app}} não foi detectado.",
+      "checkFailed": "Falha ao verificar o caminho",
+      "configured": "Configurado",
+      "detected": "Detectado automaticamente",
+      "copyInstallCommand": "Copiar comando de instalação"
     },
     "modal": {
       "desc": "O caminho do aplicativo {{app}} não foi encontrado. Configure-o agora para continuar."
@@ -2081,7 +2098,8 @@
         "empty": "A tag não pode estar vazia",
         "tooLong": "A tag não pode ter mais de {{max}} caracteres",
         "duplicate": "A tag já existe",
-        "tooMany": "Você pode adicionar até {{max}} tags"
+        "tooMany": "Você pode adicionar até {{max}} tags",
+        "globalRenameFailed": "Falha ao renomear"
       },
       "notesLabel": "Observações",
       "notesPlaceholder": "Digite observações. Deixe em branco para limpar",
@@ -2626,7 +2644,8 @@
       "executionMode": "Modo de execução",
       "executionModeAuto": "Executar direto",
       "executionModeConfirm": "Exigir confirmação",
-      "confirmTimeout": "Tempo de confirmação"
+      "confirmTimeout": "Tempo de confirmação",
+      "advancedSettings": "Configurações avançadas"
     },
     "test": {
       "modelsLabel": "Modelos para disparar",
@@ -3073,6 +3092,7 @@
     "switched": "Alternado para {{email}}",
     "switchFailed": "Falha ao alternar: {{error}}",
     "authError": {
+      "reauthEmailInUse": "O endereço de e-mail {{email}} já pertence a outra conta do Codex.",
       "refreshFailed": "Falha ao atualizar o Token: {{error}}",
       "badge": "Problema de autorização",
       "refreshTokenReused": "A autorização do Codex é inválida: o refresh_token já foi usado por outro cliente ou instância. Entre novamente e evite atualizar a mesma conta ao mesmo tempo pelo Codex oficial, outras instâncias ou ferramentas externas.",
@@ -6651,6 +6671,10 @@
       "legacyReasonQuota": "Cota baixa",
       "legacyReasonManual": "Redefinição manual",
       "legacyReasonCheck": "Verificação em segundo plano"
+    },
+    "modelRouting": {
+      "providerModelsCount": "{{name}} · {{count}} modelos",
+      "providerModelsUnfetched": "{{name}} · Não obtido"
     }
   },
   "githubCopilot": {
@@ -7642,6 +7666,14 @@
     },
     "quota": {
       "usedOfTotal": "{{used}} / {{total}}​"
+    },
+    "packages": {
+      "enterprise": "Corporativo",
+      "extra": "Pacote Extra",
+      "activity": "Bônus Promo",
+      "trial": "Teste",
+      "pro": "Assinatura Pro",
+      "basic": "Pacote Básico"
     }
   },
   "qoder": {
@@ -7701,6 +7733,9 @@
     },
     "empty": {
       "desc": "Clique em \"Adicionar conta\" para usar login de autenticação, importação local ou importação JSON."
+    },
+    "clientTarget": {
+      "desktop": "Qoder para computador"
     }
   },
   "trae": {
@@ -8075,7 +8110,8 @@
       "until": "{{model}} limitado no último teste, restauração {{time}}",
       "unavailable": "{{model}} limitado no último teste",
       "failed": "Último teste de {{model}} falhou"
-    }
+    },
+    "growthCenterWindowTitle": "Centro de Crescimento WorkBuddy - {{email}}"
   },
   "minimaxCode": {
     "credentialRefresh": {
@@ -9554,7 +9590,14 @@
       "sessions": "Sessões",
       "turns": "Turnos",
       "total": "Soma geral",
-      "updatedAt": "Atualizado"
+      "updatedAt": "Atualizado",
+      "input": "Entrada",
+      "thinking": "Raciocínio",
+      "output": "Saída",
+      "cache": "Memória cache",
+      "clearFilters": "Limpar filtros",
+      "sourceDetails": "Fonte de dados e varredura",
+      "activeFilters": "Filtros ativos"
     },
     "pagination": {
       "info": "Página {{page}} / {{totalPages}} ({{totalItems}} sessões)"
@@ -9573,6 +9616,83 @@
     "errors": {
       "loadFailed": "Falha ao carregar uso de tokens: {{error}}",
       "syncFailed": "Falha ao verificar uso de tokens: {{error}}"
+    }
+  },
+  "oauthCallback": {
+    "successTitle": "Autorização concluída!",
+    "successHint": "Você pode fechar esta janela e voltar ao Orivanta.",
+    "failTitle": "Falha na autorização",
+    "pendingTitle": "Processando",
+    "pendingHeading": "Processando autorização",
+    "pendingHint": "Aguarde um momento.",
+    "missingParamsHint": "Parâmetros ausentes. Entre novamente.",
+    "traeCallbackDone": "Login do Trae concluído",
+    "traeCallbackFailed": "Falha no login do Trae",
+    "errReadRequest": "Falha ao ler solicitação. Volte ao Orivanta.",
+    "errInvalidRequest": "Formato inválido.",
+    "errInvalidUrl": "Falha ao analisar URL.",
+    "errMissingCode": "Código ausente.",
+    "errMissingState": "Estado ausente.",
+    "errStateMismatch": "Falha na verificação de estado.",
+    "errTimeout": "Tempo esgotado no OAuth. Tente novamente.",
+    "errMissingRefreshToken": "Refresh Token não retornado. Revogue o acesso em https://myaccount.google.com/permissions e tente novamente."
+  },
+  "notifications": {
+    "wakeupConfirm": {
+      "title": "Confirmar tarefa de despertar",
+      "body": "Tarefa: {{task}}\nConta: {{account}}\nModelo: {{model}}\nClique para confirmar"
+    },
+    "codexGatewayDown": {
+      "title": "Gateway local Codex indisponível",
+      "body": "Falha ao recuperar gateway local. Abra o Orivanta. ({{error}})"
+    }
+  },
+  "webReport": {
+    "generatedAt": "Gerado em",
+    "dataCollectedAt": "Coletado em",
+    "service": "Serviço",
+    "account": "Conta",
+    "metric": "Métrica",
+    "used": "Usado",
+    "remaining": "Restante",
+    "status": "Situação",
+    "note": "Nota"
+  },
+  "meridian": {
+    "overview": {
+      "nearestReset": "Próxima redefinição",
+      "activeSpotlight": "Cota da conta ativa",
+      "readyStandby": "Contas reserva prontas",
+      "allHealthy": "Todas as contas saudáveis",
+      "tabHealth": "Cotas e saúde",
+      "tabTokens": "Análise de tokens",
+      "systemSummary": "Resumo do sistema",
+      "switchNow": "Trocar agora"
+    },
+    "accounts": {
+      "compactList": "Lista compacta",
+      "fullManager": "Gerenciador completo",
+      "moreTools": "Mais ferramentas",
+      "switchAccount": "Trocar",
+      "showTokenStrip": "Mostrar tokens locais",
+      "hideTokenStrip": "Ocultar tokens locais"
+    },
+    "tools": {
+      "title": "Ferramentas",
+      "subtitle": "2FA, automação e utilitários"
+    },
+    "settings": {
+      "searchPlaceholder": "Buscar configurações…",
+      "hiddenPlatforms": "Plataformas ocultas",
+      "noMatches": "Nenhuma configuração encontrada"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "Usa o proxy global das Configurações; se desativado, usa a rede padrão.",
+      "independentHint": "Aplica-se apenas a esta conta e tem precedência sobre o proxy global.",
+      "restartHint": "Reinicie o Antigravity após o primeiro vínculo, ao removê-lo ou ao trocar de conta. Falhas do proxy nunca usam conexão direta.",
+      "hostHint": "Mantenha o Cockpit aberto. Após reiniciá-lo, inicie o cliente novamente pelo Cockpit para restaurar a entrada do proxy."
     }
   }
 }

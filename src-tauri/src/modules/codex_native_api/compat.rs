@@ -17,12 +17,14 @@ mod signature;
 mod stream;
 #[path = "compat_tools.rs"]
 mod tools;
+#[allow(unused_imports)]
 pub use native_chat::{
     prepare_native_chat, response_from_chat, NativeChatRequest, NativeChatStreamAdapter,
 };
 #[cfg(test)]
 pub use output::count_tokens_response;
 pub use output::{models, ollama_show, response_from_responses};
+#[allow(unused_imports)]
 pub use request::{count_tokens_request, prepare_request};
 pub use stream::CompatStreamAdapter;
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

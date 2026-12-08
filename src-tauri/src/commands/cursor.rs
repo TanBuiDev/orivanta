@@ -51,18 +51,18 @@ pub async fn refresh_cursor_token(
 ) -> Result<CursorAccount, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Cursor Command] 手动刷新账号开始: account_id={}",
+        "[Cursor Command] Manual account refresh started: account_id={}",
         account_id
     ));
 
     match cursor_account::refresh_account_async(&account_id).await {
         Ok(account) => {
             if let Err(e) = cursor_account::run_quota_alert_if_needed() {
-                logger::log_warn(&format!("[QuotaAlert][Cursor] 预警检查失败: {}", e));
+                logger::log_warn(&format!("[QuotaAlert][Cursor] Alert check failed: {}", e));
             }
             let _ = crate::modules::tray::update_tray_menu(&app);
             logger::log_info(&format!(
-                "[Cursor Command] 刷新完成: account_id={}, email={}, elapsed={}ms",
+                "[Cursor Command] Refresh completed: account_id={}, email={}, elapsed={}ms",
                 account.id,
                 account.email,
                 started_at.elapsed().as_millis()
@@ -71,7 +71,7 @@ pub async fn refresh_cursor_token(
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[Cursor Command] 刷新失败: account_id={}, elapsed={}ms, error={}",
+                "[Cursor Command] Refresh failed: account_id={}, elapsed={}ms, error={}",
                 account_id,
                 started_at.elapsed().as_millis(),
                 err
@@ -84,7 +84,7 @@ pub async fn refresh_cursor_token(
 #[tauri::command]
 pub async fn refresh_all_cursor_tokens(app: AppHandle) -> Result<i32, String> {
     let started_at = Instant::now();
-    logger::log_info("[Cursor Command] 批量刷新开始");
+    logger::log_info("[Cursor Command] Batch refresh started");
 
     let results = cursor_account::refresh_all_tokens().await?;
     let success_count = results.iter().filter(|(_, r)| r.is_ok()).count();
@@ -123,7 +123,7 @@ fn finish_cursor_batch_refresh(app: &AppHandle, success_count: usize, started_at
     if success_count > 0 {
         if let Err(e) = cursor_account::run_quota_alert_if_needed() {
             logger::log_warn(&format!(
-                "[QuotaAlert][Cursor] 全量刷新后预警检查失败: {}",
+                "[QuotaAlert][Cursor] Alert check failed after full refresh: {}",
                 e
             ));
         }
@@ -131,7 +131,7 @@ fn finish_cursor_batch_refresh(app: &AppHandle, success_count: usize, started_at
 
     let _ = crate::modules::tray::update_tray_menu(app);
     logger::log_info(&format!(
-        "[Cursor Command] 批量刷新完成: success={}, elapsed={}ms",
+        "[Cursor Command] Batch refresh completed: success={}, elapsed={}ms",
         success_count,
         started_at.elapsed().as_millis()
     ));
@@ -209,7 +209,7 @@ pub fn get_cursor_accounts_index_path() -> Result<String, String> {
 
 #[tauri::command]
 pub fn cursor_oauth_login_start() -> Result<cursor_oauth::CursorOAuthStartResponse, String> {
-    logger::log_info("[Cursor Command] OAuth 登录开始");
+    logger::log_info("[Cursor Command] OAuth login started");
     cursor_oauth::start_login()
 }
 
@@ -219,7 +219,7 @@ pub async fn cursor_oauth_login_complete(
     login_id: String,
 ) -> Result<CursorAccount, String> {
     logger::log_info(&format!(
-        "[Cursor Command] OAuth 等待完成: login_id={}",
+        "[Cursor Command] Waiting for OAuth completion: login_id={}",
         login_id
     ));
     let payload = cursor_oauth::complete_login(&login_id).await?;
@@ -228,7 +228,7 @@ pub async fn cursor_oauth_login_complete(
     let _ = crate::modules::tray::update_tray_menu(&app);
     schedule_cursor_oauth_refresh(app, account.id.clone());
     logger::log_info(&format!(
-        "[Cursor Command] OAuth 登录完成: account_id={}, email={}",
+        "[Cursor Command] OAuth login completed: account_id={}, email={}",
         account.id, account.email
     ));
     Ok(account)
@@ -245,7 +245,7 @@ fn schedule_cursor_oauth_refresh(app: AppHandle, account_id: String) {
     }
     tauri::async_runtime::spawn(async move {
         if let Err(error) = cursor_account::refresh_account_async(&account_id).await {
-            logger::log_warn(&format!("[Cursor OAuth] 登录后自动刷新配额失败: {error}"));
+            logger::log_warn(&format!("[Cursor OAuth] Auto-refresh quota after login failed: {error}"));
         }
         ACTIVE
             .lock()
@@ -262,7 +262,7 @@ fn schedule_cursor_oauth_refresh(app: AppHandle, account_id: String) {
 #[tauri::command]
 pub fn cursor_oauth_login_cancel(login_id: Option<String>) -> Result<(), String> {
     logger::log_info(&format!(
-        "[Cursor Command] OAuth 取消: login_id={}",
+        "[Cursor Command] OAuth canceled: login_id={}",
         login_id.as_deref().unwrap_or("<none>")
     ));
     cursor_oauth::cancel_login(login_id.as_deref())
@@ -272,7 +272,7 @@ pub fn cursor_oauth_login_cancel(login_id: Option<String>) -> Result<(), String>
 pub async fn inject_cursor_account(app: AppHandle, account_id: String) -> Result<String, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Cursor Switch] 开始切换账号: account_id={}",
+        "[Cursor Switch] Starting account switch: account_id={}",
         account_id
     ));
 
@@ -291,7 +291,7 @@ pub async fn inject_cursor_account(app: AppHandle, account_id: String) -> Result
         None,
         Some(false),
     ) {
-        logger::log_warn(&format!("更新 Cursor 默认实例绑定账号失败: {}", err));
+        logger::log_warn(&format!("Failed to update Cursor default instance bound account: {}", err));
     }
 
     let launch_warning =
@@ -301,7 +301,7 @@ pub async fn inject_cursor_account(app: AppHandle, account_id: String) -> Result
             Ok(_) => None,
             Err(err) => {
                 if err.starts_with("APP_PATH_NOT_FOUND:") || err.contains("启动 Cursor 失败") {
-                    logger::log_warn(&format!("Cursor 默认实例启动失败: {}", err));
+                    logger::log_warn(&format!("Cursor default instance launch failed: {}", err));
                     if err.starts_with("APP_PATH_NOT_FOUND:") || err.contains("APP_PATH_NOT_FOUND:")
                     {
                         let _ = app.emit(
@@ -320,7 +320,7 @@ pub async fn inject_cursor_account(app: AppHandle, account_id: String) -> Result
 
     if let Some(err) = launch_warning {
         logger::log_warn(&format!(
-            "[Cursor Switch] 切号完成但启动失败: account_id={}, email={}, elapsed={}ms, error={}",
+            "[Cursor Switch] Account switch completed but launch failed: account_id={}, email={}, elapsed={}ms, error={}",
             account.id,
             account.email,
             started_at.elapsed().as_millis(),
@@ -329,7 +329,7 @@ pub async fn inject_cursor_account(app: AppHandle, account_id: String) -> Result
         Ok(format!("切换完成，但 Cursor 启动失败: {}", err))
     } else {
         logger::log_info(&format!(
-            "[Cursor Switch] 切号成功: account_id={}, email={}, elapsed={}ms",
+            "[Cursor Switch] Account switch succeeded: account_id={}, email={}, elapsed={}ms",
             account.id,
             account.email,
             started_at.elapsed().as_millis()

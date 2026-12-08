@@ -100,7 +100,7 @@ fn read_global_state_json(path: &Path) -> Result<Option<Map<String, Value>>, Str
                 .map_err(|err| format!("读取 Codex 全局状态失败: {}", err))?
             {
                 crate::modules::logger::log_warn(&format!(
-                    "Codex 全局状态缺失但备份仍在，保留备份并跳过旧版速度同步: path={}",
+                    "Codex global state missing while backup exists, keeping backup and skipping legacy speed sync: path={}",
                     path.display()
                 ));
                 return Ok(None);
@@ -113,14 +113,14 @@ fn read_global_state_json(path: &Path) -> Result<Option<Map<String, Value>>, Str
         Ok(Value::Object(state)) => Ok(Some(state)),
         Ok(_) => {
             crate::modules::logger::log_warn(&format!(
-                "Codex 全局状态顶层不是对象，保留原文件和备份并跳过旧版速度同步: path={}",
+                "Codex global state top-level value is not an object, keeping original file and backup and skipping legacy speed sync: path={}",
                 path.display()
             ));
             Ok(None)
         }
         Err(error) => {
             crate::modules::logger::log_warn(&format!(
-                "Codex 全局状态不是有效 JSON 对象，保留原文件和备份并跳过旧版速度同步: path={}, error={}",
+                "Codex global state is not a valid JSON object, keeping original file and backup and skipping legacy speed sync: path={}, error={}",
                 path.display(),
                 error
             ));
@@ -153,7 +153,7 @@ fn write_global_state_json(
         &content,
     ) {
         crate::modules::logger::log_warn(&format!(
-            "写入 Codex 全局状态备份失败，主状态已保存: path={}, error={}",
+            "Failed to write Codex global state backup, primary state saved: path={}, error={}",
             path.display(),
             error
         ));
@@ -182,7 +182,7 @@ fn sync_legacy_service_tier_state(
         .or_insert_with(|| Value::Object(Map::new()));
     if !atoms.is_object() {
         crate::modules::logger::log_warn(&format!(
-            "Codex persisted atom 状态不是对象，保留原文件和备份并跳过旧版速度同步: path={}",
+            "Codex persisted atom state is not an object, keeping original file and backup and skipping legacy speed sync: path={}",
             path.display()
         ));
         return Ok(false);
@@ -249,18 +249,18 @@ fn read_preferred_speed_from_path(path: &Path) -> Result<Option<CodexAppSpeed>, 
         Err(error) => {
             match crate::modules::atomic_write::quarantine_file(&path, "invalid-json") {
                 Ok(Some(backup_path)) => crate::modules::logger::log_warn(&format!(
-                    "Codex 速度启动配置解析失败，已隔离并回落默认速度: path={}, backup={}, error={}",
+                    "Failed to parse Codex speed launch config, quarantined and falling back to default speed: path={}, backup={}, error={}",
                     path.display(),
                     backup_path.display(),
                     error
                 )),
                 Ok(None) => crate::modules::logger::log_warn(&format!(
-                    "Codex 速度启动配置解析失败，文件已不存在，回落默认速度: path={}, error={}",
+                    "Failed to parse Codex speed launch config, file no longer exists, falling back to default speed: path={}, error={}",
                     path.display(),
                     error
                 )),
                 Err(backup_error) => crate::modules::logger::log_warn(&format!(
-                    "Codex 速度启动配置解析失败，隔离失败，回落默认速度: path={}, parse_error={}, backup_error={}",
+                    "Failed to parse Codex speed launch config, quarantine failed, falling back to default speed: path={}, parse_error={}, backup_error={}",
                     path.display(),
                     error,
                     backup_error

@@ -219,7 +219,7 @@ pub(crate) async fn record_after_desktop_stop(
     .and_then(|result| result);
     if let Err(error) = result {
         logger::log_warn(&format!(
-            "[Codex Session Resume] 记录上次桌面会话失败: {error}"
+            "[Codex Session Resume] Failed to record last desktop session: {error}"
         ));
     }
 }
@@ -296,8 +296,8 @@ pub(crate) async fn reopen_desktop_thread_after_switch(pid: u32, thread: uuid::U
     .await
     .unwrap_or(false);
     if reopened {
-        logger::log_info("[AutoSwitch][Codex] 已打开切号前的桌面会话");
+        logger::log_info("[AutoSwitch][Codex] Reopened desktop session from before switch");
     } else {
-        logger::log_warn("[AutoSwitch][Codex] 未确认重新打开切号前的桌面会话");
+        logger::log_warn("[AutoSwitch][Codex] Did not confirm reopening desktop session from before switch");
     }
 }

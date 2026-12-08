@@ -1,0 +1,100 @@
+.action-toast {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(520px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.25));
+  background: var(--bg-secondary, #ffffff);
+  color: var(--text-primary, #0f172a);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+  backdrop-filter: blur(12px);
+  font-size: 13px;
+  font-weight: 550;
+  animation: actionToastSlideIn 180ms ease-out;
+}
+
+:root[data-theme='dark'] .action-toast,
+.orivanta-meridian[data-theme='dark'] .action-toast {
+  background: rgba(24, 30, 48, 0.94);
+  color: #f1f5f9;
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+.action-toast.is-success {
+  border-color: rgba(34, 197, 94, 0.45);
+}
+
+.action-toast.is-success .action-toast-icon {
+  color: #22c55e;
+}
+
+.action-toast.is-error {
+  border-color: rgba(239, 68, 68, 0.5);
+}
+
+.action-toast.is-error .action-toast-icon {
+  color: #ef4444;
+}
+
+.action-toast.is-warning {
+  border-color: rgba(245, 158, 11, 0.5);
+}
+
+.action-toast.is-warning .action-toast-icon {
+  color: #f59e0b;
+}
+
+.action-toast.is-info {
+  border-color: rgba(99, 102, 241, 0.45);
+}
+
+.action-toast.is-info .action-toast-icon {
+  color: #6366f1;
+}
+
+.action-toast-icon {
+  flex-shrink: 0;
+}
+
+.action-toast-text {
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.action-toast-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  opacity: 0.65;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.action-toast-close:hover {
+  opacity: 1;
+  background: rgba(148, 163, 184, 0.16);
+}
+
+@keyframes actionToastSlideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -8px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}

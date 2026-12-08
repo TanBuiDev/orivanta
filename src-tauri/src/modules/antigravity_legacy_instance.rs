@@ -177,7 +177,7 @@ pub fn resolve_auth_mode() -> AntigravityDesktopAuthMode {
     });
     let Some(info) = info else {
         modules::logger::log_warn(
-            "[Antigravity Legacy Instance] 无法确认 Antigravity 安装版本，默认采用系统凭据认证模式",
+            "[Antigravity Legacy Instance] Unable to determine Antigravity installed version, defaulting to system credential auth mode",
         );
         return AntigravityDesktopAuthMode::SystemCredential;
     };
@@ -304,11 +304,7 @@ pub fn create_instance(params: CreateInstanceParams) -> Result<InstanceProfile, 
         user_data_dir,
         working_dir: params.working_dir,
         extra_args: params.extra_args.trim().to_string(),
-        bind_account_id: if create_empty {
-            None
-        } else {
-            params.bind_account_id
-        },
+        bind_account_id: params.bind_account_id,
         model_routing: None,
         launch_mode: crate::models::InstanceLaunchMode::App,
         app_speed: crate::models::codex::CodexAppSpeed::Standard,

@@ -6,17 +6,19 @@ if (process.platform !== 'win32') {
 }
 
 const repoRoot = path.resolve(__dirname, '..');
-const targetExe = path.join(repoRoot, 'target', 'debug', 'cockpit_tools.exe');
-const escapedTarget = targetExe.replace(/'/g, "''").toLowerCase();
+const debugDir = path.join(repoRoot, 'target', 'debug');
+const targetExes = ['cockpit-tools.exe', 'cockpit_tools.exe', 'orivanta.exe'].map((name) =>
+  path.join(debugDir, name).replace(/'/g, "''").toLowerCase(),
+);
 
 const script = `
 $ErrorActionPreference = 'Stop'
-$target = '${escapedTarget}'
-$processes = Get-CimInstance Win32_Process -Filter "Name = 'cockpit_tools.exe'" |
-  Where-Object { $_.ExecutablePath -and ($_.ExecutablePath.ToLowerInvariant() -eq $target) }
+$targets = @(${targetExes.map((item) => `'${item}'`).join(', ')})
+$processes = Get-CimInstance Win32_Process |
+  Where-Object { $_.ExecutablePath -and ($targets -contains $_.ExecutablePath.ToLowerInvariant()) }
 foreach ($process in $processes) {
   Stop-Process -Id $process.ProcessId -Force
-  Write-Output ("Stopped stale Cockpit Tools debug process PID " + $process.ProcessId)
+  Write-Output ("Stopped stale debug process PID " + $process.ProcessId)
 }
 `;
 

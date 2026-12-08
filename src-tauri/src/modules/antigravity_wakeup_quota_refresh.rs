@@ -44,14 +44,14 @@ pub(super) fn schedule(app: &AppHandle, ids: impl IntoIterator<Item = String>) {
             let Some(id) = id else { break };
             let result = tokio::time::timeout(
                 Duration::from_secs(90),
-                crate::modules::account::refresh_quota_after_wakeup(id.clone()),
+                crate::modules::account::refresh_account_quota_in_background(id.clone()),
             )
             .await
             .map_err(|_| "刷新配额超时".to_string())
             .and_then(|result| result);
             if let Err(error) = result {
                 crate::modules::logger::log_warn(&format!(
-                    "[WakeupTasks] 唤醒后刷新配额失败: account_id={id}, error={error}"
+                    "[WakeupTasks] Failed to refresh quota after wakeup: account_id={id}, error={error}"
                 ));
             }
             tokio::task::yield_now().await;

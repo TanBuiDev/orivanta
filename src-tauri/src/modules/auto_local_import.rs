@@ -53,7 +53,7 @@ pub fn ensure_started(app_handle: AppHandle) {
         return;
     }
 
-    logger::log_info("[AutoLocalImport] 本机账号自动导入监听已启动");
+    logger::log_info("[AutoLocalImport] Local account auto-import watcher started");
     tauri::async_runtime::spawn(async move {
         tokio::select! {
             _ = tokio::time::sleep(Duration::from_secs(STARTUP_DELAY_SECONDS)) => {}
@@ -72,8 +72,8 @@ pub fn ensure_started(app_handle: AppHandle) {
 
 pub fn notify_config_changed(enabled: bool) {
     logger::log_info(&format!(
-        "[AutoLocalImport] 本机账号自动导入设置已{}",
-        if enabled { "启用" } else { "停用" }
+        "[AutoLocalImport] Local account auto-import setting {}",
+        if enabled { "enabled" } else { "disabled" }
     ));
     CONFIG_CHANGED.notify_one();
 }
@@ -368,7 +368,7 @@ async fn enrich_codebuddy_payload(
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "{log_prefix} 拉取账号资料失败，将保留本地导入结果: {err}"
+                "{log_prefix} Failed to fetch account profile, keeping local import result: {err}"
             ));
             local_payload
         }
@@ -499,7 +499,7 @@ async fn enrich_workbuddy_payload(
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "{log_prefix} 拉取账号资料失败，将保留本地导入结果: {err}"
+                "{log_prefix} Failed to fetch account profile, keeping local import result: {err}"
             ));
             local_payload
         }
@@ -741,7 +741,7 @@ async fn run_watch_cycle_with_mode(
         },
     };
     if IDENTITY_SCAN_IN_FLIGHT.swap(true, Ordering::SeqCst) {
-        logger::log_warn("[AutoLocalImport] 上一次本机身份扫描仍在运行，跳过重复扫描");
+        logger::log_warn("[AutoLocalImport] Previous local identity scan still running, skipping duplicate scan");
         return AutoLocalImportScanResult::default();
     }
     let task = tauri::async_runtime::spawn_blocking(move || {
@@ -751,12 +751,12 @@ async fn run_watch_cycle_with_mode(
     let (scanned, pending) = match tokio::time::timeout(IDENTITY_SCAN_TIMEOUT, task).await {
         Ok(Ok(result)) => result,
         Ok(Err(err)) => {
-            logger::log_warn(&format!("[AutoLocalImport] 后台本机身份扫描失败: {}", err));
+            logger::log_warn(&format!("[AutoLocalImport] Background local identity scan failed: {}", err));
             return AutoLocalImportScanResult::default();
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[AutoLocalImport] 本机身份扫描超时({:?})，后台任务完成前不再重复启动: {}",
+                "[AutoLocalImport] Local identity scan timed out ({:?}), will not restart until background task finishes: {}",
                 IDENTITY_SCAN_TIMEOUT, err
             ));
             return AutoLocalImportScanResult::default();
@@ -778,7 +778,7 @@ async fn run_watch_cycle_with_mode(
                 imported_any = true;
                 platforms.push(decision.platform.to_string());
                 logger::log_info(&format!(
-                    "[AutoLocalImport] 已自动导入本机账号: platform={}, identity_tag={}",
+                    "[AutoLocalImport] Auto-imported local account: platform={}, identity_tag={}",
                     decision.platform,
                     identity_log_tag(&decision.identity)
                 ));
@@ -804,7 +804,7 @@ async fn run_watch_cycle_with_mode(
             Err(error) => {
                 failed += 1;
                 logger::log_warn(&format!(
-                    "[AutoLocalImport] 自动导入失败: platform={}, error={}",
+                    "[AutoLocalImport] Auto-import failed: platform={}, error={}",
                     decision.platform, error
                 ));
             }

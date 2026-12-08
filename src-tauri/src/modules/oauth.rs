@@ -7,6 +7,7 @@ const USERINFO_URL: &str = "https://www.googleapis.com/oauth2/v2/userinfo";
 const AUTH_URL: &str = "https://accounts.google.com/o/oauth2/v2/auth";
 const DEFAULT_OAUTH_CLIENT_KEY: &str = "antigravity_enterprise";
 const TOKEN_REFRESH_SKEW_SECONDS: i64 = 900;
+pub const AICODE_SCOPE: &str = "https://www.googleapis.com/auth/aicode";
 // Match Antigravity-Manager's native OAuth UA and known-stable fallback.
 // Do not run version probes or remote discovery on the authorization path.
 const NATIVE_OAUTH_USER_AGENT: &str = "vscode/1.X.X (Antigravity/4.3.0)";
@@ -21,8 +22,19 @@ pub struct TokenResponse {
     pub refresh_token: Option<String>,
     #[serde(default)]
     pub id_token: Option<String>,
+    #[serde(default)]
+    pub scope: Option<String>,
     #[serde(skip)]
     pub oauth_client_key: Option<String>,
+}
+
+pub fn scope_lacks_aicode(scope: Option<&str>) -> bool {
+    let Some(scope) = scope.map(str::trim).filter(|value| !value.is_empty()) else {
+        return false;
+    };
+    !scope
+        .split_whitespace()
+        .any(|item| item.eq_ignore_ascii_case(AICODE_SCOPE))
 }
 
 #[derive(Debug, Serialize, Deserialize)]
@@ -97,7 +109,7 @@ pub fn get_auth_url(redirect_uri: &str, state: Option<&str>) -> String {
         ("response_type", "code"),
         ("scope", &scopes),
         ("access_type", "offline"),
-        ("prompt", "consent"),
+        ("prompt", "select_account consent"),
         ("include_granted_scopes", "true"),
     ];
 
@@ -111,7 +123,7 @@ pub fn get_auth_url(redirect_uri: &str, state: Option<&str>) -> String {
 
 /// 使用 Authorization Code 交换 Token
 pub async fn exchange_code(code: &str, redirect_uri: &str) -> Result<TokenResponse, String> {
-    crate::modules::logger::log_info(&format!("开始 Token 交换, redirect_uri: {}", redirect_uri));
+    crate::modules::logger::log_info(&format!("Starting token exchange, redirect_uri: {}", redirect_uri));
     let client = crate::utils::http::create_client(15);
     let (client_id, client_secret, client_key) = oauth_client_config(None)?;
 
@@ -136,7 +148,7 @@ pub async fn exchange_code(code: &str, redirect_uri: &str) -> Result<TokenRespon
         })?;
 
     let status = response.status();
-    crate::modules::logger::log_info(&format!("Token 交换响应状态: {}", status));
+    crate::modules::logger::log_info(&format!("Token exchange response status: {}", status));
 
     if status.is_success() {
         let mut token_res = response.json::<TokenResponse>().await.map_err(|e| {
@@ -147,10 +159,10 @@ pub async fn exchange_code(code: &str, redirect_uri: &str) -> Result<TokenRespon
         token_res.oauth_client_key = Some(client_key);
 
         if token_res.refresh_token.is_some() {
-            crate::modules::logger::log_info("Token 交换成功, 获取到 refresh_token");
+            crate::modules::logger::log_info("Token exchange succeeded, obtained refresh_token");
         } else {
             crate::modules::logger::log_warn(
-                "警告: Google 未返回 refresh_token, 可能之前已授权过此应用",
+                "Warning: Google did not return refresh_token; this app may have been authorized previously",
             );
         }
 
@@ -206,6 +218,11 @@ async fn refresh_access_token_at(
                 .await
                 .map_err(|e| format!("刷新数据解析失败: {}", e))?;
             token_data.oauth_client_key = Some(client_key);
+            if scope_lacks_aicode(token_data.scope.as_deref()) {
+                crate::modules::logger::log_warn(
+                    "[OAuth] Current refresh_token lacks https://www.googleapis.com/auth/aicode scope; Antigravity 2.35+ desktop may sign out automatically on launch. Re-authorize this account via OAuth.",
+                );
+            }
             return Ok(token_data);
         }
 
@@ -221,7 +238,7 @@ async fn refresh_access_token_at(
             .as_deref()
             == Some("invalid_grant");
         if attempt == 0 && invalid_grant {
-            crate::modules::logger::log_warn("OAuth invalid_grant，短暂退避后再次确认");
+            crate::modules::logger::log_warn("OAuth invalid_grant, re-checking after short backoff");
             tokio::time::sleep(std::time::Duration::from_millis(500)).await;
             continue;
         }
@@ -262,7 +279,7 @@ pub async fn ensure_fresh_token(
         return Ok(current_token.clone());
     }
 
-    crate::modules::logger::log_info("Token 即将过期，正在刷新...");
+    crate::modules::logger::log_info("Token expiring soon, refreshing...");
     let response = refresh_access_token_with_client(
         &current_token.refresh_token,
         current_token.oauth_client_key.as_deref(),
@@ -290,6 +307,11 @@ fn build_refreshed_token(
     .with_oauth_metadata(
         response.oauth_client_key,
         response.id_token.or_else(|| current_token.id_token.clone()),
+    )
+    .with_granted_scopes(
+        response
+            .scope
+            .or_else(|| current_token.granted_scopes.clone()),
     );
     token.is_gcp_tos = current_token.is_gcp_tos;
     token
@@ -302,3 +324,9 @@ fn token_needs_refresh(expiry_timestamp: i64, now: i64) -> bool {
 #[cfg(test)]
 #[path = "oauth_tests.rs"]
 mod tests;
+
+/// Cases that need the scope handling only this tree has; the shared test file
+/// above has to stay compilable from `cockpit-core`, which drops it.
+#[cfg(test)]
+#[path = "oauth_scope_tests.rs"]
+mod oauth_scope_tests;

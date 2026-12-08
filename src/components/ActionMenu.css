@@ -1,0 +1,85 @@
+.meridian-action-menu {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.meridian-card-more-trigger {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--meridian-text-muted, var(--text-secondary));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.meridian-card-more-trigger:hover {
+  background: var(--meridian-surface-2, rgba(15, 23, 42, 0.06));
+  border-color: var(--meridian-border, rgba(15, 23, 42, 0.1));
+  color: var(--meridian-text, var(--text-primary));
+}
+
+.meridian-card-more-trigger[aria-expanded='true'] {
+  background: var(--meridian-surface-2, rgba(15, 23, 42, 0.08));
+  border-color: var(--meridian-border, rgba(15, 23, 42, 0.14));
+  color: var(--meridian-text, var(--text-primary));
+}
+
+.meridian-action-menu .meridian-dropdown-panel,
+.meridian-dropdown-panel.is-portal {
+  position: absolute;
+  right: 0;
+  z-index: 60;
+  min-width: 196px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid var(--meridian-border);
+  background: var(--meridian-surface);
+  box-shadow: var(--meridian-shadow-md, 0 12px 28px rgba(15, 23, 42, 0.16));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: meridianMenuFadeIn 0.12s ease-out;
+}
+
+.meridian-dropdown-item-check {
+  margin-left: auto;
+  color: var(--meridian-brand, #4f46e5);
+  display: inline-flex;
+  align-items: center;
+}
+
+.meridian-action-menu .meridian-dropdown-panel.is-top {
+  bottom: calc(100% + 6px);
+  top: auto;
+  transform-origin: bottom right;
+}
+
+.meridian-action-menu .meridian-dropdown-panel.is-bottom {
+  top: calc(100% + 6px);
+  bottom: auto;
+  transform-origin: top right;
+}
+
+.meridian-dropdown-divider {
+  height: 1px;
+  margin: 4px 6px;
+  background: var(--meridian-border);
+}
+
+@keyframes meridianMenuFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}

@@ -106,7 +106,7 @@ fn resolve_antigravity_desktop_auth_mode_from_info(
     info: crate::commands::system::AntigravityInstalledVersionInfo,
 ) -> AntigravityDesktopAuthMode {
     modules::logger::log_info(&format!(
-        "[Antigravity] 检测到桌面版版本: version={}, path={}, source={}",
+        "[Antigravity] Detected desktop version: version={}, path={}, source={}",
         info.version, info.app_path, info.source
     ));
     match compare_versions(&info.version, "2.0.0") {
@@ -114,7 +114,7 @@ fn resolve_antigravity_desktop_auth_mode_from_info(
         Some(_) => AntigravityDesktopAuthMode::SystemCredential,
         None => {
             modules::logger::log_warn(&format!(
-                "[Antigravity] 无法解析 Antigravity 安装版本: {}，默认采用系统凭据认证模式",
+                "[Antigravity] Failed to parse Antigravity version: {}, defaulting to system credential auth mode",
                 info.version
             ));
             AntigravityDesktopAuthMode::SystemCredential
@@ -141,7 +141,7 @@ fn resolve_antigravity_desktop_auth_mode() -> Result<AntigravityDesktopAuthMode,
     }
 
     modules::logger::log_warn(
-        "[Antigravity] 无法确认 Antigravity 安装版本，将默认采用系统凭据认证模式",
+        "[Antigravity] Unable to determine Antigravity version, defaulting to system credential auth mode",
     );
     Ok(AntigravityDesktopAuthMode::SystemCredential)
 }
@@ -218,14 +218,15 @@ pub async fn add_account(refresh_token: String) -> Result<models::Account, Strin
         None,
         None,
     )
-    .with_oauth_metadata(token_res.oauth_client_key, token_res.id_token);
+    .with_oauth_metadata(token_res.oauth_client_key, token_res.id_token)
+    .with_granted_scopes(token_res.scope);
 
     let account = tauri::async_runtime::spawn_blocking(move || {
         modules::upsert_account(user_info.email.clone(), user_info.get_display_name(), token)
     })
     .await
     .map_err(|error| error.to_string())??;
-    modules::logger::log_info(&format!("添加账号成功: {}", account.email));
+    modules::logger::log_info(&format!("Account added successfully: {}", account.email));
 
     // 广播通知
     modules::websocket::broadcast_data_changed("account_added");
@@ -361,7 +362,7 @@ pub async fn get_current_account(
                     return Ok(Some(account));
                 }
                 Err(error) => modules::logger::log_warn(&format!(
-                    "[Antigravity] 当前账号绑定已失效，将回退全局当前账号: target={:?}, account_id={}, error={}",
+                    "[Antigravity] Current account binding is invalid, falling back to global current account: target={:?}, account_id={}, error={}",
                     runtime_target, account_id, error
                 )),
             }
@@ -435,17 +436,17 @@ pub async fn refresh_all_quotas(
         let mut switched = false;
         match run_auto_switch_for_runtime_target(&app, runtime_target.as_deref()).await {
             Ok(Some(account)) => {
-                modules::logger::log_info(&format!("[AutoSwitch] 自动切号完成: {}", account.email));
+                modules::logger::log_info(&format!("[AutoSwitch] Auto-switch completed: {}", account.email));
                 switched = true;
             }
             Ok(None) => {}
             Err(e) => {
-                modules::logger::log_warn(&format!("[AutoSwitch] 自动切号执行失败: {}", e));
+                modules::logger::log_warn(&format!("[AutoSwitch] Auto-switch failed: {}", e));
             }
         }
         if !switched {
             if let Err(e) = modules::account::run_quota_alert_if_needed() {
-                modules::logger::log_warn(&format!("[QuotaAlert] 预警检查失败: {}", e));
+                modules::logger::log_warn(&format!("[QuotaAlert] Alert check failed: {}", e));
             }
         }
         let _ = crate::modules::tray::update_tray_menu(&app);
@@ -481,20 +482,20 @@ async fn refresh_current_quota_for_target(
     match run_auto_switch_for_runtime_target(&app, runtime_target.as_deref()).await {
         Ok(Some(account)) => {
             modules::logger::log_info(&format!(
-                "[AutoSwitch] 当前账号刷新后自动切号完成: {}",
+                "[AutoSwitch] Auto-switch completed after current account refresh: {}",
                 account.email
             ));
             switched = true;
         }
         Ok(None) => {}
         Err(e) => {
-            modules::logger::log_warn(&format!("[AutoSwitch] 当前账号刷新后自动切号失败: {}", e));
+            modules::logger::log_warn(&format!("[AutoSwitch] Auto-switch failed after current account refresh: {}", e));
         }
     }
 
     if !switched {
         if let Err(e) = modules::account::run_quota_alert_if_needed() {
-            modules::logger::log_warn(&format!("[QuotaAlert] 当前账号刷新后预警检查失败: {}", e));
+            modules::logger::log_warn(&format!("[QuotaAlert] Alert check failed after current account refresh: {}", e));
         }
     }
 
@@ -574,16 +575,25 @@ async fn switch_account_legacy_antigravity(
 
 #[tauri::command]
 pub async fn antigravity_launch_current(runtime_target: Option<String>) -> Result<(), String> {
+    let account = tokio::task::spawn_blocking(modules::account::get_current_account)
+        .await
+        .map_err(|error| error.to_string())??;
+    let egress = match account {
+        Some(account) => modules::antigravity_proxy::launch_url(&account.id).await?,
+        None => None,
+    };
     tokio::task::spawn_blocking(move || {
         if normalize_antigravity_runtime_target(runtime_target.as_deref()) == AntigravityRuntimeTarget::Legacy {
             let settings = modules::antigravity_legacy_instance::load_default_settings()?;
             let args = modules::process::parse_extra_args(&settings.extra_args);
-            let pid = modules::process::start_antigravity_legacy_with_args("", &args)?;
+            let pid =
+                modules::process::start_antigravity_legacy_with_args_proxy("", &args, egress.as_deref())?;
             modules::antigravity_legacy_instance::update_default_pid(Some(pid))?;
         } else {
             let settings = modules::instance::load_default_settings()?;
             let args = modules::process::parse_extra_args(&settings.extra_args);
-            let pid = modules::process::start_antigravity_with_args("", &args)?;
+            let pid =
+                modules::process::start_antigravity_with_args_proxy("", &args, egress.as_deref())?;
             modules::instance::update_default_pid(Some(pid))?;
         }
         Ok(())
@@ -674,7 +684,7 @@ pub async fn switch_account(
         return Err(format!("账号已切换，但启动 Antigravity IDE 失败: {}", err));
     }
 
-    modules::logger::log_info(&format!("账号切换完成: {}", account.email));
+    modules::logger::log_info(&format!("Account switch completed: {}", account.email));
 
     // 广播切换完成通知
     modules::websocket::broadcast_account_switched(&account.id, &account.email);
@@ -745,6 +755,31 @@ pub async fn update_account_note(
             aux_email,
         },
     )
+}
+
+/// 更新 Antigravity 账号的自定义出口代理（None/空 = 清除，跟随全局代理）。
+#[tauri::command]
+pub async fn update_antigravity_account_egress_proxy(
+    account_id: String,
+    egress_proxy_url: Option<String>,
+) -> Result<models::Account, String> {
+    let mut account = modules::account::load_account(&account_id)?;
+    let trimmed = egress_proxy_url.as_deref().map(str::trim).unwrap_or("");
+    let value = if trimmed.is_empty() {
+        None
+    } else {
+        let lowered = trimmed.to_lowercase();
+        let supported = ["http://", "https://", "socks5://", "socks5h://"]
+            .iter()
+            .any(|scheme| lowered.starts_with(scheme));
+        if !supported {
+            return Err("ANTIGRAVITY_EGRESS_PROXY_INVALID_URL".to_string());
+        }
+        Some(trimmed.to_string())
+    };
+    account.egress_proxy_url = value;
+    modules::account::save_account(&account)?;
+    Ok(account)
 }
 
 /// 从本地客户端同步当前账号状态

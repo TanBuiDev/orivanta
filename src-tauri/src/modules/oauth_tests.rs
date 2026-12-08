@@ -12,7 +12,7 @@ fn authorization_url_matches_upstream_consent_and_preserves_voice_scope() {
     assert_eq!(params["state"], "state & value");
     assert_eq!(params["response_type"], "code");
     assert_eq!(params["access_type"], "offline");
-    assert_eq!(params["prompt"], "consent");
+    assert_eq!(params["prompt"], "select_account consent");
     assert_eq!(params["include_granted_scopes"], "true");
     assert_eq!(
         params["scope"].split_whitespace().collect::<Vec<_>>(),

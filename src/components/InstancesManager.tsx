@@ -12,6 +12,7 @@ import {
   type ReactNode,
 } from "react";
 import { createPortal } from "react-dom";
+import { ActionToast } from "./ActionToast";
 import { useTranslation } from "react-i18next";
 import { preflightCodexProxyInstance } from "../services/codexProxyEngineService";
 import { proxyEnginePrerequisiteKey } from "../utils/codexProxyEnginePrerequisite";
@@ -2689,20 +2690,10 @@ export function InstancesManager<TAccount extends AccountLike>({
         </div>
       </div>
 
-      {message && (
-        <div
-          className={`action-message${message.tone ? ` ${message.tone}` : ""}`}
-        >
-          <span className="action-message-text">{message.text}</span>
-          <button
-            className="action-message-close"
-            onClick={() => setMessage(null)}
-            aria-label={t("common.close", "关闭")}
-          >
-            <X size={14} />
-          </button>
-        </div>
-      )}
+      <ActionToast
+        message={message}
+        onClose={() => setMessage(null)}
+      />
 
       {loading && instances.length === 0 ? (
         <div className="loading-state">{t("common.loading", "加载中...")}</div>

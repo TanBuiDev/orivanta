@@ -13,6 +13,7 @@ static LOCALES: std::sync::LazyLock<HashMap<&'static str, Value>> =
             ("en", include_str!("../../../../src/locales/en.json")),
             ("es", include_str!("../../../../src/locales/es.json")),
             ("fr", include_str!("../../../../src/locales/fr.json")),
+            ("id", include_str!("../../../../src/locales/id.json")),
             ("it", include_str!("../../../../src/locales/it.json")),
             ("ja", include_str!("../../../../src/locales/ja.json")),
             ("ko", include_str!("../../../../src/locales/ko.json")),
@@ -110,6 +111,92 @@ pub fn translate(locale: &str, key: &str, replacements: &[(&str, &str)]) -> Stri
         output = output.replace(&format!("{{{{{}}}}}", name), value);
     }
     output
+}
+
+fn escape_html_attr_or_text(input: &str) -> String {
+    input
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#39;")
+}
+
+pub fn localized_oauth_text(locale: &str, key: &str) -> String {
+    let i18n_key = match key {
+        "success_title" => "oauthCallback.successTitle",
+        "success_hint" => "oauthCallback.successHint",
+        "fail_title" => "oauthCallback.failTitle",
+        "pending_title" => "oauthCallback.pendingTitle",
+        "pending_heading" => "oauthCallback.pendingHeading",
+        "pending_hint" => "oauthCallback.pendingHint",
+        "missing_params_hint" => "oauthCallback.missingParamsHint",
+        "trae_callback_done" => "oauthCallback.traeCallbackDone",
+        "trae_callback_failed" => "oauthCallback.traeCallbackFailed",
+        "err_read_request" => "oauthCallback.errReadRequest",
+        "err_invalid_request" => "oauthCallback.errInvalidRequest",
+        "err_invalid_url" => "oauthCallback.errInvalidUrl",
+        "err_missing_code" => "oauthCallback.errMissingCode",
+        "err_missing_state" => "oauthCallback.errMissingState",
+        "err_state_mismatch" => "oauthCallback.errStateMismatch",
+        _ => return "Orivanta".to_string(),
+    };
+    translate(locale, i18n_key, &[])
+}
+
+pub fn render_oauth_callback_html(
+    locale: &str,
+    success: bool,
+    provider: Option<&str>,
+    custom_heading: Option<&str>,
+    message: Option<&str>,
+    auto_close_ms: Option<u32>,
+) -> String {
+    let title_text = custom_heading
+        .map(str::to_string)
+        .unwrap_or_else(|| {
+            if success {
+                localized_oauth_text(locale, "success_title")
+            } else {
+                localized_oauth_text(locale, "fail_title")
+            }
+        });
+    let body_text = message
+        .map(str::to_string)
+        .unwrap_or_else(|| {
+            if success {
+                localized_oauth_text(locale, "success_hint")
+            } else {
+                localized_oauth_text(locale, "err_state_mismatch")
+            }
+        });
+    let page_title = match provider {
+        Some(name) if !name.trim().is_empty() => {
+            format!("{} — {} · Orivanta", name.trim(), title_text)
+        }
+        _ => format!("{} · Orivanta", title_text),
+    };
+    let icon = if success { "✅" } else { "❌" };
+    let heading_color = if success { "#4ade80" } else { "#f87171" };
+    let lang_attr = if locale.trim().is_empty() {
+        "en"
+    } else {
+        locale.trim()
+    };
+    let auto_close_script = auto_close_ms
+        .map(|ms| format!("<script>setTimeout(function() {{ window.close(); }}, {ms});</script>"))
+        .unwrap_or_default();
+
+    format!(
+        "<!DOCTYPE html><html lang=\"{lang}\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>{page_title}</title></head><body style=\"font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; display:flex; align-items:center; justify-content:center; min-height:100vh; margin:0; padding:24px; background:#0d1117; color:#e6edf3;\"><div style=\"text-align:center; max-width:480px;\"><h1 style=\"color:{heading_color}; margin:0 0 12px; font-size:28px;\">{icon} {heading}</h1><p style=\"margin:0; font-size:15px; line-height:1.6; color:#9da7b3; word-break:break-word;\">{body}</p></div>{auto_close_script}</body></html>",
+        lang = escape_html_attr_or_text(lang_attr),
+        page_title = escape_html_attr_or_text(&page_title),
+        heading_color = heading_color,
+        icon = icon,
+        heading = escape_html_attr_or_text(&title_text),
+        body = escape_html_attr_or_text(&body_text),
+        auto_close_script = auto_close_script,
+    )
 }
 
 #[cfg(test)]

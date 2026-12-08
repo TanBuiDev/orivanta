@@ -332,7 +332,7 @@ fn load_account_from_path(path: &Path, account_id: &str) -> Option<GrokAccount> 
             // immediately; the encryption rewrite remains deferred off the read path.
             if let Err(error) = set_mode(path, 0o600) {
                 logger::log_warn(&format!(
-                    "[Grok Account] 收紧账号详情权限失败: account_id={}, error={}",
+                    "[Grok Account] Failed to restrict account details permissions: account_id={}, error={}",
                     account_id, error
                 ));
             }
@@ -352,14 +352,14 @@ fn load_account_from_path(path: &Path, account_id: &str) -> Option<GrokAccount> 
                             Ok(current) if current == expected_content => {}
                             Ok(_) => {
                                 logger::log_info(&format!(
-                                    "[Grok Account] 延迟迁移跳过：源文件已变化 account_id={}",
+                                    "[Grok Account] Deferred migration skipped: source file changed, account_id={}",
                                     account_id_owned
                                 ));
                                 return;
                             }
                             Err(_) => {
                                 logger::log_info(&format!(
-                                    "[Grok Account] 延迟迁移跳过：源文件不存在 account_id={}",
+                                    "[Grok Account] Deferred migration skipped: source file does not exist, account_id={}",
                                     account_id_owned
                                 ));
                                 return;
@@ -397,19 +397,19 @@ fn load_account_from_path(path: &Path, account_id: &str) -> Option<GrokAccount> 
                 match write_result {
                     Ok(()) => {
                         logger::log_warn(&format!(
-                            "[Grok Account] 账号详情损坏，已从备份恢复: account_id={}",
+                            "[Grok Account] Account details corrupted, restored from backup: account_id={}",
                             account_id
                         ));
                         return Some(account);
                     }
                     Err(restore_error) => logger::log_warn(&format!(
-                        "[Grok Account] 账号详情损坏且备份恢复失败: account_id={}, parse_error={}, restore_error={}",
+                        "[Grok Account] Account details corrupted and backup restore failed: account_id={}, parse_error={}, restore_error={}",
                         account_id, error, restore_error
                     )),
                 }
             } else {
                 logger::log_warn(&format!(
-                    "[Grok Account] 账号详情损坏且没有有效备份: account_id={}, error={}",
+                    "[Grok Account] Account details corrupted and no valid backup available: account_id={}, error={}",
                     account_id, error
                 ));
             }
@@ -943,13 +943,13 @@ pub fn inject_to_default(account_id: &str) -> Result<String, String> {
     provider_current_state::set_current_account_id("grok", Some(account_id))?;
     if wrote_official_auth {
         logger::log_info(&format!(
-            "[Grok Account] 已同步官方登录: account_id={}, auth_path={}",
+            "[Grok Account] Synced official login: account_id={}, auth_path={}",
             account_id,
             auth_path.display()
         ));
     } else {
         logger::log_info(&format!(
-            "[Grok Account] API Key 账号已选中，官方 auth.json 保持不变: account_id={}",
+            "[Grok Account] API Key account selected, official auth.json left unchanged: account_id={}",
             account_id
         ));
     }
@@ -1540,7 +1540,7 @@ pub fn remove_account(account_id: &str) -> Result<(), String> {
     let unbound = crate::modules::grok_instance::unbind_account(&id)?;
     if !unbound.is_empty() {
         logger::log_info(&format!(
-            "删除 Grok 账号前已自动解绑实例: account_id={}, instances={}",
+            "Auto-unbound instances before deleting Grok account: account_id={}, instances={}",
             id,
             unbound.join(", ")
         ));
@@ -1733,7 +1733,7 @@ where
             Ok(response) => return Ok(response),
             Err(error) if attempt < max_attempts => {
                 logger::log_warn(&format!(
-                    "[Grok Account] {} 传输失败，第 {}/{} 次: {}",
+                    "[Grok Account] {} transport failed, attempt {}/{}: {}",
                     label, attempt, max_attempts, error
                 ));
                 // 线性退避：0.5s / 1s / 1.5s…
@@ -2102,7 +2102,7 @@ fn adopt_best_live_credentials(account: &mut GrokAccount) -> Result<bool, String
     let changed = apply_live_credential_candidate(account, &best);
     if changed {
         logger::log_info(&format!(
-            "[Grok Account] 已采用最新同账号凭据: account_id={}, email={}, source={}, path={}, observed_at={}, expires_at={:?}",
+            "[Grok Account] Adopted latest credentials for same account: account_id={}, email={}, source={}, path={}, observed_at={}, expires_at={:?}",
             account.id,
             account.email,
             best.source.as_str(),
@@ -2400,7 +2400,7 @@ fn save_refreshed_account(
             expected_default_access_token,
         )? {
             logger::log_info(&format!(
-                "[Grok Account] 官方登录已被外部切换，跳过刷新回写: account_id={}",
+                "[Grok Account] Official login was switched externally, skipping refresh writeback: account_id={}",
                 account.id
             ));
         }
@@ -2534,7 +2534,7 @@ async fn refresh_account_inner_with_io(
         account.quota_query_last_error = Some(error.clone());
         account.quota_query_last_error_at = Some(now_ms());
         logger::log_warn(&format!(
-            "[Grok Account] 配额查询失败（保留缓存展示）: account_id={}, error={}",
+            "[Grok Account] Quota query failed (keeping cached display): account_id={}, error={}",
             account.id, error
         ));
     }

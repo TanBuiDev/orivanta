@@ -21,7 +21,7 @@ pub(super) fn prepare_startup(home: &Path, state: &Value) -> bool {
         Ok(changed) => changed,
         Err(error) => {
             crate::modules::logger::log_warn(&format!(
-                "[Codex SSH] 自动重连启动配置未更新，保留原配置: {error}"
+                "[Codex SSH] Auto-reconnect startup config not updated, keeping original config: {error}"
             ));
             false
         }
@@ -78,7 +78,7 @@ pub(super) fn inherit_scoped_auto_connect(state: &mut Value, next_owner: Option<
     }
     let key = identity::scoped_auto_connect_key(next_owner);
     if state.get(&key).is_some_and(|value| !value.is_object()) {
-        crate::modules::logger::log_warn("[Codex SSH] 目标账号的自动连接设置格式不受支持");
+        crate::modules::logger::log_warn("[Codex SSH] Unsupported auto-connect settings format for target account");
         return;
     }
     let mut target = object(&state[&key]);

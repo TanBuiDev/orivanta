@@ -103,7 +103,7 @@ fn transfer_local_sessions(
         // 旧版的 per-uid 本地会话目录，因此这里只跳过目录级合并，仍需执行下方
         // 的数据库层 user_id 重映射（这才是 WorkBuddy 真正生效的会话合并）。
         logger::log_warn(&format!(
-            "[WorkBuddy Session Transfer] 未找到来源账号本地会话目录（uid={}），跳过目录级合并，将继续执行数据库层合并",
+            "[WorkBuddy Session Transfer] Source account local session directory not found (uid={}), skipping directory-level merge and continuing with database-level merge",
             source_uid
         ));
     } else {
@@ -146,12 +146,12 @@ fn transfer_local_sessions(
     match transfer_local_pins(&config_dir, source, target, &backup_root.join("pins")) {
         Ok(added) => report.added_pins = added,
         Err(error) => logger::log_warn(&format!(
-            "[WorkBuddy Session Transfer] 置顶任务同步失败: {error}"
+            "[WorkBuddy Session Transfer] Pinned task sync failed: {error}"
         )),
     }
 
     logger::log_info(&format!(
-        "[WorkBuddy Session Transfer] 合并完成: source_uid={}, target_uid={}, workspaces={}, added={}, replaced={}, db_rows={}, pins={}",
+        "[WorkBuddy Session Transfer] Merge completed: source_uid={}, target_uid={}, workspaces={}, added={}, replaced={}, db_rows={}, pins={}",
         source_uid,
         target_uid,
         report.scanned_workspaces,

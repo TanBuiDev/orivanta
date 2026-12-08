@@ -1,0 +1,74 @@
+.meridian-floating-popover {
+  position: fixed;
+  z-index: 11500;
+  border-radius: 12px;
+  border: 1px solid var(--meridian-border, var(--border));
+  background: var(--meridian-surface, var(--bg-card));
+  color: var(--meridian-text, var(--text-primary));
+  box-shadow: var(--meridian-shadow-lg, 0 16px 38px rgba(15, 23, 42, 0.2));
+  overflow: hidden;
+  animation: meridianPopoverFadeIn 0.14s ease-out;
+}
+
+.meridian-floating-popover-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--meridian-border, var(--border));
+  background: var(--meridian-surface-2, var(--bg-secondary));
+}
+
+.meridian-floating-popover-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--meridian-text, var(--text-primary));
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meridian-floating-popover-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.meridian-floating-popover-close {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--meridian-text-muted, var(--text-secondary));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.meridian-floating-popover-close:hover {
+  background: var(--meridian-surface, rgba(15, 23, 42, 0.08));
+  color: var(--meridian-text, var(--text-primary));
+}
+
+.meridian-floating-popover-body {
+  overflow-y: auto;
+  padding: 8px;
+}
+
+@keyframes meridianPopoverFadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.97) translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}

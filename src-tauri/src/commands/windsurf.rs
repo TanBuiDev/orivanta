@@ -34,7 +34,7 @@ async fn refresh_windsurf_account_after_login(account: WindsurfAccount) -> Winds
         Ok(refreshed) => refreshed,
         Err(e) => {
             logger::log_warn(&format!(
-                "[Windsurf OAuth] 登录后自动刷新失败: account_id={}, error={}",
+                "[Windsurf OAuth] Auto-refresh failed after login: account_id={}, error={}",
                 account_id, e
             ));
             account
@@ -100,17 +100,17 @@ pub async fn refresh_windsurf_token(
 ) -> Result<WindsurfAccount, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Windsurf Command] 手动刷新账号开始: account_id={}",
+        "[Windsurf Command] Manual account refresh started: account_id={}",
         account_id
     ));
     match windsurf_account::refresh_account_token(&account_id).await {
         Ok(account) => {
             if let Err(e) = windsurf_account::run_quota_alert_if_needed() {
-                logger::log_warn(&format!("[QuotaAlert][Windsurf] 预警检查失败: {}", e));
+                logger::log_warn(&format!("[QuotaAlert][Windsurf] Alert check failed: {}", e));
             }
             let _ = crate::modules::tray::update_tray_menu(&app);
             logger::log_info(&format!(
-                "[Windsurf Command] 手动刷新账号完成: account_id={}, login={}, elapsed={}ms",
+                "[Windsurf Command] Manual account refresh completed: account_id={}, login={}, elapsed={}ms",
                 account.id,
                 account.github_login,
                 started_at.elapsed().as_millis()
@@ -119,7 +119,7 @@ pub async fn refresh_windsurf_token(
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[Windsurf Command] 手动刷新账号失败: account_id={}, elapsed={}ms, error={}",
+                "[Windsurf Command] Manual account refresh failed: account_id={}, elapsed={}ms, error={}",
                 account_id,
                 started_at.elapsed().as_millis(),
                 err
@@ -132,7 +132,7 @@ pub async fn refresh_windsurf_token(
 #[tauri::command]
 pub async fn refresh_all_windsurf_tokens(app: AppHandle) -> Result<i32, String> {
     let started_at = Instant::now();
-    logger::log_info("[Windsurf Command] 手动批量刷新开始");
+    logger::log_info("[Windsurf Command] Manual batch refresh started");
     let results = windsurf_account::refresh_all_tokens().await?;
     let success_count = results.iter().filter(|(_, r)| r.is_ok()).count();
     let failed: Vec<String> = results
@@ -141,13 +141,13 @@ pub async fn refresh_all_windsurf_tokens(app: AppHandle) -> Result<i32, String> 
         .collect();
     if failed.is_empty() {
         logger::log_info(&format!(
-            "[Windsurf Command] 手动批量刷新完成: success={}, elapsed={}ms",
+            "[Windsurf Command] Manual batch refresh completed: success={}, elapsed={}ms",
             success_count,
             started_at.elapsed().as_millis()
         ));
     } else {
         logger::log_warn(&format!(
-            "[Windsurf Command] 手动批量刷新完成(部分失败): success={}, failed={}, elapsed={}ms, details={}",
+            "[Windsurf Command] Manual batch refresh completed (partial failure): success={}, failed={}, elapsed={}ms, details={}",
             success_count,
             failed.len(),
             started_at.elapsed().as_millis(),
@@ -157,7 +157,7 @@ pub async fn refresh_all_windsurf_tokens(app: AppHandle) -> Result<i32, String> 
     if success_count > 0 {
         if let Err(e) = windsurf_account::run_quota_alert_if_needed() {
             logger::log_warn(&format!(
-                "[QuotaAlert][Windsurf] 全量刷新后预警检查失败: {}",
+                "[QuotaAlert][Windsurf] Alert check failed after full refresh: {}",
                 e
             ));
         }
@@ -168,7 +168,7 @@ pub async fn refresh_all_windsurf_tokens(app: AppHandle) -> Result<i32, String> 
 
 #[tauri::command]
 pub async fn windsurf_oauth_login_start() -> Result<WindsurfOAuthStartResponse, String> {
-    logger::log_info("Windsurf OAuth start 命令触发");
+    logger::log_info("Windsurf OAuth start command triggered");
     windsurf_oauth::start_login().await
 }
 
@@ -178,14 +178,14 @@ pub async fn windsurf_oauth_login_complete(
     login_id: String,
 ) -> Result<WindsurfAccount, String> {
     logger::log_info(&format!(
-        "Windsurf OAuth complete 命令触发: login_id={}",
+        "Windsurf OAuth complete command triggered: login_id={}",
         login_id
     ));
     let payload = windsurf_oauth::complete_login(&login_id).await?;
     let account = windsurf_account::upsert_account(payload)?;
     let account = refresh_windsurf_account_after_login(account).await;
     logger::log_info(&format!(
-        "Windsurf OAuth complete 成功: account_id={}, login={}",
+        "Windsurf OAuth complete succeeded: account_id={}, login={}",
         account.id, account.github_login
     ));
     let _ = crate::modules::tray::update_tray_menu(&app);
@@ -195,7 +195,7 @@ pub async fn windsurf_oauth_login_complete(
 #[tauri::command]
 pub fn windsurf_oauth_login_cancel(login_id: Option<String>) -> Result<(), String> {
     logger::log_info(&format!(
-        "Windsurf OAuth cancel 命令触发: login_id={}",
+        "Windsurf OAuth cancel command triggered: login_id={}",
         login_id.as_deref().unwrap_or("<none>")
     ));
     windsurf_oauth::cancel_login(login_id.as_deref())
@@ -226,10 +226,10 @@ pub async fn add_windsurf_account_with_password(
     email: String,
     password: String,
 ) -> Result<WindsurfAccount, String> {
-    logger::log_info("[Windsurf Command] 邮箱密码登录开始");
+    logger::log_info("[Windsurf Command] Email/password login started");
     let account = add_windsurf_account_from_password(&email, &password).await?;
     logger::log_info(&format!(
-        "[Windsurf Command] 邮箱密码登录成功: account_id={}, login={}",
+        "[Windsurf Command] Email/password login succeeded: account_id={}, login={}",
         account.id, account.github_login
     ));
     let _ = crate::modules::tray::update_tray_menu(&app);
@@ -247,7 +247,7 @@ pub async fn add_windsurf_accounts_with_password(
 
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Windsurf Command] 批量邮箱密码登录开始: count={}",
+        "[Windsurf Command] Batch email/password login started: count={}",
         credentials.len()
     ));
 
@@ -269,14 +269,14 @@ pub async fn add_windsurf_accounts_with_password(
         match add_windsurf_account_from_password(&email, &password).await {
             Ok(account) => {
                 logger::log_info(&format!(
-                    "[Windsurf Command] 批量邮箱密码登录成功: account_id={}, login={}",
+                    "[Windsurf Command] Batch email/password login succeeded: account_id={}, login={}",
                     account.id, account.github_login
                 ));
                 accounts.push(account);
             }
             Err(error) => {
                 logger::log_warn(&format!(
-                    "[Windsurf Command] 批量邮箱密码登录失败: email={}, error={}",
+                    "[Windsurf Command] Batch email/password login failed: email={}, error={}",
                     email, error
                 ));
                 failures.push(WindsurfPasswordCredentialFailure {
@@ -296,13 +296,13 @@ pub async fn add_windsurf_accounts_with_password(
     let failed_count = failures.len();
     if failed_count == 0 {
         logger::log_info(&format!(
-            "[Windsurf Command] 批量邮箱密码登录完成: success={}, elapsed={}ms",
+            "[Windsurf Command] Batch email/password login completed: success={}, elapsed={}ms",
             success_count,
             started_at.elapsed().as_millis()
         ));
     } else {
         logger::log_warn(&format!(
-            "[Windsurf Command] 批量邮箱密码登录完成(部分失败): success={}, failed={}, elapsed={}ms",
+            "[Windsurf Command] Batch email/password login completed (partial failure): success={}, failed={}, elapsed={}ms",
             success_count,
             failed_count,
             started_at.elapsed().as_millis()
@@ -337,13 +337,13 @@ pub async fn inject_windsurf_to_vscode(
 ) -> Result<String, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Windsurf Switch] 开始切换账号: account_id={}",
+        "[Windsurf Switch] Starting account switch: account_id={}",
         account_id
     ));
     let account = windsurf_account::load_account(&account_id)
         .ok_or_else(|| format!("Windsurf account not found: {}", account_id))?;
     logger::log_info(&format!(
-        "[Windsurf Switch] 目标账号信息: login={}, email={}",
+        "[Windsurf Switch] Target account info: login={}, email={}",
         account.github_login,
         account.github_email.as_deref().unwrap_or("-")
     ));
@@ -353,7 +353,7 @@ pub async fn inject_windsurf_to_vscode(
         None,
         Some(false),
     ) {
-        logger::log_warn(&format!("更新 Windsurf 默认实例绑定账号失败: {}", e));
+        logger::log_warn(&format!("Failed to update Windsurf default instance bound account: {}", e));
     }
     crate::modules::provider_current_state::set_current_account_id(
         "windsurf",
@@ -368,7 +368,7 @@ pub async fn inject_windsurf_to_vscode(
         Ok(_) => None,
         Err(e) => {
             if e.starts_with("APP_PATH_NOT_FOUND:") || e.contains("启动 Windsurf 失败") {
-                logger::log_warn(&format!("Windsurf 默认实例启动失败: {}", e));
+                logger::log_warn(&format!("Failed to start Windsurf default instance: {}", e));
                 if e.starts_with("APP_PATH_NOT_FOUND:") || e.contains("APP_PATH_NOT_FOUND:") {
                     let _ = app.emit(
                         "app:path_missing",
@@ -386,7 +386,7 @@ pub async fn inject_windsurf_to_vscode(
     if let Some(err) = launch_warning {
         let _ = crate::modules::tray::update_tray_menu(&app);
         logger::log_warn(&format!(
-            "[Windsurf Switch] 切号完成但启动失败: account_id={}, login={}, elapsed={}ms, error={}",
+            "[Windsurf Switch] Account switch completed but launch failed: account_id={}, login={}, elapsed={}ms, error={}",
             account.id,
             account.github_login,
             started_at.elapsed().as_millis(),
@@ -396,7 +396,7 @@ pub async fn inject_windsurf_to_vscode(
     } else {
         let _ = crate::modules::tray::update_tray_menu(&app);
         logger::log_info(&format!(
-            "[Windsurf Switch] 切号成功: account_id={}, login={}, elapsed={}ms",
+            "[Windsurf Switch] Account switch succeeded: account_id={}, login={}, elapsed={}ms",
             account.id,
             account.github_login,
             started_at.elapsed().as_millis()

@@ -163,8 +163,8 @@ fn configure_macos_status_item_identity<R: Runtime>(tray: &TrayIcon<R>) {
     });
 
     match result {
-        Ok(detail) => logger::log_info(&format!("[Tray] macOS 状态栏项目身份已设置: {}", detail)),
-        Err(err) => logger::log_warn(&format!("[Tray] macOS 状态栏项目身份设置失败: {}", err)),
+        Ok(detail) => logger::log_info(&format!("[Tray] macOS status bar item identity set: {}", detail)),
+        Err(err) => logger::log_warn(&format!("[Tray] Failed to set macOS status bar item identity: {}", err)),
     }
 }
 
@@ -189,7 +189,7 @@ pub fn apply_tray_icon_style<R: Runtime>(app: &tauri::AppHandle<R>) -> Result<()
             Err(err) => format!("rect_error={}", err),
         };
         logger::log_info(&format!(
-            "[Tray] macOS 菜单栏图标样式已应用: style={}, icon={}x{}, template={}, {}",
+            "[Tray] macOS menu bar icon style applied: style={}, icon={}x{}, template={}, {}",
             style.as_str(),
             icon_width,
             icon_height,
@@ -573,7 +573,7 @@ pub fn create_tray_skeleton<R: Runtime>(
             Err(err) => format!("rect_error={}", err),
         };
         logger::log_info(&format!(
-            "[Tray] macOS 骨架托盘状态: {}, {}",
+            "[Tray] macOS skeleton tray state: {}, {}",
             tray_icon_log, rect_log
         ));
     }
@@ -984,15 +984,40 @@ fn get_account_display_info(platform: PlatformId, lang: &str) -> AccountDisplayI
 }
 
 #[cfg(not(target_os = "macos"))]
+fn build_antigravity_summary_window_lines(
+    lang: &str,
+    quota: &crate::models::quota::QuotaData,
+) -> Vec<String> {
+    crate::modules::quota::resolve_antigravity_summary_windows(lang, quota)
+        .into_iter()
+        .map(|window| {
+            let reset_ts = parse_model_reset_ts(&window.reset_time);
+            let reset_text = reset_ts.map(|ts| format_reset_time_from_ts(lang, Some(ts)));
+            format_quota_line(
+                lang,
+                &window.label,
+                &format_percent_text(window.percentage),
+                reset_text.as_deref(),
+            )
+        })
+        .collect()
+}
+
+#[cfg(not(target_os = "macos"))]
 fn build_antigravity_display_info(lang: &str) -> AccountDisplayInfo {
     match crate::modules::account::get_current_account() {
         Ok(Some(account)) => {
             let quota_lines = if let Some(quota) = &account.quota {
-                let grouped_lines = build_antigravity_group_quota_lines(lang, &quota.models);
-                if grouped_lines.is_empty() {
-                    build_model_quota_lines(lang, &quota.models)
+                let window_lines = build_antigravity_summary_window_lines(lang, quota);
+                if !window_lines.is_empty() {
+                    window_lines
                 } else {
-                    grouped_lines
+                    let grouped_lines = build_antigravity_group_quota_lines(lang, &quota.models);
+                    if grouped_lines.is_empty() {
+                        build_model_quota_lines(lang, &quota.models)
+                    } else {
+                        grouped_lines
+                    }
                 }
             } else {
                 vec![get_text("loading", lang)]
@@ -1020,12 +1045,7 @@ fn normalize_antigravity_model_for_match(value: &str) -> String {
     {
         return "gemini-4-carbon".into();
     }
-    if normalized.starts_with("gemini-4-argon")
-        || matches!(
-            normalized.as_str(),
-            "argon:weekly" | "gemini-argon-wtu-weekly"
-        )
-    {
+    if normalized.starts_with("gemini-4-argon") {
         return "gemini-4-argon".into();
     }
     if normalized.starts_with("gemini-3.8-flash") {
@@ -3756,12 +3776,12 @@ fn format_reset_time(lang: &str, reset_time: &str) -> String {
 /// 处理菜单事件
 fn handle_menu_event<R: Runtime>(app: &tauri::AppHandle<R>, event: tauri::menu::MenuEvent) {
     let id = event.id().as_ref();
-    logger::log_info(&format!("[Tray] 菜单点击: {}", id));
+    logger::log_info(&format!("[Tray] Menu clicked: {}", id));
 
     match id {
         menu_ids::SHOW_WINDOW => {
             if let Err(err) = crate::modules::floating_card_window::show_main_window(app) {
-                logger::log_warn(&format!("[Tray] 显示主窗口失败: {}", err));
+                logger::log_warn(&format!("[Tray] Failed to show main window: {}", err));
             }
         }
         menu_ids::REFRESH_QUOTA => {
@@ -3774,7 +3794,7 @@ fn handle_menu_event<R: Runtime>(app: &tauri::AppHandle<R>, event: tauri::menu::
             if let Err(err) =
                 crate::modules::floating_card_window::show_main_window_and_navigate(app, "settings")
             {
-                logger::log_warn(&format!("[Tray] 打开设置页失败: {}", err));
+                logger::log_warn(&format!("[Tray] Failed to open settings page: {}", err));
             }
         }
         menu_ids::QUIT => {
@@ -3791,7 +3811,7 @@ fn handle_menu_event<R: Runtime>(app: &tauri::AppHandle<R>, event: tauri::menu::
                     )
                 {
                     logger::log_warn(&format!(
-                        "[Tray] 打开平台页面失败: platform={}, err={}",
+                        "[Tray] Failed to open platform page: platform={}, err={}",
                         platform.as_str(),
                         err
                     ));
@@ -3802,7 +3822,7 @@ fn handle_menu_event<R: Runtime>(app: &tauri::AppHandle<R>, event: tauri::menu::
                         app, "overview",
                     )
                 {
-                    logger::log_warn(&format!("[Tray] 打开 Antigravity IDE 总览失败: {}", err));
+                    logger::log_warn(&format!("[Tray] Failed to open Antigravity IDE overview: {}", err));
                 }
             } else if id.starts_with("codex_") {
                 if let Err(err) =
@@ -3810,7 +3830,7 @@ fn handle_menu_event<R: Runtime>(app: &tauri::AppHandle<R>, event: tauri::menu::
                         app, "codex",
                     )
                 {
-                    logger::log_warn(&format!("[Tray] 打开 Codex 页面失败: {}", err));
+                    logger::log_warn(&format!("[Tray] Failed to open Codex page: {}", err));
                 }
             }
         }
@@ -3825,19 +3845,98 @@ fn parse_platform_from_menu_id(id: &str) -> Option<PlatformId> {
     PlatformId::from_str(parts.next()?)
 }
 
-/// 请求更新托盘菜单（合并同一时间窗内的重复请求）
-///
-/// Rebuilding the menu re-reads every platform's account library from disk, so
-/// the ~120 call sites that fire on any account mutation must not each pay for
-/// one: a single quota refresh sweep touches a dozen platforms and used to queue
-/// a dozen full rebuilds. Requests are collapsed into one trailing rebuild, then
-/// native menu construction is applied in a single UI-thread pass.
+// 请求更新托盘菜单（合并同一时间窗内的重复请求）
+//
+// Rebuilding the menu re-reads every platform's account library from disk, so
+// the ~120 call sites that fire on any account mutation must not each pay for
+// one: a single quota refresh sweep touches a dozen platforms and used to queue
+// a dozen full rebuilds. Requests are collapsed into one trailing rebuild, then
+// native menu construction is applied in a single UI-thread pass.
 include!("tray_menu_rebuild.rs");
 
 /// 获取本地化文本
 #[cfg(not(target_os = "macos"))]
 fn get_text(key: &str, lang: &str) -> String {
-    match (key, lang) {
+    let normalized = lang.trim().replace('_', "-").to_lowercase();
+    if !matches!(
+        normalized.as_str(),
+        "vi" | "zh-cn" | "zh-tw" | "ja" | "ru" | "en" | "en-us"
+    ) && !normalized.starts_with("vi-")
+        && !normalized.starts_with("zh-")
+    {
+        if let Some(i18n_key) = match key {
+            "show_window" => Some("tray.showWindow"),
+            "show_floating_card" => Some("tray.showFloatingCard"),
+            "refresh_quota" => Some("tray.refreshQuota"),
+            "settings" => Some("nav.settings"),
+            "quit" => Some("tray.quit"),
+            "not_logged_in" => Some("tray.notLoggedIn"),
+            "loading" => Some("common.loading"),
+            "reset" => Some("codex.quota.reset"),
+            "reset_done" => Some("common.shared.quota.resetDone"),
+            "reset_unknown" => Some("common.unknown"),
+            "left" => Some("apiKeyFun.usage.remaining"),
+            "usage_status" => Some("common.shared.quota.usage"),
+            "plan" => Some("common.shared.columns.plan"),
+            "overdue_yes" => Some("common.yes"),
+            "overdue_no" => Some("common.no"),
+            "status_normal_short" => Some("instances.status.ready"),
+            "more_platforms" => Some("nav.morePlatforms"),
+            _ => None,
+        } {
+            let translated = crate::modules::i18n::translate(lang, i18n_key, &[]);
+            if translated != i18n_key {
+                return match key {
+                    "refresh_quota" => format!("🔄 {}", translated),
+                    "settings" => format!("⚙️ {}...", translated),
+                    "quit" => format!("❌ {}", translated),
+                    _ => translated,
+                };
+            }
+        }
+    }
+    let effective_lang = if normalized == "vi" || normalized.starts_with("vi-") {
+        "vi"
+    } else {
+        normalized.as_str()
+    };
+    match (key, effective_lang) {
+        // Tiếng Việt
+        ("show_window", "vi") => "Hiện cửa sổ chính".to_string(),
+        ("show_floating_card", "vi") => "Hiện thẻ nổi".to_string(),
+        ("refresh_quota", "vi") => "🔄 Làm mới hạn mức".to_string(),
+        ("settings", "vi") => "⚙️ Cài đặt...".to_string(),
+        ("quit", "vi") => "❌ Thoát".to_string(),
+        ("not_logged_in", "vi") => "Chưa đăng nhập".to_string(),
+        ("loading", "vi") => "Đang tải...".to_string(),
+        ("reset", "vi") => "Đặt lại".to_string(),
+        ("reset_done", "vi") => "Đã đặt lại".to_string(),
+        ("reset_unknown", "vi") => "Không rõ thời gian đặt lại".to_string(),
+        ("left", "vi") => "còn lại".to_string(),
+        ("usage_status", "vi") => "Trạng thái sử dụng".to_string(),
+        ("plan", "vi") => "Gói".to_string(),
+        ("claude_current_session", "vi") => "Phiên hiện tại".to_string(),
+        ("claude_current_week_all_models", "vi") => "Tuần này (tất cả model)".to_string(),
+        ("token_spend", "vi") => "Tiêu thụ Token".to_string(),
+        ("edit_predictions", "vi") => "Dự đoán chỉnh sửa".to_string(),
+        ("overdue_field", "vi") => "Quá hạn".to_string(),
+        ("overdue_yes", "vi") => "Có".to_string(),
+        ("overdue_no", "vi") => "Không".to_string(),
+        ("status_normal_short", "vi") => "Bình thường".to_string(),
+        ("included", "vi") => "Đã bao gồm".to_string(),
+        ("ghcp_inline", "vi") => "Inline".to_string(),
+        ("ghcp_chat", "vi") => "Chat".to_string(),
+        ("ghcp_premium", "vi") => "Premium".to_string(),
+        ("windsurf_daily_quota_usage", "vi") => "Mức dùng hằng ngày".to_string(),
+        ("windsurf_weekly_quota_usage", "vi") => "Mức dùng hằng tuần".to_string(),
+        ("windsurf_extra_usage_balance", "vi") => "Số dư dùng thêm".to_string(),
+        ("windsurf_credits_left", "vi") => "Credit còn lại".to_string(),
+        ("windsurf_prompt_credits_left", "vi") => "Prompt Credits còn lại".to_string(),
+        ("windsurf_addon_credits_available", "vi") => "Credit bổ sung".to_string(),
+        ("subscription_reset", "vi") => "Đặt lại gói".to_string(),
+        ("more_platforms", "vi") => "Nền tảng khác".to_string(),
+        ("no_platform_selected", "vi") => "Chưa chọn nền tảng trên khay".to_string(),
+
         // 简体中文
         ("show_window", "zh-cn") => "显示主窗口".to_string(),
         ("show_floating_card", "zh-cn") => "显示悬浮卡片".to_string(),

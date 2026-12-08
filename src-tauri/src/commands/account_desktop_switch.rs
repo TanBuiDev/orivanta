@@ -23,8 +23,11 @@ pub(crate) async fn switch_account_desktop(
 ) -> Result<models::Account, String> {
     let permit =
         modules::account::try_begin_antigravity_switch(&modules::account::ANTIGRAVITY_SWITCH_GATE)?;
+    if !launch_on_switch {
+        modules::account::ensure_antigravity_proxy_no_restart_switch(&account_id).await?;
+    }
     modules::logger::log_info(&format!(
-        "[Antigravity] 开始桌面切号: account_id={}, launch={}",
+        "[Antigravity] Starting desktop account switch: account_id={}, launch={}",
         account_id, launch_on_switch
     ));
     let account = tokio::time::timeout(
@@ -33,6 +36,8 @@ pub(crate) async fn switch_account_desktop(
     )
     .await
     .map_err(|_| "ANTIGRAVITY_SWITCH_PREPARATION_TIMEOUT".to_string())??;
+    // Fail before closing a working client or injecting credentials if its route is unavailable.
+    let egress_proxy_url = modules::antigravity_proxy::launch_url(&account.id).await?;
 
     // Version probes, process control, credential access and disk writes must not
     // occupy a Tokio runtime thread. The blocking worker owns the single-flight
@@ -45,6 +50,7 @@ pub(crate) async fn switch_account_desktop(
                 modules::antigravity_shared_switch::SwitchTarget::Desktop,
                 launch_on_switch,
                 crate::commands::system::antigravity_ide_uses_shared_credentials(),
+                egress_proxy_url.as_deref(),
             )?;
             return Ok::<_, String>((account, launch_error, permit));
         }
@@ -77,7 +83,7 @@ pub(crate) async fn switch_account_desktop(
                 ) {
                     // Preserve the UI's existing best-effort binding behavior.
                     modules::logger::log_warn(&format!(
-                        "更新 Antigravity 默认实例绑定账号失败: {error}"
+                        "Failed to update Antigravity default instance bound account: {error}"
                     ));
                 }
                 Ok(switched_account)
@@ -86,12 +92,16 @@ pub(crate) async fn switch_account_desktop(
             || {
                 let settings = modules::antigravity_legacy_instance::load_default_settings()?;
                 let args = modules::process::parse_extra_args(&settings.extra_args);
-                let pid = modules::process::start_antigravity_legacy_with_args("", &args)?;
+                let pid = modules::process::start_antigravity_legacy_with_args_proxy(
+                    "",
+                    &args,
+                    egress_proxy_url.as_deref(),
+                )?;
                 if let Err(error) =
                     modules::antigravity_legacy_instance::update_default_pid(Some(pid))
                 {
                     modules::logger::log_warn(&format!(
-                        "更新 Antigravity 默认实例 PID 失败: {}",
+                        "Failed to update Antigravity default instance PID: {}",
                         error
                     ));
                 }

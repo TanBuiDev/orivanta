@@ -81,20 +81,20 @@ static TEST_CANCEL_SCOPES: std::sync::LazyLock<Mutex<HashMap<String, Arc<AtomicB
 fn quarantine_corrupted_wakeup_file(path: &Path, label: &str, error: &impl std::fmt::Display) {
     match crate::modules::atomic_write::quarantine_file(path, "invalid-json") {
         Ok(Some(backup_path)) => logger::log_warn(&format!(
-            "[CodexWakeup] {} 解析失败，已隔离并使用空状态: path={}, backup={}, error={}",
+            "[CodexWakeup] Failed to parse {}, quarantined and using empty state: path={}, backup={}, error={}",
             label,
             path.display(),
             backup_path.display(),
             error
         )),
         Ok(None) => logger::log_warn(&format!(
-            "[CodexWakeup] {} 解析失败，文件已不存在，使用空状态: path={}, error={}",
+            "[CodexWakeup] Failed to parse {}, file no longer exists, using empty state: path={}, error={}",
             label,
             path.display(),
             error
         )),
         Err(backup_error) => logger::log_warn(&format!(
-            "[CodexWakeup] {} 解析失败，隔离失败，使用空状态: path={}, parse_error={}, backup_error={}",
+            "[CodexWakeup] Failed to parse {}, quarantine failed, using empty state: path={}, parse_error={}, backup_error={}",
             label,
             path.display(),
             error,
@@ -1471,7 +1471,7 @@ fn resolve_binary_paths_from_path() -> Vec<PathBuf> {
     let dirs = collect_runtime_search_dirs();
 
     logger::log_info(&format!(
-        "[CodexWakeup][CLI] 扫描 CLI 搜索目录查找 codex: 目录数={}, 预览={}",
+        "[CodexWakeup][CLI] Scanning CLI search dirs for codex: dir_count={}, preview={}",
         dirs.len(),
         summarize_path_dirs_for_log(&dirs)
     ));
@@ -1500,7 +1500,7 @@ fn resolve_node_from_binary_path(binary_path: &Path) -> Option<PathBuf> {
     }
 
     logger::log_info(&format!(
-        "[CodexWakeup][CLI] 扫描 node 解释器目录: codex_path={}, 目录数={}, 预览={}",
+        "[CodexWakeup][CLI] Scanning node interpreter dirs: codex_path={}, dir_count={}, preview={}",
         binary_path.display(),
         dirs.len(),
         summarize_path_dirs_for_log(&dirs)
@@ -1518,13 +1518,13 @@ fn resolve_node_for_binary(
     if matches!(launch_requirement, NodeLaunchRequirement::NotNeeded) {
         if let Some(path) = configured_node_path {
             logger::log_info(&format!(
-                "[CodexWakeup][CLI] CLI 无需 Node，忽略自定义 node 路径: codex_path={}, node_path={}",
+                "[CodexWakeup][CLI] CLI does not require Node, ignoring custom node path: codex_path={}, node_path={}",
                 binary_path.display(),
                 path.display()
             ));
         } else {
             logger::log_info(&format!(
-                "[CodexWakeup][CLI] CLI 无需额外 Node 解释器: {}",
+                "[CodexWakeup][CLI] CLI does not require an extra Node interpreter: {}",
                 binary_path.display()
             ));
         }
@@ -1542,7 +1542,7 @@ fn resolve_node_for_binary(
                 CliResolveError::new(err, &[REQUIRED_RUNTIME_PATH_NODE])
             })?;
         logger::log_info(&format!(
-            "[CodexWakeup][CLI] 使用自定义 node 解释器: codex_path={}, node_path={}",
+            "[CodexWakeup][CLI] Using custom node interpreter: codex_path={}, node_path={}",
             binary_path.display(),
             resolved.display()
         ));
@@ -1554,7 +1554,7 @@ fn resolve_node_for_binary(
         NodeLaunchRequirement::Direct(path) => {
             if path.is_file() {
                 logger::log_info(&format!(
-                    "[CodexWakeup][CLI] CLI 使用 shebang 指定的 Node 解释器: codex_path={}, node_path={}",
+                    "[CodexWakeup][CLI] CLI using Node interpreter from shebang: codex_path={}, node_path={}",
                     binary_path.display(),
                     path.display()
                 ));
@@ -1571,13 +1571,13 @@ fn resolve_node_for_binary(
         }
         NodeLaunchRequirement::Search => {
             logger::log_info(&format!(
-                "[CodexWakeup][CLI] CLI 需要通过 PATH 解析 Node 解释器: {}",
+                "[CodexWakeup][CLI] CLI requires resolving Node interpreter via PATH: {}",
                 binary_path.display()
             ));
             resolve_node_from_binary_path(binary_path)
                 .map(|path| {
                     logger::log_info(&format!(
-                        "[CodexWakeup][CLI] 已解析 Node 解释器: codex_path={}, node_path={}",
+                        "[CodexWakeup][CLI] Resolved Node interpreter: codex_path={}, node_path={}",
                         binary_path.display(),
                         path.display()
                     ));
@@ -1657,7 +1657,7 @@ fn build_usable_resolved_binary(
 
 fn push_runtime_candidate_error(errors: &mut Vec<String>, source: &str, error: &str) {
     let message = format!("{}: {}", source, truncate_log_text(error, 280));
-    logger::log_warn(&format!("[CodexWakeup][CLI] 跳过不可用候选: {}", message));
+    logger::log_warn(&format!("[CodexWakeup][CLI] Skipping unavailable candidate: {}", message));
     errors.push(message);
 }
 
@@ -1671,7 +1671,7 @@ fn resolve_binary_with_runtime_config(
         .map(|item| item.trim().to_string())
         .filter(|item| !item.is_empty());
     logger::log_info(&format!(
-        "[CodexWakeup][CLI] 开始检测 CLI: custom_codex_cli_path={}, custom_node_path={}, CODEX_CLI_PATH={}, PATH目录数={}, 搜索目录数={}",
+        "[CodexWakeup][CLI] Detecting CLI: custom_codex_cli_path={}, custom_node_path={}, CODEX_CLI_PATH={}, path_dir_count={}, search_dir_count={}",
         configured_cli_path.as_deref().unwrap_or("<unset>"),
         configured_node_path
             .as_deref()
@@ -1691,7 +1691,7 @@ fn resolve_binary_with_runtime_config(
             Ok(resolved) => {
                 checked_paths.insert(resolved.clone());
                 logger::log_info(&format!(
-                    "[CodexWakeup][CLI] 命中自定义 Codex CLI 路径: input={}, resolved={}",
+                    "[CodexWakeup][CLI] Matched custom Codex CLI path: input={}, resolved={}",
                     configured_path.display(),
                     resolved.display()
                 ));
@@ -1721,7 +1721,7 @@ fn resolve_binary_with_runtime_config(
             if path.is_file() {
                 checked_paths.insert(path.clone());
                 logger::log_info(&format!(
-                    "[CodexWakeup][CLI] 命中 CODEX_CLI_PATH: {}",
+                    "[CodexWakeup][CLI] Matched CODEX_CLI_PATH: {}",
                     path.display()
                 ));
                 match build_usable_resolved_binary(
@@ -1751,7 +1751,7 @@ fn resolve_binary_with_runtime_config(
             continue;
         }
         logger::log_info(&format!(
-            "[CodexWakeup][CLI] 从 PATH 检查 codex 候选: {}",
+            "[CodexWakeup][CLI] Checking codex candidate from PATH: {}",
             path.display()
         ));
         match build_usable_resolved_binary(
@@ -1769,7 +1769,7 @@ fn resolve_binary_with_runtime_config(
     if let Ok(path) = crate::modules::codex_official_app_server::official_app_server_executable() {
         if checked_paths.insert(path.clone()) {
             logger::log_info(&format!(
-                "[CodexWakeup][CLI] 检查官方客户端内置 Codex: {}",
+                "[CodexWakeup][CLI] Checking bundled Codex in official client: {}",
                 path.display()
             ));
             match build_usable_resolved_binary(
@@ -1837,7 +1837,7 @@ pub fn get_cli_status() -> CodexCliStatus {
     let runtime_config = match load_runtime_config() {
         Ok(config) => config,
         Err(err) => {
-            logger::log_warn(&format!("[CodexWakeup][CLI] 读取运行时配置失败: {}", err));
+            logger::log_warn(&format!("[CodexWakeup][CLI] Failed to read runtime config: {}", err));
             return CodexCliStatus {
                 available: false,
                 binary_path: None,
@@ -1857,7 +1857,7 @@ pub fn get_cli_status() -> CodexCliStatus {
         Ok(binary) => {
             let version = fetch_binary_version(&binary);
             logger::log_info(&format!(
-                "[CodexWakeup][CLI] 检测成功: source={}, codex_path={}, node_path={}, version={}",
+                "[CodexWakeup][CLI] Detection succeeded: source={}, codex_path={}, node_path={}, version={}",
                 binary.source,
                 binary.path.display(),
                 format_optional_path_for_log(binary.node_path.as_deref()),
@@ -1877,7 +1877,7 @@ pub fn get_cli_status() -> CodexCliStatus {
             }
         }
         Err(err) => {
-            logger::log_warn(&format!("[CodexWakeup][CLI] 检测失败: {}", err.message));
+            logger::log_warn(&format!("[CodexWakeup][CLI] Detection failed: {}", err.message));
             CodexCliStatus {
                 available: false,
                 binary_path: None,
@@ -2166,7 +2166,7 @@ fn remove_task_account_refs(remove_ids: &HashSet<String>) -> Result<(), String> 
     store.save_rules(&state, &[])?;
     crate::modules::codex_wakeup_scheduler::cancel_disabled_tasks(&state);
     logger::log_info(&format!(
-        "[CodexWakeup] 已从唤醒任务中移除已删除账号引用: removed={}, remaining_tasks={}",
+        "[CodexWakeup] Removed deleted account references from wakeup tasks: removed={}, remaining_tasks={}",
         remove_ids.len(),
         state.tasks.len()
     ));
@@ -2471,7 +2471,7 @@ fn run_command_with_cancel(
             if let Err(err) = child.kill() {
                 if err.kind() != io::ErrorKind::InvalidInput {
                     logger::log_warn(&format!(
-                        "[CodexWakeup][CLI] 取消测试时终止子进程失败: {}",
+                        "[CodexWakeup][CLI] Failed to kill child process while cancelling test: {}",
                         err
                     ));
                 }
@@ -2511,7 +2511,7 @@ fn run_codex_exec_sync(
 
     let started = std::time::Instant::now();
     logger::log_info(&format!(
-        "[CodexWakeup][CLI] 开始执行唤醒命令: codex_path={}, node_path={}, codex_home={}, workspace_dir={}, prompt_chars={}, model={}, reasoning_effort={}",
+        "[CodexWakeup][CLI] Executing wakeup command: codex_path={}, node_path={}, codex_home={}, workspace_dir={}, prompt_chars={}, model={}, reasoning_effort={}",
         binary.path.display(),
         format_optional_path_for_log(binary.node_path.as_deref()),
         codex_home.display(),
@@ -2562,7 +2562,7 @@ fn run_codex_exec_sync(
     if status.success() {
         let reply = reply.unwrap_or_else(|| "Codex CLI 已完成，但未返回可读消息。".to_string());
         logger::log_info(&format!(
-            "[CodexWakeup][CLI] 唤醒命令执行成功: duration_ms={}, reply_chars={}",
+            "[CodexWakeup][CLI] Wakeup command succeeded: duration_ms={}, reply_chars={}",
             duration_ms,
             reply.chars().count()
         ));
@@ -2570,7 +2570,7 @@ fn run_codex_exec_sync(
     }
 
     logger::log_warn(&format!(
-        "[CodexWakeup][CLI] 唤醒命令执行失败: status={}",
+        "[CodexWakeup][CLI] Wakeup command failed: status={}",
         status,
     ));
     let message = format!("Codex CLI 退出失败: {}", status);
@@ -2616,7 +2616,7 @@ fn run_codex_exec_sync_detailed(
 
     let started = std::time::Instant::now();
     logger::log_info(&format!(
-        "[CodexWakeup][CLI] 开始执行诊断命令: codex_path={}, node_path={}, codex_home={}, workspace_dir={}, prompt_chars={}, model={}, reasoning_effort={}",
+        "[CodexWakeup][CLI] Executing diagnostic command: codex_path={}, node_path={}, codex_home={}, workspace_dir={}, prompt_chars={}, model={}, reasoning_effort={}",
         binary.path.display(),
         format_optional_path_for_log(binary.node_path.as_deref()),
         codex_home.display(),
@@ -2681,7 +2681,7 @@ fn run_codex_exec_sync_detailed(
             .or_else(|| stdout.clone())
             .unwrap_or_else(|| "Codex CLI 已完成，但未返回可读消息。".to_string());
         logger::log_info(&format!(
-            "[CodexWakeup][CLI] 诊断命令执行成功: duration_ms={}, reply_chars={}",
+            "[CodexWakeup][CLI] Diagnostic command succeeded: duration_ms={}, reply_chars={}",
             duration_ms,
             reply.chars().count()
         ));
@@ -2689,7 +2689,7 @@ fn run_codex_exec_sync_detailed(
     }
 
     logger::log_warn(&format!(
-        "[CodexWakeup][CLI] 诊断命令执行失败: status={}, stdout={}, stderr={}",
+        "[CodexWakeup][CLI] Diagnostic command failed: status={}, stdout={}, stderr={}",
         output.status,
         stdout.as_deref().unwrap_or("-"),
         stderr.as_deref().unwrap_or("-")
@@ -3114,7 +3114,7 @@ async fn run_cli_single_account(
         };
     if let Some(err) = sync_error {
         logger::log_warn(&format!(
-            "Codex 唤醒执行后同步受管目录 Token 失败: account_id={}, managed_home={}, error={}",
+            "Failed to sync managed directory token after Codex wakeup: account_id={}, managed_home={}, error={}",
             account_id,
             managed_home.display(),
             err

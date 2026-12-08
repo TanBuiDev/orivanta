@@ -67,18 +67,18 @@ pub fn read_sync_settings() -> SyncSettings {
             Err(error) => {
                 match crate::modules::atomic_write::quarantine_file(&path, "invalid-json") {
                     Ok(Some(backup_path)) => crate::modules::logger::log_warn(&format!(
-                        "[SyncSettings] 配置解析失败，已隔离并返回空配置: path={}, backup={}, error={}",
+                        "[SyncSettings] Config parse failed, quarantined and returning empty config: path={}, backup={}, error={}",
                         path.display(),
                         backup_path.display(),
                         error
                     )),
                     Ok(None) => crate::modules::logger::log_warn(&format!(
-                        "[SyncSettings] 配置解析失败，文件已不存在，返回空配置: path={}, error={}",
+                        "[SyncSettings] Config parse failed, file no longer exists, returning empty config: path={}, error={}",
                         path.display(),
                         error
                     )),
                     Err(backup_error) => crate::modules::logger::log_warn(&format!(
-                        "[SyncSettings] 配置解析失败，隔离失败，返回空配置: path={}, parse_error={}, backup_error={}",
+                        "[SyncSettings] Config parse failed, quarantine failed, returning empty config: path={}, parse_error={}, backup_error={}",
                         path.display(),
                         error,
                         backup_error
@@ -89,7 +89,7 @@ pub fn read_sync_settings() -> SyncSettings {
         },
         Err(e) => {
             crate::modules::logger::log_warn(&format!(
-                "[SyncSettings] 读取配置失败, 返回空配置: {}",
+                "[SyncSettings] Failed to read config, returning empty config: {}",
                 e
             ));
             SyncSettings::default()
@@ -130,16 +130,16 @@ pub fn write_sync_setting(key: &str, value: &str) {
         "language" => settings.language = Some(setting_value),
         "theme" => settings.theme = Some(setting_value),
         _ => {
-            crate::modules::logger::log_warn(&format!("[SyncSettings] 未知配置项: {}", key));
+            crate::modules::logger::log_warn(&format!("[SyncSettings] Unknown config key: {}", key));
             return;
         }
     }
 
     if let Err(e) = save_sync_settings(&settings) {
-        crate::modules::logger::log_error(&format!("[SyncSettings] 写入配置失败: {}", e));
+        crate::modules::logger::log_error(&format!("[SyncSettings] Failed to write config: {}", e));
     } else {
         crate::modules::logger::log_info(&format!(
-            "[SyncSettings] 写入离线配置: {} = {}",
+            "[SyncSettings] Wrote offline config: {} = {}",
             key, value
         ));
     }
@@ -158,9 +158,9 @@ pub fn clear_sync_setting(key: &str) {
 
     if had_value {
         if let Err(e) = save_sync_settings(&settings) {
-            crate::modules::logger::log_error(&format!("[SyncSettings] 清除配置失败: {}", e));
+            crate::modules::logger::log_error(&format!("[SyncSettings] Failed to clear config: {}", e));
         } else {
-            crate::modules::logger::log_info(&format!("[SyncSettings] 清除已同步配置: {}", key));
+            crate::modules::logger::log_info(&format!("[SyncSettings] Cleared synced config: {}", key));
         }
     }
 }
@@ -203,7 +203,7 @@ pub fn merge_setting_on_startup(
     // 如果共享文件更新时间更晚，或者本地没有更新时间记录，使用共享文件的值
     if local_updated_at.is_none() || sync_setting.updated_at > local_updated_at.unwrap_or(0) {
         crate::modules::logger::log_info(&format!(
-            "[SyncSettings] 合并配置 {}: 共享文件 \"{}\" > 本地 \"{}\"",
+            "[SyncSettings] Merged config {}: shared file \"{}\" > local \"{}\"",
             key, sync_setting.value, local_value
         ));
         // 清除共享文件中的配置（已合并）

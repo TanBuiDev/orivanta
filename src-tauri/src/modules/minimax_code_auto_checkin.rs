@@ -443,7 +443,7 @@ pub async fn run_minimax_code_auto_checkin_cycle_if_needed(
     }
 
     logger::log_info(&format!(
-        "[MinimaxCodeAutoCheckin] 开始处理后台签到，目标账号数: {}",
+        "[MinimaxCodeAutoCheckin] Starting background check-in, target accounts: {}",
         target_accounts.len()
     ));
 
@@ -467,7 +467,7 @@ pub async fn run_minimax_code_auto_checkin_cycle_if_needed(
                 Ok(refreshed) => refreshed,
                 Err(err) => {
                     logger::log_warn(&format!(
-                        "[MinimaxCodeAutoCheckin] 账号 {} 刷新失败: {}",
+                        "[MinimaxCodeAutoCheckin] Account {} refresh failed: {}",
                         account.id, err
                     ));
                     failed_count += 1;
@@ -588,7 +588,7 @@ pub async fn run_minimax_code_auto_checkin_cycle_if_needed(
                 }
                 Err(err) => {
                     logger::log_warn(&format!(
-                        "[MinimaxCodeAutoCheckin] 账号 {} 自动签到异常: {}",
+                        "[MinimaxCodeAutoCheckin] Account {} auto check-in error: {}",
                         account.id, err
                     ));
                     retry_needed = true;
@@ -605,7 +605,7 @@ pub async fn run_minimax_code_auto_checkin_cycle_if_needed(
             },
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[MinimaxCodeAutoCheckin] 账号 {} 签到状态检查异常: {}",
+                    "[MinimaxCodeAutoCheckin] Account {} check-in status check error: {}",
                     account.id, err
                 ));
                 retry_needed = true;
@@ -672,7 +672,7 @@ fn next_retry_delay(current: Duration) -> Duration {
 pub fn start_auto_checkin_scheduler(app: AppHandle) {
     let wake = scheduler_wake();
     tauri::async_runtime::spawn(async move {
-        logger::log_info("[MinimaxCodeAutoCheckin] 后台自动签到调度服务已启动");
+        logger::log_info("[MinimaxCodeAutoCheckin] Background auto check-in scheduler started");
         // Run once as soon as the app starts. This picks up a migrated config
         // immediately and catches schedules missed while the app was closed.
         let mut next_delay = Duration::ZERO;
@@ -693,7 +693,7 @@ pub fn start_auto_checkin_scheduler(app: AppHandle) {
                     next_delay = retry_delay;
                     retry_delay = next_retry_delay(retry_delay);
                     logger::log_warn(&format!(
-                        "[MinimaxCodeAutoCheckin] 本轮存在失败，{} 秒后重试",
+                        "[MinimaxCodeAutoCheckin] Failures in current round, retrying in {}s",
                         next_delay.as_secs()
                     ));
                 }
@@ -705,7 +705,7 @@ pub fn start_auto_checkin_scheduler(app: AppHandle) {
                     next_delay = retry_delay;
                     retry_delay = next_retry_delay(retry_delay);
                     logger::log_warn(&format!(
-                        "[MinimaxCodeAutoCheckin] 调度异常: {}，{} 秒后重试",
+                        "[MinimaxCodeAutoCheckin] Scheduler error: {}, retrying in {}s",
                         err,
                         next_delay.as_secs()
                     ));

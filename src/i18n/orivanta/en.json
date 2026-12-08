@@ -5,15 +5,202 @@
       "externalImport": {
         "checkUpdate": "View Orivanta releases"
       }
+    },
+    "apiBudget": {
+      "upgradeRequired": "Update Orivanta on the gateway computer to view statistics and request history.",
+      "gatewayName": "Orivanta Gateway",
+      "remote": "Orivanta remote"
+    },
+    "codexUsage": {
+      "hostUnavailable": "Orivanta is disconnected. Refresh is paused."
+    },
+    "windowsOperation": {
+      "storeLaunchBlockedDescription": "The isolated Store instance could not be confirmed. Orivanta did not fall back to the default account. Re-detect the client path and retry. If it still fails, copy the diagnostics or switch this instance to CLI mode."
     }
   },
   "settings": {
     "about": {
       "appName": "Orivanta",
-      "slogan": "Personal AI Workspace Manager",
+      "slogan": "Orivanta — From Origin to Advantage.",
       "checkUpdate": "View releases",
       "viewReleaseHistory": "Cockpit Tools release notes",
       "releaseHistoryTitle": "Cockpit Tools release notes"
+    },
+    "subtitle": "Customize your Orivanta experience.",
+    "general": {
+      "appAutoLaunch": "Launch Orivanta at login",
+      "dataDirPending": "After restarting, Orivanta will read data from {{path}}.",
+      "dataDirPendingDefault": "After restarting, Orivanta will use the default directory.",
+      "dataDirEnvironment": "The current launch uses the directory specified by COCKPIT_TOOLS_DATA_DIR.",
+      "codexAppUiInjectionDesc": "Codex instances bound to API Service show the selected model’s quota (GPT 5-hour/weekly quotas, DeepSeek balance or Grok quota), current-chat output speed and cache hit rate in the composer toolbar. The dialog includes quotas, chat metrics and API Service statistics. Switch request records between the current chat and the entire service, load more or refresh. Metrics show — when chat linkage or valid timing is unavailable. Keep Orivanta running in the background; quota updates require a network connection.",
+      "codexAutomaticSessionRepairDesc": "Choose whether to repair the session index and history file timestamps when launching Codex from Orivanta or switching its session provider.",
+      "autoImportFromLocalDesc": "When enabled, Orivanta immediately scans local client logins and imports them, then keeps importing when the official client switches accounts. The system keychain may prompt once; choose Always Allow.",
+      "codexAutoRestoreTakeoverOnLaunchDesc": "Restore enabled model settings and API connections still managed by Orivanta on launch. Keep manually edited connections.",
+      "codexEnhancements": {
+        "nativePredictionsDesc": "On by default. Suggestions use your current conversation’s API provider and model and incur additional API usage. After changing this setting, restart the affected Codex instances and keep Orivanta running."
+      }
+    },
+    "transfer": {
+      "backup": {
+        "directoryDesc": "Scheduled backups and Orivanta behavior snapshots are saved in the selected folder. You can migrate these files to another drive."
+      }
+    },
+    "webdav": {
+      "remoteDirDesc": "Only Orivanta backup files in this folder are managed.",
+      "remoteListDesc": "Only JSON and ZIP files matching Orivanta auto/manual backup names are shown."
+    },
+    "network": {
+      "apiTitle": "Orivanta API",
+      "proxyEnabledDesc": "Inject proxy environment variables into managed platform processes launched by Orivanta."
+    }
+  },
+  "floatingCard": {
+    "actions": {
+      "openCockpitTools": "Open Orivanta"
+    }
+  },
+  "sponsors": {
+    "pageDesc": "Thanks to these sponsors for supporting Orivanta.",
+    "defaultDescription": "Thanks for supporting Orivanta."
+  },
+  "relay": {
+    "pageDesc": "A partnered API service for Orivanta users that can be used with Codex API Key accounts."
+  },
+  "apiKeyFun": {
+    "description": "The official Orivanta partner relay provides stable, open and cost-effective API access to large models. It supports leading models such as Claude, ChatGPT, Grok, Gemini, Zhipu GLM, Kimi and DeepSeek, and is suitable for unified configuration in Codex, Gemini CLI, Claude Code and other developer tools. Registering via the exclusive Orivanta link gives you a permanent discount of up to 5% on top-ups.",
+    "config": {
+      "unsupportedGroup": "Orivanta does not yet have a client configuration template for APIKEY.FUN’s {{family}} endpoint. You can configure it manually in a client that supports this endpoint."
+    },
+    "campaign": {
+      "promotionDescription": "Celebrate 11.11 with Orivanta’s official API relay partner. New and existing users receive an 11.11% top-up bonus during the offer. Access Claude, ChatGPT, Gemini and other leading models."
+    }
+  },
+  "instances": {
+    "form": {
+      "modelRouting": {
+        "catalogUnavailable": "Orivanta cannot manage this instance’s visible model catalog, so routing cannot be enabled.",
+        "confirmEnableMessage": "Codex model requests will be routed through the local Orivanta service. If the service is not running, both subscription and third-party models may be unavailable.\n\nEnable routing?",
+        "modalTip": "Subscription and third-party models both pass through the local routing service. Keep Orivanta running in the background. The service recovers automatically and falls back to the official configuration after repeated failures.",
+        "savedForNextLaunch": "Saved. It will take effect the next time you start Codex through Orivanta; the current session remains unchanged."
+      }
+    }
+  },
+  "modals": {
+    "import": {
+      "syncBadge": "Sync Orivanta plugin accounts"
+    }
+  },
+  "codex": {
+    "experimentalModelCatalog": {
+      "disabledHint": "When disabled, the Orivanta-managed model catalog is removed and official model visibility is restored; available models are determined by the official account entitlement.",
+      "models": {
+        "embeddedFallback": "The updated model catalog is unavailable. Orivanta is using its built-in catalog."
+      }
+    },
+    "launchPreview": {
+      "modelConfigHint": "Context windows and compact limits are written per model to the Orivanta-managed model catalog."
+    },
+    "oauth": {
+      "reauthEmailChangeHint": "If your sign-in email has changed, use the new address in the browser. The saved address updates after Orivanta verifies the same user and workspace."
+    },
+    "exportFormat": {
+      "cockpitTools": "Orivanta",
+      "agentIdentityCpaUnsupported": "Agent Identity accounts cannot be exported as cpa. Choose Orivanta or sub2api."
+    },
+    "localAccess": {
+      "gatewayErrors": {
+        "authUnavailable": "No account is currently schedulable; the account may be cooling down, unauthorized, or quota-limited. Check account status in the Orivanta API Service page.",
+        "authNotFound": "No usable account is configured in the account pool. Add or enable an account in the Orivanta API Service page."
+      }
+    },
+    "api": {
+      "modelCatalog": {
+        "launchHint": "Launch Codex from Orivanta with this account to apply your saved model settings.",
+        "syncDescription": "This list is applied when you launch Codex from Orivanta with this account. An existing custom model catalog takes precedence."
+      },
+      "providers": {
+        "cockpit_api": {
+          "name": "Orivanta Api"
+        }
+      }
+    },
+    "cockpitApi": {
+      "panelTitle": "Orivanta Api Service Panel"
+    },
+    "modelProviders": {
+      "quickConfig": {
+        "modelCatalogDesc": "Visible models and per-model context settings are written to the active Codex Orivanta-managed model catalog."
+      }
+    },
+    "tempLogin": {
+      "desc": "The official client opens your browser for sign-in and handles the authorization callback. Orivanta reads and imports the final credentials after the temporary client closes."
+    },
+    "sessionManager": {
+      "repairModal": {
+        "switchProjectsDeferred": "Credentials were updated, but local project or conversation state could not be synced. Exit the affected Codex instance and start it from Orivanta to retry."
+      }
+    },
+    "speed": {
+      "launchHint": "Written to client config on account switch and Orivanta launch. Restart a running client. New chats use the default; adjust existing chats with independent speed settings in the client."
+    },
+    "proxy": {
+      "disabledWarning": "Direct connections may not reach the service. Restart Codex desktop to connect directly without Orivanta’s local relay. Until then, relayed clients try direct access for new connections; existing connections may keep their previous route.",
+      "restoreEntryPortBusy": "The original proxy port cannot be bound; it may be in use or reserved by the system. Free it and retry, or restart the client through Orivanta to allocate an available entry.",
+      "restoreEntryNotRunning": "No running desktop using a recorded proxy relay owned by this Orivanta was found."
+    }
+  },
+  "qoder": {
+    "diagnostics": {
+      "storageUnavailable": "Qoder IDE credentials are unavailable. Make sure Orivanta and Qoder IDE run as the same system user. {{detail}}"
+    },
+    "flowNotice": {
+      "permission": "Local access: Orivanta reads Qoder IDE sign-in, plan, usage, and machine identity caches. Switching writes sign-in and usage data to the selected profile using OS credential protection.",
+      "network": "Network access: Browser authorization uses the Qoder sign-in page. Orivanta sends the authorization parameters, applicable machine identifiers, and tokens to the Qoder service for the session to poll sign-in, renew credentials, and query usage."
+    }
+  },
+  "zcode": {
+    "flowNotice": {
+      "desc": "Orivanta reads and writes ZCode's encrypted local credentials for real account switching and instance binding.",
+      "network": "Network scope: OAuth, user info, subscription, and quota APIs. Accounts are not uploaded to a Orivanta service."
+    },
+    "oauth": {
+      "desc": "Close ZCode, then sign in through the Orivanta authorization window. Orivanta will capture the callback directly."
+    },
+    "token": {
+      "desc": "Paste a ZCode account JSON exported by Orivanta."
+    }
+  },
+  "grok": {
+    "flowNotice": {
+      "network": "Network scope: OAuth authorization, credential refresh, and account usage queries. Credentials are not uploaded to Orivanta services."
+    }
+  },
+  "chatgptPlan": {
+    "callbackReceived": "Authorization callback received. Return to Orivanta to view the result.",
+    "callbackFailed": "The callback is invalid or authorization is incomplete. Return to Orivanta and try again.",
+    "consent": "Allow Orivanta to use your ChatGPT plan for model requests. Manage usage and limits in ChatGPT settings.",
+    "officialAuthorizationHint": "Use OpenAI’s official Sign in with ChatGPT authorization to apply your ChatGPT plan to eligible model requests. Orivanta starts the authorization, which you complete on OpenAI’s website.",
+    "oauthSummary": "Official OpenAI Sign in with ChatGPT authorization, started by Orivanta and completed on OpenAI’s website."
+  },
+  "antigravityTokenUsage": {
+    "rebuildConfirm": {
+      "message": "Clear Orivanta local scan cache and re-read all Antigravity session files in read-only mode. Continue?"
+    }
+  },
+  "platformLayout": {
+    "sidebarSelected": "Pinned on switcher {{count}}/{{max}}",
+    "sidebarToggle": "Pin to switcher",
+    "dashboardToggle": "Show in Overview",
+    "trayToggle": "Show in tray"
+  },
+  "wakeup": {
+    "form": {
+      "modeScheduled": "Schedule",
+      "modeCrontab": "Crontab",
+      "modeQuotaReset": "Quota Reset",
+      "transportLanguageServer": "Via Antigravity App",
+      "transportClientless": "Background (API)",
+      "advancedSettings": "Advanced settings"
     }
   }
 }

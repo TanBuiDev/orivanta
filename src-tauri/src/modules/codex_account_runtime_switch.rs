@@ -40,7 +40,7 @@ async fn perform_managed_token_refresh(
         Some(token) => token,
         None => {
             logger::log_warn(&format!(
-                "Codex Token Authority 跳过刷新：账号缺少 refresh_token，按 access-token-only 模式继续使用当前 access_token: account_id={}, email={}, reason={}",
+                "Codex Token Authority skipping refresh: account is missing refresh_token, continuing with current access_token in access-token-only mode: account_id={}, email={}, reason={}",
                 account.id, account.email, reason
             ));
             if force || codex_oauth::is_token_expired(&account.tokens.access_token) {
@@ -55,7 +55,7 @@ async fn perform_managed_token_refresh(
     };
 
     logger::log_info(&format!(
-        "Codex Token Authority 开始刷新: account_id={}, email={}, reason={}",
+        "Codex Token Authority starting refresh: account_id={}, email={}, reason={}",
         account.id, account.email, reason
     ));
 
@@ -84,7 +84,7 @@ async fn perform_managed_token_refresh(
                 }),
             );
             logger::log_info(&format!(
-                "Codex Token Authority 刷新成功: account_id={}, generation={}",
+                "Codex Token Authority refresh succeeded: account_id={}, generation={}",
                 account.id, account.token_generation
             ));
             Ok(account)
@@ -116,7 +116,7 @@ async fn perform_managed_token_refresh(
                 // requires_reauth，也不阻断切号/启动；让官方客户端和真实 API 请求
                 // 自己决定当前凭据是否仍可用。预览页 force=true 仍会把明确错误返回给用户。
                 logger::log_warn(&format!(
-                    "Codex 自动刷新遇到 refresh_token_reused，忽略账号状态与切号限制: account_id={}, reason={}",
+                    "Codex auto-refresh encountered refresh_token_reused, ignoring account status and switch restrictions: account_id={}, reason={}",
                     account.id, reason
                 ));
                 return Ok(account);
@@ -151,7 +151,7 @@ async fn validate_managed_account_for_client_locked(
     }
     if let Err(error) = clear_stale_id_token_reauth(&mut account) {
         logger::log_warn(&format!(
-            "清理旧版 id_token 重登标记失败，继续执行本地凭据校验: account_id={}, error={}",
+            "Failed to clear legacy id_token re-login marker, continuing local credential verification: account_id={}, error={}",
             account.id, error
         ));
     }
@@ -176,7 +176,7 @@ async fn validate_managed_account_for_client_locked(
     }
     reject_known_access_token_revocation(&account)?;
     logger::log_info(&format!(
-        "本地 Codex 启动凭据校验通过: account_id={}, email={}, reason={}",
+        "Local Codex startup credential verification passed: account_id={}, email={}, reason={}",
         account.id, account.email, reason
     ));
     Ok(account)
@@ -205,20 +205,20 @@ async fn refresh_managed_account_locked(
     };
     if let Err(err) = sync_result {
         logger::log_warn(&format!(
-            "Codex 账号刷新前同步官方凭证失败，继续使用账号库: account_id={}, error={}",
+            "Failed to sync official credentials before Codex account refresh, continuing with account store: account_id={}, error={}",
             account.id, err
         ));
     }
     clear_refresh_token_reused_state(&mut account)?;
     if let Err(err) = clear_stale_missing_refresh_token_reauth(&mut account) {
         logger::log_warn(&format!(
-            "Codex 清理缺失 refresh_token 的过期重登标记失败，继续处理: account_id={}, error={}",
+            "Codex failed to clear expired re-login marker for missing refresh_token, continuing: account_id={}, error={}",
             account.id, err
         ));
     }
     if let Err(err) = clear_stale_id_token_reauth(&mut account) {
         logger::log_warn(&format!(
-            "Codex 清理旧版 id_token 重登标记失败，继续处理: account_id={}, error={}",
+            "Codex failed to clear legacy id_token re-login marker, continuing: account_id={}, error={}",
             account.id, err
         ));
     }
@@ -244,7 +244,7 @@ async fn refresh_managed_account_locked(
             };
             if !needs_refresh && !should_revalidate_known_reauth {
                 logger::log_info(&format!(
-                    "Codex Token Authority 复用已完成的刷新结果: account_id={}, observed_generation={}, current_generation={}, reason={}",
+                    "Codex Token Authority reusing completed refresh result: account_id={}, observed_generation={}, current_generation={}, reason={}",
                     account.id,
                     observed_generation,
                     account.token_generation,
@@ -253,7 +253,7 @@ async fn refresh_managed_account_locked(
                 return finish_managed_runtime_account_refresh(account, validate_for_client);
             }
             logger::log_warn(&format!(
-                "Codex Token Authority 检测到刷新代际已推进但 OAuth token 仍过期，继续刷新: account_id={}, observed_generation={}, current_generation={}, reason={}",
+                "Codex Token Authority detected refresh generation advanced but OAuth token is still expired, continuing refresh: account_id={}, observed_generation={}, current_generation={}, reason={}",
                 account.id,
                 observed_generation,
                 account.token_generation,
@@ -435,7 +435,7 @@ pub(crate) async fn keepalive_managed_account(
     };
     let synced = sync_result.unwrap_or_else(|err| {
         logger::log_warn(&format!(
-            "Codex 保活同步官方凭证失败，继续使用账号库: account_id={}, error={}",
+            "Codex keepalive failed to sync official credentials, continuing with account store: account_id={}, error={}",
             account.id, err
         ));
         false
@@ -443,7 +443,7 @@ pub(crate) async fn keepalive_managed_account(
     clear_refresh_token_reused_state(&mut account)?;
     if let Err(err) = clear_stale_missing_refresh_token_reauth(&mut account) {
         logger::log_warn(&format!(
-            "Codex 保活清理缺失 refresh_token 的过期重登标记失败，继续处理: account_id={}, error={}",
+            "Codex keepalive failed to clear expired re-login marker for missing refresh_token, continuing: account_id={}, error={}",
             account.id, err
         ));
     }
@@ -668,13 +668,13 @@ async fn prepare_account_for_injection_from_auth_dir_impl(
     clear_refresh_token_reused_state(&mut account)?;
     if let Err(err) = clear_stale_missing_refresh_token_reauth(&mut account) {
         logger::log_warn(&format!(
-            "清理缺失 refresh_token 的过期重登标记失败，继续准备账号凭据: account_id={}, error={}",
+            "Failed to clear expired re-login marker for missing refresh_token, continuing to prepare account credentials: account_id={}, error={}",
             account.id, err
         ));
     }
     if let Err(err) = clear_stale_id_token_reauth(&mut account) {
         logger::log_warn(&format!(
-            "清理旧版 id_token 重登标记失败，继续准备账号凭据: account_id={}, error={}",
+            "Failed to clear legacy id_token re-login marker, continuing to prepare account credentials: account_id={}, error={}",
             account.id, err
         ));
     }
@@ -742,14 +742,14 @@ fn switch_account_with_prepared(
     let codex_home = get_codex_home();
     let auth_path = codex_home.join("auth.json");
     logger::log_info(&format!(
-        "[Codex切号] 开始切换账号: account_id={}, email={}, target_dir={}",
+        "[CodexSwitch] Starting account switch: account_id={}, email={}, target_dir={}",
         account_for_write.id,
         account_for_write.email,
         codex_home.display()
     ));
     write_prepared_account_bundle_to_dir(&codex_home, &account_for_write)?;
     logger::log_info(&format!(
-        "[Codex切号] 已替换目录登录信息: target_dir={}, target_file={}",
+        "[CodexSwitch] Replaced directory login info: target_dir={}, target_file={}",
         codex_home.display(),
         auth_path.display()
     ));
@@ -768,7 +768,7 @@ fn switch_account_with_prepared(
     updated_account.last_switched_at = Some(updated_account.last_used);
     save_account(&updated_account)?;
 
-    logger::log_info(&format!("已切换到 Codex 账号: {}", updated_account.email));
+    logger::log_info(&format!("Switched to Codex account: {}", updated_account.email));
 
     Ok(updated_account)
 }
@@ -780,7 +780,7 @@ async fn activate_provider_gateway_after_switch_if_needed(
 ) -> Result<(), String> {
     if crate::modules::codex_local_access::account_requires_provider_gateway(account) {
         logger::log_info(&format!(
-            "[Codex切号] 准备实例供应商网关配置: account_id={}, target_dir={}",
+            "[CodexSwitch] Preparing instance provider gateway config: account_id={}, target_dir={}",
             account.id,
             base_dir.display()
         ));
@@ -796,7 +796,7 @@ async fn activate_provider_gateway_after_switch_if_needed(
 
     if crate::modules::codex_local_access::account_requires_bound_oauth_local_gateway(account) {
         logger::log_info(&format!(
-            "[Codex切号] API Key 账号绑定 OAuth 且禁用 image_generation，启用 Responses 本地网关: account_id={}, target_dir={}",
+            "[CodexSwitch] API Key account has bound OAuth and image_generation disabled, enabling Responses local gateway: account_id={}, target_dir={}",
             account.id,
             base_dir.display()
         ));
@@ -829,14 +829,14 @@ pub async fn reactivate_if_imported_matches_current(
     match switch_account_managed(&current_id).await {
         Ok(account) => {
             logger::log_info(&format!(
-                "[Codex导入] 当前账号已重新激活: id={}, email={}",
+                "[CodexImport] Current account reactivated: id={}, email={}",
                 account.id, account.email
             ));
             Some(account)
         }
         Err(error) => {
             logger::log_error(&format!(
-                "[Codex导入] 当前账号重新激活失败（导入已成功）: id={}, error={}",
+                "[CodexImport] Current account reactivation failed (import succeeded): id={}, error={}",
                 current_id, error
             ));
             None
@@ -939,14 +939,14 @@ async fn commit_account_switch_locked(
             let codex_home = get_codex_home();
             let auth_path = codex_home.join("auth.json");
             logger::log_info(&format!(
-                "[Codex切号] 开始切换 API Key 账号绑定 OAuth: api_account_id={}, oauth_account_id={}, target_dir={}",
+                "[CodexSwitch] Starting switch for API Key account with bound OAuth: api_account_id={}, oauth_account_id={}, target_dir={}",
                 account.id,
                 oauth_account.id,
                 codex_home.display()
             ));
             write_api_key_account_bundle_with_oauth_to_dir(&codex_home, &account, &oauth_account)?;
             logger::log_info(&format!(
-                "[Codex切号] 已替换目录登录信息: target_dir={}, target_file={}",
+                "[CodexSwitch] Replaced directory login info: target_dir={}, target_file={}",
                 codex_home.display(),
                 auth_path.display()
             ));
@@ -964,7 +964,7 @@ async fn commit_account_switch_locked(
             save_account(&updated_account)?;
 
             logger::log_info(&format!(
-                "已切换到 Codex API Key 账号: {}，登录态绑定 OAuth: {}",
+                "Switched to Codex API Key account: {}, login state bound to OAuth: {}",
                 updated_account.email, oauth_account.email
             ));
 

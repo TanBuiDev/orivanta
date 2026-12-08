@@ -3,6 +3,7 @@ import { Play, RefreshCw, Settings, X } from "lucide-react";
 import { confirm as confirmDialog } from "@tauri-apps/plugin-dialog";
 import { useTranslation } from "react-i18next";
 import { PlatformInstancesContent } from "../components/platform/PlatformInstancesContent";
+import { ActionToast } from "../components/ActionToast";
 import { CodexCliLaunchDialog } from "../components/codex/CodexCliLaunchDialog";
 import { CodexSessionResumeDialog } from "../components/codex/CodexSessionResumeDialog";
 import {
@@ -658,22 +659,10 @@ export function CodexInstancesContent({
   return (
     <>
       <div className="codex-instances-content">
-        {syncRecordsMessage && (
-          <div
-            className={`action-message${syncRecordsMessage.tone ? ` ${syncRecordsMessage.tone}` : ""}`}
-          >
-            <span className="action-message-text">
-              {syncRecordsMessage.text}
-            </span>
-            <button
-              className="action-message-close"
-              onClick={() => setSyncRecordsMessage(null)}
-              aria-label={t("common.close", "关闭")}
-            >
-              <X size={14} />
-            </button>
-          </div>
-        )}
+        <ActionToast
+          message={syncRecordsMessage}
+          onClose={() => setSyncRecordsMessage(null)}
+        />
         <PlatformInstancesContent
           instanceStore={instanceStore}
           accounts={accountsWithDisplayName}

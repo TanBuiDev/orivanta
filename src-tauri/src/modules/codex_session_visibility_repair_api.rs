@@ -26,7 +26,7 @@ const CONFIG_FILE_NAME: &str = "config.toml";
 const SESSION_INDEX_FILE: &str = "session_index.jsonl";
 const GLOBAL_STATE_FILE: &str = ".codex-global-state.json";
 const SESSION_DIRS: [&str; 2] = ["sessions", "archived_sessions"];
-const SESSION_VISIBILITY_REPAIR_BACKUP_PREFIX: &str = "backup-";
+pub(crate) const SESSION_VISIBILITY_REPAIR_BACKUP_PREFIX: &str = "orivanta-backup-";
 const SESSION_VISIBILITY_REPAIR_BACKUP_SUFFIX: &str = "-session-visibility-repair";
 const SESSION_INDEX_ACTIVITY_DRIFT_MS: i128 = 3_600_000;
 pub const SESSION_VISIBILITY_REPAIR_PROGRESS_EVENT: &str =
@@ -1188,7 +1188,7 @@ fn collect_session_visibility_repair_providers_for_instances(
                 }
             }
             Err(error) => modules::logger::log_warn(&format!(
-                "读取 Codex provider 候选配置失败 ({}): {}",
+                "Failed to read Codex provider candidate config ({}): {}",
                 instance.data_dir.display(),
                 error
             )),
@@ -1206,7 +1206,7 @@ fn collect_session_visibility_repair_providers_for_instances(
                     }
                 }
                 Err(error) => modules::logger::log_warn(&format!(
-                    "读取 Codex SQLite provider 候选失败 ({}): {}",
+                    "Failed to read Codex SQLite provider candidate ({}): {}",
                     db_path.display(),
                     error
                 )),

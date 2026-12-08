@@ -444,7 +444,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
             disabled={!generalLoaded}
             aria-busy={!generalLoaded}
           >
-            <div className="group-title">{t('settings.general.commonTitle', '通用')}</div>
+            <div className="group-title" data-settings-section="general">{t('settings.general.commonTitle', '通用')}</div>
             <div className="settings-group">
               <div className="settings-row">
                 <div className="row-label">
@@ -464,7 +464,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                 </div>
               </div>
 
-              <div className="settings-row">
+              <div className="settings-row" data-settings-section="appearance">
                 <div className="row-label">
                   <div className="row-title">{t('settings.general.theme')}</div>
                   <div className="row-desc">{t('settings.general.themeDesc')}</div>
@@ -1018,7 +1018,9 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
 
               <FloatingCardShowSetting />
 
-              <DataDirectorySetting />
+              <div data-settings-section="account-management">
+                <DataDirectorySetting />
+              </div>
 
               <div className="settings-row">
                 <div className="row-label">
@@ -1109,7 +1111,7 @@ export function SettingsGeneralPanel(props: SettingsPageViewProps) {
                 </div>
               </div>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <div style={{ display: 'flex', flexDirection: 'column' }} data-settings-section="providers">
               <PlatformSettingsSection platformId={'antigravity'} order={platformSettingsOrder.antigravity}>
                 <div className="group-title">{t('settings.general.antigravitySettingsTitle', 'Antigravity IDE 设置')}</div>
                 <div className="settings-group">

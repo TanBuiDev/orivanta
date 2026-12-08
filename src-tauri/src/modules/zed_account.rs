@@ -290,11 +290,11 @@ fn repair_account_index_from_details(reason: &str) -> Option<ZedAccountIndex> {
     index.current_account_id = None;
 
     if let Err(error) = save_account_index(&index) {
-        logger::log_warn(&format!("[Zed Account] 保存恢复索引失败: reason={reason}, error={error}"));
+        logger::log_warn(&format!("[Zed Account] Failed to save recovery index: reason={reason}, error={error}"));
         return None;
     }
     logger::log_info(&format!(
-        "[Zed Account] 已恢复账号索引: reason={reason}, accounts={}",
+        "[Zed Account] Recovered account index: reason={reason}, accounts={}",
         index.accounts.len()
     ));
     Some(index)
@@ -893,7 +893,7 @@ pub async fn refresh_all_accounts() -> Result<Vec<ZedAccount>, String> {
             Ok(updated) => refreshed.push(updated),
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Zed] 刷新账号失败: account_id={}, err={}",
+                    "[Zed] Failed to refresh account: account_id={}, err={}",
                     account.public_account.id, err
                 ));
             }
@@ -1286,7 +1286,7 @@ pub fn write_credentials_to_keychain(user_id: &str, access_token: &str) -> Resul
     }
 
     logger::log_info(&format!(
-        "[Zed] 已覆盖 Keychain 登录信息: service={}, user_id={}",
+        "[Zed] Overwrote Keychain credentials: service={}, user_id={}",
         ZED_SERVER_URL, normalized_user_id
     ));
     Ok(())
@@ -1333,7 +1333,7 @@ pub fn write_credentials_to_keychain(user_id: &str, access_token: &str) -> Resul
     }
 
     logger::log_info(&format!(
-        "[Zed] 已覆盖 Windows Credential Manager 登录信息: target={}, user_id={}",
+        "[Zed] Overwrote Windows Credential Manager credentials: target={}, user_id={}",
         target_name, normalized_user_id
     ));
     Ok(())

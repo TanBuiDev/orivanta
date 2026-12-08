@@ -76,7 +76,7 @@ let i18nBootstrapped = false;
 export function normalizeLanguage(lang: string): string {
   const trimmed = lang.trim();
   if (!trimmed) {
-    return 'zh-cn';
+    return 'vi';
   }
 
   if (languageAliases[trimmed]) {

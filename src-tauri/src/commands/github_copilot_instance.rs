@@ -30,11 +30,11 @@ fn inject_bound_account_for_instance_start(
     let account = modules::github_copilot_account::load_account(bind_id)
         .ok_or_else(|| format!("绑定账号不存在: {}", bind_id))?;
     modules::logger::log_info(&format!(
-        "实例启动检测到绑定账号，准备注入: bind_account_id={}, login={}, user_data_dir={}",
+        "Detected bound account on instance launch, preparing injection: bind_account_id={}, login={}, user_data_dir={}",
         bind_id, account.github_login, user_data_dir
     ));
 
-    modules::logger::log_info("正在向实例目录注入 GitHub Copilot Token...");
+    modules::logger::log_info("Injecting GitHub Copilot Token into instance directory...");
     let github_id = account.github_id.to_string();
     modules::vscode_inject::inject_copilot_token_for_user_data_dir(
         user_data_dir,
@@ -43,11 +43,11 @@ fn inject_bound_account_for_instance_start(
         Some(&github_id),
     )
     .map_err(|e| {
-        modules::logger::log_error(&format!("实例绑定账号注入失败: {}", e));
+        modules::logger::log_error(&format!("Failed to inject instance bound account: {}", e));
         format!("按绑定账号注入实例失败（{}）: {}", account.github_login, e)
     })?;
 
-    modules::logger::log_info(&format!("实例绑定账号注入完成: {}", account.github_login));
+    modules::logger::log_info(&format!("Instance bound account injection completed: {}", account.github_login));
 
     modules::github_copilot_account::touch_last_used(bind_id)?;
     Ok(())
@@ -225,7 +225,7 @@ pub async fn github_copilot_delete_instance(instance_id: String) -> Result<(), S
 pub async fn github_copilot_start_instance(
     instance_id: String,
 ) -> Result<InstanceProfileView, String> {
-    modules::logger::log_info(&format!("开始启动 GitHub Copilot 实例: {}", instance_id));
+    modules::logger::log_info(&format!("Starting GitHub Copilot instance: {}", instance_id));
     tauri::async_runtime::spawn_blocking(modules::process::ensure_vscode_launch_path_configured)
         .await
         .map_err(|error| error.to_string())??;
@@ -244,7 +244,7 @@ pub async fn github_copilot_start_instance(
         )?;
         let extra_args = modules::process::parse_extra_args(&default_settings.extra_args);
         let pid = modules::process::start_vscode_default_with_args(&extra_args)?;
-        modules::logger::log_info(&format!("GitHub Copilot 默认实例已启动: pid={}", pid));
+        modules::logger::log_info(&format!("GitHub Copilot default instance launched: pid={}", pid));
         let _ = modules::github_copilot_instance::update_default_pid(Some(pid))?;
         let running = modules::process::is_pid_running(pid);
         return Ok(InstanceProfileView {
@@ -283,7 +283,7 @@ pub async fn github_copilot_start_instance(
     let extra_args = modules::process::parse_extra_args(&instance.extra_args);
     let pid = modules::process::start_vscode_with_args(&instance.user_data_dir, &extra_args)?;
     modules::logger::log_info(&format!(
-        "GitHub Copilot 实例已启动: instance_id={}, pid={}",
+        "GitHub Copilot instance launched: instance_id={}, pid={}",
         instance.id, pid
     ));
     let updated = modules::github_copilot_instance::update_instance_after_start(&instance.id, pid)?;

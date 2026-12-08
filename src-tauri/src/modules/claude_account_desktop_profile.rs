@@ -913,14 +913,14 @@ where
             match hidden_probe().await {
                 Ok(probed_profile) => {
                     logger::log_info(&format!(
-                        "[Claude] 静默刷新存在{}，已通过隐藏 Electron probe 更新资料: account_id={}",
+                        "[Claude] Silent refresh encountered {}, updated profile via hidden Electron probe: account_id={}",
                         reason, account_id
                     ));
                     Ok(probed_profile)
                 }
                 Err(error) => {
                     logger::log_warn(&format!(
-                        "[Claude] 隐藏 Electron probe 失败，保留静默刷新结果: account_id={}, error={}",
+                        "[Claude] Hidden Electron probe failed, keeping silent refresh result: account_id={}, error={}",
                         account_id, error
                     ));
                     Ok(web_profile)
@@ -931,7 +931,7 @@ where
         Err(error) => match hidden_probe().await {
             Ok(probed_profile) => {
                 logger::log_info(&format!(
-                    "[Claude] 静默刷新失败，已通过隐藏 Electron probe 更新资料: account_id={}",
+                    "[Claude] Silent refresh failed, updated profile via hidden Electron probe: account_id={}",
                     account_id
                 ));
                 Ok(probed_profile)
@@ -1054,7 +1054,7 @@ fn probe_desktop_web_profile(profile_dir: &Path) -> Result<Value, String> {
             Ok(fallback) => Ok(fallback),
             Err(error) => {
                 logger::log_warn(&format!(
-                    "[Claude] Cookie 页面上下文刷新失败，保留原始资料结果: {}",
+                    "[Claude] Cookie page context refresh failed, keeping original profile result: {}",
                     error
                 ));
                 Ok(profile)
@@ -1881,11 +1881,11 @@ fn write_back_default_desktop_login(
         Ok(desktop_login_snapshot_revision(snapshot)? == saved_revision)
     })? {
         logger::log_info(&format!(
-            "[Claude Switch] 已回写当前账号最新登录态到快照: account_id={id}"
+            "[Claude Switch] Wrote back latest session state of current account to snapshot: account_id={id}"
         ));
     } else {
         logger::log_warn(&format!(
-            "[Claude Switch] 无法确认活动账号或快照已更新，已保留切换前备份: account_id={id}"
+            "[Claude Switch] Unable to confirm active account or snapshot update, pre-switch backup preserved: account_id={id}"
         ));
     }
     Ok(())
@@ -1948,7 +1948,7 @@ fn ensure_desktop_profile_ready_for_backup(target_dir: &Path) -> Result<(), Stri
         return Ok(());
     };
     logger::log_warn(&format!(
-        "[Claude] 备份前检测到登录态文件被占用: file={}, error={}",
+        "[Claude] Detected locked session state file before backup: file={}, error={}",
         locked.0.display(),
         locked.1
     ));
@@ -1957,12 +1957,12 @@ fn ensure_desktop_profile_ready_for_backup(target_dir: &Path) -> Result<(), Stri
     {
         match crate::modules::claude_instance::force_close_windows_claude_desktop_processes(8) {
             Ok(count) if count > 0 => logger::log_info(&format!(
-                "[Claude] 已结束仍占用登录态的 Store 版 Claude Desktop 进程: count={}",
+                "[Claude] Terminated Store Claude Desktop processes still locking session state: count={}",
                 count
             )),
             Ok(_) => {}
             Err(error) => logger::log_warn(&format!(
-                "[Claude] 结束 Store 版 Claude Desktop 进程失败: {}",
+                "[Claude] Failed to terminate Store Claude Desktop processes: {}",
                 error
             )),
         }
@@ -2200,7 +2200,7 @@ pub fn uninstall_desktop_login_component() -> Result<(), String> {
     let data_dir = get_data_dir()?;
     remove_desktop_login_component_dirs(&data_dir)?;
     logger::log_info(&format!(
-        "[Claude Auth] 已卸载本地登录组件并清理临时 profile: data_dir={}",
+        "[Claude Auth] Uninstalled local login component and cleaned up temporary profile: data_dir={}",
         data_dir.display()
     ));
     Ok(())
@@ -2239,7 +2239,7 @@ fn verify_cached_electron_zip(asset: &ElectronRuntimeAsset, zip_path: &Path) -> 
         Ok(actual) if actual.eq_ignore_ascii_case(asset.sha256) => true,
         Ok(actual) => {
             logger::log_warn(&format!(
-                "[Claude Auth] Electron runtime 缓存校验失败，准备重新下载: path={}, expected={}, actual={}",
+                "[Claude Auth] Electron runtime cache checksum mismatch, preparing to re-download: path={}, expected={}, actual={}",
                 zip_path.display(),
                 asset.sha256,
                 actual
@@ -2249,7 +2249,7 @@ fn verify_cached_electron_zip(asset: &ElectronRuntimeAsset, zip_path: &Path) -> 
         }
         Err(error) => {
             logger::log_warn(&format!(
-                "[Claude Auth] Electron runtime 缓存读取失败，准备重新下载: path={}, error={}",
+                "[Claude Auth] Failed to read Electron runtime cache, preparing to re-download: path={}, error={}",
                 zip_path.display(),
                 error
             ));
@@ -2278,7 +2278,7 @@ fn download_electron_runtime_zip(
     let url = electron_runtime_download_url(asset);
     emit_desktop_login_progress(progress, "download-start", Some(12.0), Some(0), None);
     logger::log_info(&format!(
-        "[Claude Auth] 开始下载 Electron runtime: url={}, target={}",
+        "[Claude Auth] Downloading Electron runtime: url={}, target={}",
         url,
         zip_path.display()
     ));
@@ -2377,7 +2377,7 @@ fn download_electron_runtime_zip(
     fs::rename(&temp_path, zip_path)
         .map_err(|e| format!("保存 Electron runtime 缓存失败: {}", e))?;
     logger::log_info(&format!(
-        "[Claude Auth] Electron runtime 下载完成: path={}, bytes={}",
+        "[Claude Auth] Electron runtime download complete: path={}, bytes={}",
         zip_path.display(),
         downloaded
     ));
@@ -2474,7 +2474,7 @@ fn ensure_electron_runtime_in_root(
     let executable = runtime_dir.join(asset.executable_relative);
     if missing_electron_runtime_file(asset, &runtime_dir).is_none() {
         logger::log_info(&format!(
-            "[Claude Auth] 使用已缓存 Electron runtime: {}",
+            "[Claude Auth] Using cached Electron runtime: {}",
             executable.display()
         ));
         emit_desktop_login_progress(progress, "cached", Some(86.0), None, None);
@@ -2485,7 +2485,7 @@ fn ensure_electron_runtime_in_root(
     download_electron_runtime_zip(asset, &zip_path, progress)?;
     extract_electron_runtime_zip(asset, &zip_path, &runtime_dir, progress)?;
     logger::log_info(&format!(
-        "[Claude Auth] Electron runtime 已准备: {}",
+        "[Claude Auth] Electron runtime ready: {}",
         executable.display()
     ));
     Ok(executable)
@@ -2532,7 +2532,7 @@ fn find_electron_executable_for_desktop_auth(
 
     for path in candidates {
         if path.exists() {
-            logger::log_info(&format!("[Claude Auth] 使用 Electron: {}", path.display()));
+            logger::log_info(&format!("[Claude Auth] Using Electron: {}", path.display()));
             emit_desktop_login_progress(progress, "cached", Some(86.0), None, None);
             return Ok(path);
         }

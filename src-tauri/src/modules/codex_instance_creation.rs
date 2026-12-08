@@ -189,7 +189,7 @@ fn create_instance_with_profile_copy(
             if has_entries {
                 let resolved_path = instance_store::display_path(&user_dir_path);
                 modules::logger::log_info(&format!(
-                    "[Codex Instance] 复制来源实例需要空目录，但目标已存在: {}",
+                    "[Codex Instance] Copying source instance requires an empty directory, but target already exists: {}",
                     resolved_path
                 ));
                 return Err(format!("复制来源实例需要目标目录为空: {}", resolved_path));

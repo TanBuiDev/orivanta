@@ -45,7 +45,7 @@ pub(super) fn handle_tray_event<R: Runtime>(tray: &TrayIcon<R>, event: TrayIconE
     match macos_tray_click_action(button, button_state, left_click_opens_main_window) {
         Some(MacosTrayClickAction::OpenMainWindow) => {
             if let Err(error) = floating_card_window::show_main_window(tray.app_handle()) {
-                logger::log_warn(&format!("[Tray] 左键恢复主窗口失败: {error}"));
+                logger::log_warn(&format!("[Tray] Failed to restore main window on left-click: {error}"));
             }
         }
         Some(MacosTrayClickAction::ToggleQuotaMenu) => {
@@ -74,7 +74,7 @@ pub(super) fn handle_tray_event<R: Runtime>(tray: &TrayIcon<R>, event: TrayIconE
         _ => return,
     };
     if let Err(error) = floating_card_window::show_main_window(tray.app_handle()) {
-        logger::log_warn(&format!("[Tray] {click}恢复主窗口失败: {error}"));
+        logger::log_warn(&format!("[Tray] Failed to restore main window on {click}: {error}"));
     }
 }
 

@@ -173,7 +173,7 @@ fn launch_platform_desktop_auth_helper_with_args_and_progress(
     let stderr_log = user_data_dir.join("claude_desktop_auth_helper.stderr.log");
     let mut command = std::process::Command::new(electron);
     logger::log_info(&format!(
-        "[Claude Auth] 启动 helper: script={}, mode={}, user_data_dir={}, status_file={}, export_file={}",
+        "[Claude Auth] Starting helper: script={}, mode={}, user_data_dir={}, status_file={}, export_file={}",
         helper_script_arg,
         mode,
         user_data_dir.display(),
@@ -247,7 +247,7 @@ fn launch_platform_desktop_auth_helper_with_args_and_progress(
         ));
     }
     logger::log_info(&format!(
-        "[Claude Auth] helper 已启动: pid={}, stdout={}, stderr={}",
+        "[Claude Auth] helper started: pid={}, stdout={}, stderr={}",
         child_id,
         stdout_log.display(),
         stderr_log.display()
@@ -421,14 +421,14 @@ fn quit_claude_desktop_for_profile_write() -> Result<(), String> {
     }
 
     // Store / MSIX 版路径容易漏判，按包路径结束仍占用的 claude.exe 后再复检。
-    logger::log_warn("[Claude] 登录态文件仍被占用，按 Store 包路径结束 Claude Desktop 进程后重试");
+    logger::log_warn("[Claude] Session state file still locked, terminating Claude Desktop processes by Store package path and retrying");
     match crate::modules::claude_instance::force_close_windows_claude_desktop_processes(8) {
         Ok(count) => logger::log_info(&format!(
-            "[Claude] 已结束 Store 版 Claude Desktop 进程: count={}",
+            "[Claude] Terminated Store Claude Desktop processes: count={}",
             count
         )),
         Err(error) => logger::log_warn(&format!(
-            "[Claude] 结束 Store 版 Claude Desktop 进程失败: {}",
+            "[Claude] Failed to terminate Store Claude Desktop processes: {}",
             error
         )),
     }
@@ -557,7 +557,7 @@ fn import_desktop_profile_snapshot(
                 Ok(profile) => Some(profile),
                 Err(error) => {
                     logger::log_warn(&format!(
-                        "[Claude] 导入后自动刷新账号资料失败，已保留本地快照: {}",
+                        "[Claude] Auto-refresh of account profile after import failed, keeping local snapshot: {}",
                         error
                     ));
                     profile_error = Some(format!("Claude 资料刷新失败: {}", error));
@@ -658,7 +658,7 @@ fn sync_cli_account_from_config_dir(
     if !should_sync_cli_oauth_credentials(existing.claude_credentials_raw.as_ref(), &credentials_raw)
     {
         logger::log_info(&format!(
-            "[Claude CLI] 保留账号凭证：实例凭证为空、较旧或无法确认更新，account_id={}",
+            "[Claude CLI] Keeping account credentials: instance credentials are empty, older, or cannot be confirmed newer, account_id={}",
             account_id
         ));
         return Ok(None);
@@ -680,7 +680,7 @@ fn sync_cli_account_from_config_dir(
         derive_account_from_snapshots(credentials_raw, config_raw, Some(existing.clone()))?;
     if !cli_accounts_same_identity(&existing, &incoming) {
         logger::log_warn(&format!(
-            "[Claude CLI] 跳过实例登录态同步：绑定账号与实例目录账号不一致，bind_id={}, config_dir={}",
+            "[Claude CLI] Skipping instance session sync: bound account does not match instance directory account, bind_id={}, config_dir={}",
             account_id,
             config_dir.display()
         ));
@@ -705,7 +705,7 @@ fn sync_cli_account_from_config_dir(
     }
 
     logger::log_info(&format!(
-        "[Claude CLI] 同步实例目录登录态到账号快照: account_id={}, config_dir={}",
+        "[Claude CLI] Syncing instance directory session state to account snapshot: account_id={}, config_dir={}",
         account_id,
         config_dir.display()
     ));
@@ -823,7 +823,7 @@ pub fn open_desktop_verification_window(account_id: &str) -> Result<(), String> 
         &[],
     )?;
     logger::log_info(&format!(
-        "[Claude Auth] verification helper 已启动: account_id={}, pid={}",
+        "[Claude Auth] verification helper started: account_id={}, pid={}",
         account_id, helper_pid
     ));
     Ok(())
@@ -1523,7 +1523,7 @@ pub async fn complete_oauth_login(
         Ok(profile) => Some(profile),
         Err(error) => {
             logger::log_warn(&format!(
-                "[Claude OAuth] 获取 profile 失败，将尝试使用 token 响应或邮箱兜底: {}",
+                "[Claude OAuth] Failed to fetch profile, falling back to token response or email: {}",
                 error
             ));
             None
@@ -2430,7 +2430,7 @@ fn apply_desktop_web_profile(account: &mut ClaudeAccount, profile: &Value) -> bo
             .and_then(|v| v.as_str())
             .map(|s| s.to_string());
         logger::log_warn(&format!(
-            "[Claude] organizationUsage 未识别: account_id={}, usage_present={}, usage_keys={:?}, usage_error={:?}",
+            "[Claude] Unrecognized organizationUsage: account_id={}, usage_present={}, usage_keys={:?}, usage_error={:?}",
             account.id,
             usage_node.is_some(),
             usage_keys,
@@ -2873,7 +2873,7 @@ fn write_claude_code_credentials(config_dir: &Path, credentials: &Value) -> Resu
             }
             Err(error) => {
                 logger::log_warn(&format!(
-                    "[Claude Code] Keychain 写入失败，回退到 .credentials.json: {}",
+                    "[Claude Code] Failed to write to Keychain, falling back to .credentials.json: {}",
                     error
                 ));
                 write_plaintext_claude_code_credentials(config_dir, credentials)?;
@@ -2954,7 +2954,7 @@ pub fn inject_to_claude_config(
         if let Err(error) = get_default_claude_desktop_user_data_dir()
             .and_then(|target_dir| write_back_default_desktop_login(&target_dir, None))
         {
-            logger::log_warn(&format!("[Claude Switch] 回写原账号登录态失败: {error}"));
+            logger::log_warn(&format!("[Claude Switch] Failed to write back original account session state: {error}"));
         }
         write_default_desktop_gateway_profile(&account)?;
         crate::modules::claude_instance::ensure_claude_launch_path_configured()?;
@@ -2982,7 +2982,7 @@ pub fn inject_to_claude_config(
         if let Some(backup) = backup {
             if let Err(error) = write_back_default_desktop_login(&target_dir, Some(&backup)) {
                 logger::log_warn(&format!(
-                    "[Claude Switch] 回写原账号登录态失败，已保留切换前备份: {error}"
+                    "[Claude Switch] Failed to write back original account session state, pre-switch backup preserved: {error}"
                 ));
             }
         }
@@ -3399,7 +3399,7 @@ pub async fn refresh_account_quota(account_id: &str) -> Result<ClaudeAccount, St
             }
             Err(error) => {
                 logger::log_warn(&format!(
-                    "[Claude] 刷新账号资料失败: account_id={}, error={}",
+                    "[Claude] Failed to refresh account profile: account_id={}, error={}",
                     account_id, error
                 ));
                 let message = format!("Claude 资料刷新失败: {}", error);
@@ -3481,7 +3481,7 @@ pub async fn refresh_account_quota(account_id: &str) -> Result<ClaudeAccount, St
             Ok(None) => {}
             Err(error) => {
                 logger::log_warn(&format!(
-                    "[Claude Quota] OAuth 续期失败: account_id={}",
+                    "[Claude Quota] OAuth token renewal failed: account_id={}",
                     account_id
                 ));
                 account.quota_error = Some(ClaudeQuotaErrorInfo {
@@ -3516,7 +3516,7 @@ pub async fn refresh_account_quota(account_id: &str) -> Result<ClaudeAccount, St
         }
         Err(error) => {
             logger::log_warn(&format!(
-                "[Claude Quota] 刷新失败: account_id={}, error={}",
+                "[Claude Quota] Refresh failed: account_id={}, error={}",
                 account_id, error
             ));
             account.quota_error = Some(ClaudeQuotaErrorInfo {

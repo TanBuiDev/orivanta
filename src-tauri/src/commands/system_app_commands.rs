@@ -319,7 +319,7 @@ pub fn handle_window_close(
     remember: bool,
 ) -> Result<(), String> {
     modules::logger::log_info(&format!(
-        "[Window] 用户选择: action={}, remember={}",
+        "[Window] User choice: action={}, remember={}",
         action, remember
     ));
 
@@ -334,7 +334,7 @@ pub fn handle_window_close(
             current.close_behavior = close_behavior;
             Ok(())
         })?;
-        modules::logger::log_info(&format!("[Window] 已保存关闭行为设置: {}", action));
+        modules::logger::log_info(&format!("[Window] Close behavior setting saved: {}", action));
     }
 
     // 执行操作
@@ -344,11 +344,11 @@ pub fn handle_window_close(
                 return window.minimize().map_err(|err| err.to_string());
             }
             if let Err(err) = modules::floating_card_window::destroy_main_window_to_tray(&window) {
-                modules::logger::log_warn(&format!("[Window] 销毁主窗口失败，回退隐藏: {}", err));
+                modules::logger::log_warn(&format!("[Window] Failed to destroy main window, falling back to hide: {}", err));
                 let _ = window.hide();
                 modules::process_memory::trim_idle_process_memory();
             }
-            modules::logger::log_info("[Window] 窗口已关闭到托盘");
+            modules::logger::log_info("[Window] Window closed to tray");
         }
         "quit" => {
             modules::floating_card_window::request_app_exit();
@@ -454,7 +454,7 @@ pub async fn update_floating_card_appearance(
         use tauri::Emitter;
         // Notify even if a slow disk completes after the caller's timeout.
         if let Err(err) = app.emit(modules::floating_card_window::FLOATING_CARD_APPEARANCE_CHANGED_EVENT, &appearance) {
-            modules::logger::log_warn(&format!("[FloatingCard] 外观更新通知失败: {}", err));
+            modules::logger::log_warn(&format!("[FloatingCard] Appearance update notification failed: {}", err));
         }
         Ok::<_, String>(appearance)
     });
@@ -592,7 +592,7 @@ pub async fn delete_corrupted_file(path: String) -> Result<(), String> {
     std::fs::rename(&path, &backup_name).map_err(|e| format!("备份损坏文件失败: {}", e))?;
 
     modules::logger::log_info(&format!(
-        "已备份并删除损坏文件: {} -> {}",
+        "Backed up and deleted corrupted file: {} -> {}",
         path, backup_name
     ));
 

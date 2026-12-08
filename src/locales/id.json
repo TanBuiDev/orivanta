@@ -37,7 +37,8 @@
     "cliAuth": "agy mengikuti pengaturan autentikasinya. Kunci API atau kredensial Google Cloud yang dikonfigurasi diprioritaskan.",
     "cliMissing": "agy tidak ditemukan. Instal Antigravity CLI resmi lalu coba lagi.",
     "terminalFailed": "Terminal tidak dapat disiapkan. {{error}}",
-    "switchedTerminalFailed": "Akun sudah diganti, tetapi terminal tidak dapat dibuka. {{error}}"
+    "switchedTerminalFailed": "Akun sudah diganti, tetapi terminal tidak dapat dibuka. {{error}}",
+    "ideSharedAccountHint": "Mulai Antigravity IDE 2.6, semua instans memakai satu sesi login Google. Mengganti akun di sini juga memengaruhi instans lain yang sedang terbuka."
   },
   "pelican": {
     "caseKinds": {
@@ -198,6 +199,7 @@
     "providerClear": "Hapus pilihan"
   },
   "common": {
+    "previewTruncated": "Pratinjau hanya menampilkan sebagian konten. Penyalinan atau pengunduhan mencakup seluruh JSON.",
     "collapseAll": "Ciutkan semua",
     "expandAll": "Perluas semua",
     "syncing": "Menyinkronkan…",
@@ -479,7 +481,16 @@
         "clearLogs": "Hapus",
         "historyLoadFailed": "Gagal memuat riwayat check-in otomatis: {{message}}",
         "historyLoading": "Memuat riwayat check-in otomatis...",
-        "noHistory": "Tidak ada catatan check-in otomatis dalam 30 hari terakhir"
+        "noHistory": "Tidak ada catatan check-in otomatis dalam 30 hari terakhir",
+        "durationMs": "{{value}} md",
+        "durationSec": "{{value}} dtk",
+        "durationTitle": "Total durasi",
+        "statusSuccessCount": "Berhasil ({{done}}/{{total}})",
+        "statusPartialCount": "Sebagian ({{done}}/{{total}})",
+        "statusIncomplete": "Belum selesai",
+        "detailSuccess": "Berhasil check-in",
+        "detailAlreadyChecked": "Sudah diklaim hari ini",
+        "detailFailed": "Gagal check-in"
       },
       "addAccount": "Tambah Akun",
       "columns": {
@@ -984,7 +995,8 @@
       "stopped": "Berhenti",
       "restarting": "Memulai Ulang",
       "starting": "Memulai",
-      "ready": "Siap"
+      "ready": "Siap",
+      "firstLaunchInitializing": "Menyiapkan peluncuran awal…"
     },
     "labels": {
       "path": "Direktori",
@@ -1353,7 +1365,7 @@
       "trayIconStyleDesc": "Pilih ikon template sistem atau ikon app asli berwarna",
       "trayIconStyleTemplate": "Ikon template",
       "trayIconStyleColor": "Ikon berwarna",
-      "menuBarLeftClick": "Tindakan klik kiri pada ikon bar menu",
+      "menuBarLeftClick": "Klik kiri di bar menu",
       "menuBarLeftClickMenu": "Buka menu kuota",
       "menuBarLeftClickWindow": "Buka jendela utama",
       "floatingCardStartup": "Tampilkan kartu mengambang saat mulai",
@@ -1612,7 +1624,6 @@
       "webdavAllowedDomainsDesc": "Pisahkan koma; kosong = tanpa batas",
       "claudeQuotaDisplayRemaining": "Kuota Claude sebagai % sisa",
       "claudeQuotaDisplayRemainingDesc": "Default: % terpakai. Aktif = % sisa. Auto-switch & peringatan tetap pakai rasio terpakai.",
-      "menuBarLeftClick": "Klik kiri di bar menu",
       "menuBarLeftClickDesc": "Klik kanan selalu membuka menu kuota.",
       "menuBarLeftClickQuotaMenu": "Menu kuota",
       "menuBarLeftClickMainWindow": "Jendela utama",
@@ -1651,11 +1662,7 @@
         "nativePredictionsDesc": "Aktif secara bawaan. Saran menggunakan penyedia API dan model percakapan saat ini serta menambah penggunaan API. Setelah mengubah pengaturan ini, mulai ulang instans Codex terkait dan biarkan Cockpit Tools tetap berjalan."
       },
       "timeDisplayMode": "Tampilan waktu",
-      "timeDisplayModeDesc": "Waktu pada kartu dan daftar akun. Bawaan menggunakan waktu pergantian akun",
-      "menuBarLeftClick": "Klik kiri di bar menu",
-      "menuBarLeftClickDesc": "Klik kanan selalu membuka menu kuota.",
-      "menuBarLeftClickQuotaMenu": "Menu kuota",
-      "menuBarLeftClickMainWindow": "Jendela utama"
+      "timeDisplayModeDesc": "Waktu pada kartu dan daftar akun. Bawaan menggunakan waktu pergantian akun"
     },
     "network": {
       "apiTitle": "API Antigravity Cockpit",
@@ -1886,6 +1893,9 @@
         "codexTopLayoutImportFailed": "Pengaturan lain telah diimpor, tetapi tata letak tab tidak dapat disimpan. Coba impor lagi.",
         "platformLayoutImportFailed": "Sebagian pengaturan mungkin sudah diimpor. Tata letak platform gagal disimpan. Coba impor lagi.",
         "unsupportedVersion": "Versi aplikasi ini tidak mendukung versi bundel tersebut"
+      },
+      "webdav": {
+        "ancestorsHint": "Petunjuk: Direktori induk tidak ditemukan. Periksa jalur WebDAV Anda."
       }
     },
     "webdav": {
@@ -2021,7 +2031,14 @@
       "windowsApp": "Aplikasi Microsoft Store",
       "defaultOnly": "Hanya desktop default; pilih Claude.exe asli untuk profil multi-instans.",
       "claudeScanEmpty": "Target Claude Desktop tidak ditemukan. Pilih Claude.exe secara manual atau sesuaikan cakupan pindai.",
-      "claudeTargetPlaceholder": "Jalur Claude.exe atau shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Jalur Claude.exe atau shell:AppsFolder\\...",
+      "autoDetect": "Deteksi otomatis",
+      "installationGuide": "Panduan instalasi resmi",
+      "noInstallation": "{{app}} tidak terdeteksi.",
+      "checkFailed": "Pemeriksaan jalur gagal",
+      "configured": "Dikonfigurasi",
+      "detected": "Terdeteksi otomatis",
+      "copyInstallCommand": "Salin perintah instalasi"
     },
     "modal": {
       "desc": "Path aplikasi {{app}} tidak ditemukan. Silakan konfigurasi sekarang untuk melanjutkan."
@@ -2128,7 +2145,8 @@
         "empty": "Tag tidak boleh kosong",
         "tooLong": "Tag tidak boleh lebih dari {{max}} karakter",
         "duplicate": "Tag sudah ada",
-        "tooMany": "Anda dapat menambahkan maksimal {{max}} tag"
+        "tooMany": "Anda dapat menambahkan maksimal {{max}} tag",
+        "globalRenameFailed": "Gagal mengganti nama global"
       },
       "notesLabel": "Catatan",
       "notesPlaceholder": "Masukkan catatan. Kosongkan untuk menghapus",
@@ -2673,7 +2691,8 @@
       "executionMode": "Mode eksekusi",
       "executionModeAuto": "Jalankan langsung",
       "executionModeConfirm": "Perlu konfirmasi",
-      "confirmTimeout": "Batas waktu konfirmasi"
+      "confirmTimeout": "Batas waktu konfirmasi",
+      "advancedSettings": "Pengaturan lanjutan"
     },
     "test": {
       "modelsLabel": "Model yang akan dipicu",
@@ -3120,6 +3139,7 @@
     "switched": "Beralih ke {{email}}",
     "switchFailed": "Penggantian gagal: {{error}}",
     "authError": {
+      "reauthEmailInUse": "Alamat email {{email}} sudah terhubung ke akun Codex lain.",
       "refreshFailed": "Penyegaran Token gagal: {{error}}",
       "badge": "Masalah Otorisasi",
       "refreshTokenReused": "Otorisasi Codex tidak valid: refresh_token sudah digunakan oleh klien atau instans lain. Masuk lagi, dan hindari menyegarkan akun yang sama secara bersamaan dari Codex resmi, instans lain, atau alat eksternal.",
@@ -6698,6 +6718,10 @@
       "legacyReasonQuota": "Kuota rendah",
       "legacyReasonManual": "Reset manual",
       "legacyReasonCheck": "Pemeriksaan latar"
+    },
+    "modelRouting": {
+      "providerModelsCount": "{{name}} · {{count}} model",
+      "providerModelsUnfetched": "{{name}} · Belum diambil"
     }
   },
   "codebuddy": {
@@ -6823,7 +6847,15 @@
     "oauthSuccessCloseNowLabel": "Close WebView​",
     "oauthSuccessCloseLaterLabel": "Later​",
     "oauthSuccessCloseNowStatus": "Ã¢Å“â€¦ Account added. Closing window...",
-    "oauthSuccessCloseLaterStatus": "Ã¢Å“â€¦ Account added. This WebView stays open."
+    "oauthSuccessCloseLaterStatus": "Ã¢Å“â€¦ Account added. This WebView stays open.",
+    "packages": {
+      "enterprise": "Perusahaan",
+      "extra": "Paket Ekstra",
+      "activity": "Paket Promo",
+      "trial": "Paket Uji Coba",
+      "pro": "Langganan Pro",
+      "basic": "Paket Dasar"
+    }
   },
   "githubCopilot": {
     "title": "Akun GitHub Copilot",
@@ -7748,6 +7780,9 @@
     },
     "empty": {
       "desc": "Klik \"Tambah Akun\" untuk menggunakan login auth, import lokal, atau import JSON."
+    },
+    "clientTarget": {
+      "desktop": "Aplikasi Desktop Qoder"
     }
   },
   "zcode": {
@@ -8250,7 +8285,8 @@
       "until": "{{model}} dibatasi pada uji terakhir, pulih {{time}}",
       "unavailable": "{{model}} dibatasi pada uji terakhir",
       "failed": "Uji terakhir {{model}} gagal"
-    }
+    },
+    "growthCenterWindowTitle": "Pusat Pertumbuhan WorkBuddy - {{email}}"
   },
   "minimaxCode": {
     "credentialRefresh": {
@@ -9554,7 +9590,14 @@
       "sessions": "Sesi",
       "turns": "Giliran",
       "total": "Jumlah",
-      "updatedAt": "Diperbarui"
+      "updatedAt": "Diperbarui",
+      "input": "Masukan",
+      "thinking": "Penalaran",
+      "output": "Keluaran",
+      "cache": "Tembolok",
+      "clearFilters": "Hapus filter",
+      "sourceDetails": "Sumber Data & Detail Pemindaian",
+      "activeFilters": "Filter aktif"
     },
     "pagination": {
       "info": "Halaman {{page}} / {{totalPages}} ({{totalItems}} sesi)"
@@ -9573,6 +9616,83 @@
     "errors": {
       "loadFailed": "Gagal memuat pemakaian token: {{error}}",
       "syncFailed": "Gagal memindai pemakaian token: {{error}}"
+    }
+  },
+  "oauthCallback": {
+    "successTitle": "Otorisasi Berhasil!",
+    "successHint": "Anda dapat menutup jendela ini dan kembali ke Orivanta.",
+    "failTitle": "Otorisasi Gagal",
+    "pendingTitle": "Memproses",
+    "pendingHeading": "Memproses hasil otorisasi",
+    "pendingHint": "Mohon tunggu.",
+    "missingParamsHint": "Parameter tidak ditemukan. Silakan masuk lagi.",
+    "traeCallbackDone": "Masuk Trae selesai",
+    "traeCallbackFailed": "Masuk Trae gagal",
+    "errReadRequest": "Gagal membaca permintaan.",
+    "errInvalidRequest": "Format permintaan tidak valid.",
+    "errInvalidUrl": "Gagal mengurai URL.",
+    "errMissingCode": "Kode otorisasi hilang.",
+    "errMissingState": "Status otorisasi hilang.",
+    "errStateMismatch": "Verifikasi status gagal.",
+    "errTimeout": "Batas waktu OAuth habis.",
+    "errMissingRefreshToken": "Refresh Token tidak dikembalikan. Cabut akses di https://myaccount.google.com/permissions lalu coba lagi."
+  },
+  "notifications": {
+    "wakeupConfirm": {
+      "title": "Konfirmasi Tugas Bangun",
+      "body": "Tugas: {{task}}\nAkun: {{account}}\nModel: {{model}}\nKlik untuk konfirmasi"
+    },
+    "codexGatewayDown": {
+      "title": "Gateway Lokal Codex Tidak Tersedia",
+      "body": "Gagal memulihkan gateway lokal. Buka Orivanta untuk memeriksa. ({{error}})"
+    }
+  },
+  "webReport": {
+    "generatedAt": "Dibuat pada",
+    "dataCollectedAt": "Dikumpulkan pada",
+    "service": "Layanan",
+    "account": "Akun",
+    "metric": "Metrik",
+    "used": "Terpakai",
+    "remaining": "Tersisa",
+    "status": "Keadaan",
+    "note": "Catatan"
+  },
+  "meridian": {
+    "overview": {
+      "nearestReset": "Reset Terdekat",
+      "activeSpotlight": "Kuota Akun Aktif",
+      "readyStandby": "Akun Cadangan Siap",
+      "allHealthy": "Semua akun sehat",
+      "tabHealth": "Kuota & Kesehatan",
+      "tabTokens": "Analitik Token",
+      "systemSummary": "Ringkasan Sistem",
+      "switchNow": "Ganti Sekarang"
+    },
+    "accounts": {
+      "compactList": "Daftar Ringkas",
+      "fullManager": "Pengelola Penuh",
+      "moreTools": "Alat Lainnya",
+      "switchAccount": "Ganti",
+      "showTokenStrip": "Tampilkan Token Lokal",
+      "hideTokenStrip": "Sembunyikan Token Lokal"
+    },
+    "tools": {
+      "title": "Alat",
+      "subtitle": "2FA, otomatisasi, dan utilitas sistem"
+    },
+    "settings": {
+      "searchPlaceholder": "Cari pengaturan…",
+      "hiddenPlatforms": "Platform Tersembunyi",
+      "noMatches": "Tidak ada pengaturan yang cocok"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "Gunakan proxy global dari Pengaturan; jika nonaktif, jaringan bawaan yang digunakan.",
+      "independentHint": "Hanya berlaku untuk akun ini dan menimpa proxy global.",
+      "restartHint": "Mulai ulang Antigravity setelah pengikatan pertama, menghapus ikatan, atau mengganti akun. Kegagalan proxy tidak pernah beralih ke koneksi langsung.",
+      "hostHint": "Biarkan Cockpit tetap berjalan. Setelah memulai ulang Cockpit, jalankan kembali klien melalui Cockpit untuk memulihkan pintu masuk proxy."
     }
   }
 }

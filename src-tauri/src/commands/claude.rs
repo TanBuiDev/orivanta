@@ -611,7 +611,7 @@ pub async fn refresh_claude_quota(
 ) -> Result<ClaudeAccount, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Claude Command] 手动刷新账号开始: account_id={}",
+        "[Claude Command] Manual account refresh started: account_id={}",
         account_id
     ));
 
@@ -619,14 +619,14 @@ pub async fn refresh_claude_quota(
     let _ = crate::modules::tray::update_tray_menu(&app);
     if let Some(error) = &account.quota_error {
         logger::log_warn(&format!(
-            "[Claude Command] 刷新失败: account_id={}, code={}, elapsed={}ms",
+            "[Claude Command] Refresh failed: account_id={}, code={}, elapsed={}ms",
             account.id,
             error.code.as_deref().unwrap_or("unknown"),
             started_at.elapsed().as_millis()
         ));
     } else {
         logger::log_info(&format!(
-            "[Claude Command] 刷新完成: account_id={}, email={}, elapsed={}ms",
+            "[Claude Command] Refresh completed: account_id={}, email={}, elapsed={}ms",
             account.id,
             account.email,
             started_at.elapsed().as_millis()
@@ -638,7 +638,7 @@ pub async fn refresh_claude_quota(
 #[tauri::command]
 pub async fn refresh_all_claude_quotas(app: AppHandle) -> Result<i32, String> {
     let started_at = Instant::now();
-    logger::log_info("[Claude Command] 批量刷新开始");
+    logger::log_info("[Claude Command] Batch refresh started");
     let results = claude_account::refresh_all_quotas().await?;
     let success_count = results
         .iter()
@@ -647,7 +647,7 @@ pub async fn refresh_all_claude_quotas(app: AppHandle) -> Result<i32, String> {
     let failed_count = results.len().saturating_sub(success_count);
     let _ = crate::modules::tray::update_tray_menu(&app);
     logger::log_info(&format!(
-        "[Claude Command] 批量刷新完成: success={}, failed={}, elapsed={}ms",
+        "[Claude Command] Batch refresh completed: success={}, failed={}, elapsed={}ms",
         success_count,
         failed_count,
         started_at.elapsed().as_millis()
@@ -692,7 +692,7 @@ pub fn claude_get_cli_launch_command(
 ) -> Result<ClaudeCliLaunchInfo, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Claude CLI] 准备启动命令: account_id={}, working_dir={}",
+        "[Claude CLI] Preparing launch command: account_id={}, working_dir={}",
         account_id, working_dir
     ));
 
@@ -701,7 +701,7 @@ pub fn claude_get_cli_launch_command(
     let _ = crate::modules::tray::update_tray_menu(&app);
 
     logger::log_info(&format!(
-        "[Claude CLI] 启动命令已准备: account_id={}, email={}, elapsed={}ms",
+        "[Claude CLI] Launch command prepared: account_id={}, email={}, elapsed={}ms",
         account.id,
         account.email,
         started_at.elapsed().as_millis()
@@ -724,7 +724,7 @@ pub fn claude_execute_cli_launch_command(
 ) -> Result<String, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Claude CLI] 开始终端执行: account_id={}, working_dir={}",
+        "[Claude CLI] Starting terminal execution: account_id={}, working_dir={}",
         account_id, working_dir
     ));
 
@@ -734,7 +734,7 @@ pub fn claude_execute_cli_launch_command(
     let _ = crate::modules::tray::update_tray_menu(&app);
 
     logger::log_info(&format!(
-        "[Claude CLI] 终端执行完成: account_id={}, email={}, elapsed={}ms",
+        "[Claude CLI] Terminal execution completed: account_id={}, email={}, elapsed={}ms",
         account.id,
         account.email,
         started_at.elapsed().as_millis()
@@ -751,7 +751,7 @@ pub fn claude_launch_cli(
 ) -> Result<String, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Claude CLI] 开始启动: account_id={}, working_dir={}",
+        "[Claude CLI] Starting launch: account_id={}, working_dir={}",
         account_id, working_dir
     ));
 
@@ -761,7 +761,7 @@ pub fn claude_launch_cli(
     let _ = crate::modules::tray::update_tray_menu(&app);
 
     logger::log_info(&format!(
-        "[Claude CLI] 启动完成: account_id={}, email={}, elapsed={}ms",
+        "[Claude CLI] Launch completed: account_id={}, email={}, elapsed={}ms",
         account.id,
         account.email,
         started_at.elapsed().as_millis()
@@ -783,7 +783,7 @@ pub async fn switch_claude_account(app: AppHandle, account_id: String) -> Result
 fn switch_claude_account_impl(account_id: String) -> Result<String, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Claude Switch] 开始切换账号: account_id={}",
+        "[Claude Switch] Starting account switch: account_id={}",
         account_id
     ));
 
@@ -817,7 +817,7 @@ fn switch_claude_account_impl(account_id: String) -> Result<String, String> {
     )?;
 
     logger::log_info(&format!(
-        "[Claude Switch] 切号成功: account_id={}, email={}, elapsed={}ms",
+        "[Claude Switch] Account switch succeeded: account_id={}, email={}, elapsed={}ms",
         account.id,
         account.email,
         started_at.elapsed().as_millis()

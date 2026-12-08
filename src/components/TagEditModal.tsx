@@ -189,7 +189,7 @@ export const TagEditModal = ({ isOpen, initialTags, initialNotes, availableTags 
       setGlobalRenamingTag(null);
       setError('');
     } catch (err: any) {
-      setError(err?.message || '全局重命名失败');
+      setError(err?.message || t('accounts.tagModal.error.globalRenameFailed', 'Global tag rename failed'));
     } finally {
       setSaving(false);
     }

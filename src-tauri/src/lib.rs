@@ -232,7 +232,7 @@ fn raise_process_file_descriptor_limit() {
         };
         if libc::getrlimit(libc::RLIMIT_NOFILE, &mut limit) != 0 {
             logger::log_warn(&format!(
-                "[Startup] 读取进程文件句柄上限失败: {}",
+                "[Startup] Failed to read process file descriptor limit: {}",
                 std::io::Error::last_os_error()
             ));
             return;
@@ -251,12 +251,12 @@ fn raise_process_file_descriptor_limit() {
         limit.rlim_cur = target;
         if libc::setrlimit(libc::RLIMIT_NOFILE, &limit) == 0 {
             logger::log_info(&format!(
-                "[Startup] 已提升进程文件句柄软限制: {} -> {}",
+                "[Startup] Raised process file descriptor soft limit: {} -> {}",
                 previous, target
             ));
         } else {
             logger::log_warn(&format!(
-                "[Startup] 提升进程文件句柄软限制失败: {} -> {}, error={}",
+                "[Startup] Failed to raise process file descriptor soft limit: {} -> {}, error={}",
                 previous,
                 target,
                 std::io::Error::last_os_error()
@@ -329,7 +329,7 @@ fn apply_startup_minimized(app: &tauri::AppHandle) {
 
     let should_hide = should_hide_startup_minimized_window(&config, cfg!(target_os = "macos"));
     let Some(window) = app.get_webview_window("main") else {
-        logger::log_warn("[Window] 启动后自动最小化失败: main window not found");
+        logger::log_warn("[Window] Auto-minimize after startup failed: main window not found");
         return;
     };
 
@@ -340,8 +340,8 @@ fn apply_startup_minimized(app: &tauri::AppHandle) {
     };
 
     match result {
-        Ok(()) => logger::log_info(&format!("[Window] 启动后已自动{}主窗口", action_label)),
-        Err(err) => logger::log_warn(&format!("[Window] 启动后自动最小化失败: {}", err)),
+        Ok(()) => logger::log_info(&format!("[Window] Auto-{} main window after startup", action_label)),
+        Err(err) => logger::log_warn(&format!("[Window] Auto-minimize after startup failed: {}", err)),
     }
 }
 
@@ -349,7 +349,7 @@ fn apply_startup_minimized(app: &tauri::AppHandle) {
 fn apply_macos_activation_policy(app: &tauri::AppHandle) {
     let config = modules::config::get_user_config();
     if let Err(err) = set_macos_dock_policy(app, should_hide_dock_icon(&config)) {
-        logger::log_warn(&format!("[Window] 应用 macOS Dock 图标策略失败: {}", err));
+        logger::log_warn(&format!("[Window] Failed to apply macOS Dock icon policy: {}", err));
     }
 }
 
@@ -444,7 +444,7 @@ pub fn run() {
     {
         if std::env::var_os("WEBKIT_DISABLE_DMABUF_RENDERER").is_none() {
             std::env::set_var("WEBKIT_DISABLE_DMABUF_RENDERER", "1");
-            logger::log_info("[Linux] 设置 WEBKIT_DISABLE_DMABUF_RENDERER=1");
+            logger::log_info("[Linux] Setting WEBKIT_DISABLE_DMABUF_RENDERER=1");
         }
     }
 
@@ -460,7 +460,7 @@ pub fn run() {
         .plugin(tauri_plugin_deep_link::init())
         .plugin(tauri_plugin_single_instance::init(|app, args, _cwd| {
             logger::log_info(&format!(
-                "[SingleInstance] 收到唤起请求: arg_count={}",
+                "[SingleInstance] Received wake-up request: arg_count={}",
                 args.len()
             ));
             let zcode_oauth_handled = handle_zcode_oauth_deep_links(&args);
@@ -471,14 +471,14 @@ pub fn run() {
                     "single-instance",
                 );
             logger::log_info(&format!(
-                "[SingleInstance] 外部导入处理结果: handled={}",
+                "[SingleInstance] External import handling result: handled={}",
                 handled
             ));
             if handled {
                 return;
             }
             if let Err(err) = modules::floating_card_window::show_main_window(app) {
-                logger::log_warn(&format!("[Window] 单实例唤起恢复主窗口失败: {}", err));
+                logger::log_warn(&format!("[Window] Failed to restore main window on single-instance wake-up: {}", err));
             }
         }))
         .setup(|app| {
@@ -492,7 +492,7 @@ pub fn run() {
                 "release"
             };
             logger::log_info(&format!(
-                "[Startup] 启动诊断: marker=tray-diagnostics-v1, version={}, mode={}, exe={}",
+                "[Startup] Startup diagnostics: marker=tray-diagnostics-v1, version={}, mode={}, exe={}",
                 env!("CARGO_PKG_VERSION"),
                 build_mode,
                 current_exe
@@ -503,7 +503,7 @@ pub fn run() {
             modules::codex_quota_history::start_maintenance();
 
             if let Err(err) = modules::app_lifecycle::install_system_shutdown_listener() {
-                logger::log_warn(&format!("[Lifecycle] 安装系统关机监听失败: {}", err));
+                logger::log_warn(&format!("[Lifecycle] Failed to install system shutdown listener: {}", err));
             }
 
             let app_identifier = app.config().identifier.clone();
@@ -529,7 +529,7 @@ pub fn run() {
                     modules::antigravity_switch_history::schedule_migration(),
                 ] {
                     if let Err(error) = result {
-                        logger::log_warn(&format!("[LocalHistory] 无法启动历史迁移: {error}"));
+                        logger::log_warn(&format!("[LocalHistory] Unable to start history migration: {error}"));
                     }
                 }
                 modules::kiro_account::schedule_identity_maintenance();
@@ -547,7 +547,7 @@ pub fn run() {
                     modules::codex_account::migrate_model_management_default_off_for_all_profiles();
                 if migrated > 0 {
                     logger::log_info(&format!(
-                        "[Codex模型目录] 已按新默认关闭历史模型管理: profiles={}",
+                        "[Codex Model Catalog] Disabled legacy model management per new default: profiles={}",
                         migrated
                     ));
                 }
@@ -555,7 +555,7 @@ pub fn run() {
                 let rebuilt = modules::codex_account::rebuild_stale_managed_model_catalogs();
                 if rebuilt > 0 {
                     logger::log_info(&format!(
-                        "[Codex模型目录] 启动校验已重建落后模型目录: profiles={}",
+                        "[Codex Model Catalog] Startup validation rebuilt outdated model catalog: profiles={}",
                         rebuilt
                     ));
                 }
@@ -587,7 +587,7 @@ pub fn run() {
                         config.language = merged_language;
                         Ok(())
                     }) {
-                        logger::log_error(&format!("[SyncSettings] 保存合并后的配置失败: {}", e));
+                        logger::log_error(&format!("[SyncSettings] Failed to save merged config: {}", e));
                     }
                 }
             });
@@ -627,7 +627,7 @@ pub fn run() {
                     Ok(outcome) => {
                         if outcome.history.changed_anything() {
                             logger::log_info(&format!(
-                                "[Codex History Sanitize] 一次性清理第三方推理历史完成: databases={}, updated_items={}, changed_threads={}",
+                                "[Codex History Sanitize] One-time cleanup of third-party reasoning history completed: databases={}, updated_items={}, changed_threads={}",
                                 outcome.history.database_count,
                                 outcome.history.updated_item_count,
                                 outcome.history.changed_thread_count
@@ -635,7 +635,7 @@ pub fn run() {
                         }
                         if outcome.rollout.changed_anything() {
                             logger::log_info(&format!(
-                                "[Codex Rollout Sanitize] 一次性清理会话日志推理签名完成: files_changed={}, removed_signatures={}, pending_files={}",
+                                "[Codex Rollout Sanitize] One-time cleanup of session log reasoning signatures completed: files_changed={}, removed_signatures={}, pending_files={}",
                                 outcome.rollout.files_changed,
                                 outcome.rollout.removed_signatures,
                                 outcome.rollout.pending_files.len()
@@ -643,7 +643,7 @@ pub fn run() {
                         }
                     }
                     Err(error) => logger::log_warn(&format!(
-                        "[Codex History Sanitize] 一次性清理第三方推理历史失败: error={}",
+                        "[Codex History Sanitize] One-time cleanup of third-party reasoning history failed: error={}",
                         error
                     )),
                 }
@@ -657,11 +657,11 @@ pub fn run() {
                     match modules::codex_app_injection::restore_running_profiles(app_handle) {
                         Ok(0) => {}
                         Ok(count) => logger::log_info(&format!(
-                            "[Codex App Injection] 启动恢复完成: count={}",
+                            "[Codex App Injection] Startup recovery completed: count={}",
                             count
                         )),
                         Err(err) => logger::log_warn(&format!(
-                            "[Codex App Injection] 启动恢复失败: {}",
+                            "[Codex App Injection] Startup recovery failed: {}",
                             err
                         )),
                     }
@@ -706,9 +706,9 @@ pub fn run() {
                 let app_handle = app.handle().clone();
                 std::thread::spawn(move || {
                     if let Err(err) = app_handle.deep_link().register_all() {
-                        logger::log_warn(&format!("[DeepLink] register_all 失败: {}", err));
+                        logger::log_warn(&format!("[DeepLink] register_all failed: {}", err));
                     } else {
-                        logger::log_info("[DeepLink] register_all 已完成");
+                        logger::log_info("[DeepLink] register_all completed");
                     }
                 });
             }
@@ -719,7 +719,7 @@ pub fn run() {
                     let urls = event.urls();
                     let args: Vec<String> = urls.iter().map(|url| url.to_string()).collect();
                     logger::log_info(&format!(
-                        "[DeepLink] 收到 on_open_url 事件: url_count={}, urls={:?}",
+                        "[DeepLink] Received on_open_url event: url_count={}, urls={:?}",
                         args.len(),
                         summarize_deep_link_args(&args)
                     ));
@@ -731,7 +731,7 @@ pub fn run() {
                             "deep-link-open-url",
                         );
                     logger::log_info(&format!(
-                        "[DeepLink] on_open_url 外部导入处理结果: handled={}",
+                        "[DeepLink] on_open_url external import handling result: handled={}",
                         handled
                     ));
                 });
@@ -743,7 +743,7 @@ pub fn run() {
                     Ok(Some(urls)) => {
                         let args: Vec<String> = urls.iter().map(|url| url.to_string()).collect();
                         logger::log_info(&format!(
-                            "[DeepLink] 启动时 get_current 命中: url_count={}, urls={:?}",
+                            "[DeepLink] Startup get_current matched: url_count={}, urls={:?}",
                             args.len(),
                             summarize_deep_link_args(&args)
                         ));
@@ -755,15 +755,15 @@ pub fn run() {
                                 "deep-link-current",
                             );
                         logger::log_info(&format!(
-                            "[DeepLink] get_current 外部导入处理结果: handled={}",
+                            "[DeepLink] get_current external import handling result: handled={}",
                             handled
                         ));
                     }
                     Ok(None) => {
-                        logger::log_info("[DeepLink] 启动时 get_current: empty");
+                        logger::log_info("[DeepLink] Startup get_current: empty");
                     }
                     Err(err) => {
-                        logger::log_warn(&format!("[DeepLink] get_current 失败: {}", err));
+                        logger::log_warn(&format!("[DeepLink] get_current failed: {}", err));
                     }
                 });
             }
@@ -771,7 +771,7 @@ pub fn run() {
             if modules::config::get_user_config().show_tray_icon {
                 // 创建骨架托盘（无账号文件 I/O，秒出）
                 if let Err(err) = modules::tray::set_tray_visibility(app.handle(), true) {
-                    logger::log_error(&format!("[Tray] 创建骨架托盘失败: {}", err));
+                    logger::log_error(&format!("[Tray] Failed to create skeleton tray: {}", err));
                 }
 
                 #[cfg(target_os = "macos")]
@@ -781,7 +781,7 @@ pub fn run() {
                         std::thread::sleep(std::time::Duration::from_millis(800));
                         if let Err(err) = modules::tray::apply_tray_icon_style(&tray_app_handle) {
                             logger::log_warn(&format!(
-                                "[Tray] macOS 启动后重应用菜单栏图标样式失败: {}",
+                                "[Tray] Failed to reapply macOS menu bar icon style after startup: {}",
                                 err
                             ));
                         }
@@ -792,11 +792,11 @@ pub fn run() {
             if let Err(err) =
                 modules::floating_card_window::show_floating_card_window_on_startup(&app.handle())
             {
-                logger::log_warn(&format!("[FloatingCard] 启动时显示悬浮卡片失败: {}", err));
+                logger::log_warn(&format!("[FloatingCard] Failed to show floating card on startup: {}", err));
             }
 
             let startup_args: Vec<String> = std::env::args().collect();
-            logger::log_info(&format!("[Startup] 启动参数数量: {}", startup_args.len()));
+            logger::log_info(&format!("[Startup] Startup argument count: {}", startup_args.len()));
             let startup_external_import_handled =
                 modules::external_import::handle_external_import_args(
                     &app.handle(),
@@ -804,7 +804,7 @@ pub fn run() {
                     "startup",
                 );
             logger::log_info(&format!(
-                "[Startup] 外部导入处理结果: handled={}",
+                "[Startup] External import handling result: handled={}",
                 startup_external_import_handled
             ));
 
@@ -834,7 +834,7 @@ pub fn run() {
                         api.prevent_close();
                         if !config.show_tray_icon {
                             if let Err(err) = window.minimize() {
-                                logger::log_warn(&format!("[Window] 最小化主窗口失败: {}", err));
+                                logger::log_warn(&format!("[Window] Failed to minimize main window: {}", err));
                             }
                             return;
                         }
@@ -855,7 +855,7 @@ pub fn run() {
                             // scheduler can continue updating the native menu bar.
                             if let Err(err) = window.hide() {
                                 modules::logger::log_warn(&format!(
-                                    "[Window] 隐藏主窗口失败，回退为销毁 WebView: {}",
+                                    "[Window] Failed to hide main window, falling back to destroying WebView: {}",
                                     err
                                 ));
                                 if let Err(destroy_err) =
@@ -864,7 +864,7 @@ pub fn run() {
                                     )
                                 {
                                     modules::logger::log_warn(&format!(
-                                        "[Window] 销毁主窗口 WebView 失败: {}",
+                                        "[Window] Failed to destroy main window WebView: {}",
                                         destroy_err
                                     ));
                                 }
@@ -883,7 +883,7 @@ pub fn run() {
                         {
                             // Full #686 behavior: destroy main WebView, keep tray process alive.
                             modules::logger::log_warn(&format!(
-                                "[Window] 销毁主窗口 WebView 失败，回退为隐藏: {}",
+                                "[Window] Failed to destroy main window WebView, falling back to hide: {}",
                                 err
                             ));
                             let _ = window.hide();
@@ -943,7 +943,6 @@ pub fn run() {
             commands::account::refresh_current_quota,
             commands::account::switch_account,
             commands::account::antigravity_launch_current,
-            commands::account::cli_launch::get_antigravity_client_launch_path,
             commands::account::cli_launch::switch_antigravity_cli,
             commands::account::cli_launch::launch_antigravity_cli,
             commands::account::cli_launch::antigravity_cli_launch_command,
@@ -1088,6 +1087,8 @@ pub fn run() {
             commands::system::save_refresh_interval_config,
             commands::system::save_tray_platform_layout,
             commands::system::set_app_path,
+            commands::cli_launch_path::get_platform_launch_path,
+            commands::cli_launch_path::scan_platform_launch_paths,
             commands::cli_launch_path::inspect_cli_launch_path,
             commands::cli_launch_path::save_cli_launch_path,
             commands::system::launch_opencode_current,
@@ -1131,6 +1132,7 @@ pub fn run() {
             commands::logs::logs_get_snapshot,
             commands::logs::logs_open_log_directory,
             // Wakeup Commands
+            commands::wakeup::wakeup_get_default_transport_mode,
             commands::wakeup::wakeup_ensure_runtime_ready,
             commands::wakeup::trigger_wakeup,
             commands::wakeup::fetch_available_models,
@@ -1931,6 +1933,10 @@ pub fn run() {
             commands::antigravity_legacy_instance::antigravity_legacy_stop_instance,
             commands::antigravity_legacy_instance::antigravity_legacy_open_instance_window,
             commands::antigravity_legacy_instance::antigravity_legacy_close_all_instances,
+            commands::antigravity_proxy::antigravity_proxy_list,
+            commands::antigravity_proxy::antigravity_proxy_get,
+            commands::antigravity_proxy::antigravity_proxy_bind,
+            commands::antigravity_proxy::antigravity_proxy_clear,
             commands::antigravity_token_usage::antigravity_query_token_usage,
             commands::antigravity_token_usage::antigravity_sync_token_usage,
             commands::antigravity_token_usage::antigravity_get_conversation_token_detail,
@@ -1954,7 +1960,7 @@ pub fn run() {
                     && !modules::app_lifecycle::is_shutdown_started()
                 {
                     api.prevent_exit();
-                    modules::logger::log_info("[Window] 主窗口已销毁，应用继续在托盘运行");
+                    modules::logger::log_info("[Window] Main window destroyed, app continues running in tray");
                 } else {
                     let first_shutdown = modules::app_lifecycle::begin_shutdown();
                     let wait_for_native =
@@ -2023,13 +2029,13 @@ pub fn run() {
             match event {
                 RunEvent::Reopen { .. } => {
                     if let Err(err) = modules::floating_card_window::show_main_window(app_handle) {
-                        logger::log_warn(&format!("[Window] Dock 重新打开主窗口失败: {}", err));
+                        logger::log_warn(&format!("[Window] Failed to reopen main window from Dock: {}", err));
                     }
                 }
                 RunEvent::Opened { urls } => {
                     let args: Vec<String> = urls.iter().map(|url| url.to_string()).collect();
                     logger::log_info(&format!(
-                        "[RunEvent] 收到 Opened 事件: url_count={}, urls={:?}",
+                        "[RunEvent] Received Opened event: url_count={}, urls={:?}",
                         args.len(),
                         summarize_deep_link_args(&args)
                     ));
@@ -2041,7 +2047,7 @@ pub fn run() {
                             "run-event-opened",
                         );
                     logger::log_info(&format!(
-                        "[RunEvent] Opened 外部导入处理结果: handled={}",
+                        "[RunEvent] Opened external import handling result: handled={}",
                         handled
                     ));
                 }

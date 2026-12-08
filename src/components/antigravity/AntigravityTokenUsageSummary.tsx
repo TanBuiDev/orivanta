@@ -18,6 +18,10 @@ import {
   formatSessionUsageCount,
   formatSessionUsageTokensShort,
 } from '../../utils/codexSessionUsageFormat';
+import {
+  estimateModelsTotalCostUsd,
+  formatAntigravityUsdCost,
+} from '../../utils/antigravityTokenPricing';
 
 const QUICK_RANGES: AntigravityUsageRangePreset[] = [
   'today',
@@ -117,6 +121,17 @@ export function AntigravityTokenUsageSummary({
   const cacheTotal =
     (exact?.cacheReadTokens ?? 0) + (exact?.cacheWriteTokens ?? 0);
   const ready = bundle !== null;
+  const costSummary = useMemo(
+    () => estimateModelsTotalCostUsd(bundle?.summary.byModel ?? []),
+    [bundle?.summary.byModel],
+  );
+  const formattedCost = useMemo(() => {
+    if (!ready) return SESSION_USAGE_SUMMARY_PENDING;
+    if ((bundle?.summary.byModel?.length ?? 0) === 0) return '$0.00';
+    return costSummary.pricedCount > 0
+      ? formatAntigravityUsdCost(costSummary.totalUsd)
+      : '—';
+  }, [bundle?.summary.byModel?.length, costSummary.pricedCount, costSummary.totalUsd, ready]);
 
   const metrics = useMemo(
     () => [
@@ -174,6 +189,18 @@ export function AntigravityTokenUsageSummary({
         className: 'is-total',
       },
       {
+        key: 'cost',
+        label: t('antigravityTokenUsage.cost.short', 'Est. Cost'),
+        value: formattedCost,
+        exactTitle: ready
+          ? t(
+              'antigravityTokenUsage.cost.tooltip',
+              'Estimated API value based on standard per-model list prices (input, output + thinking, cache)',
+            )
+          : undefined,
+        className: 'is-cost',
+      },
+      {
         key: 'turns',
         label: t('antigravityTokenUsage.summary.turns', 'Turns'),
         value: ready
@@ -188,6 +215,7 @@ export function AntigravityTokenUsageSummary({
     [
       cacheTotal,
       exact,
+      formattedCost,
       kpi?.totalConversations,
       kpi?.totalTurns,
       lang,

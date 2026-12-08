@@ -105,7 +105,7 @@ where
             match result {
                 Ok(()) => 1,
                 Err(error) => {
-                    logger::log_warn(&format!("[Codex App Injection] Grok 额度刷新失败（保留缓存）: account_id={}, error={}", id, error));
+                    logger::log_warn(&format!("[Codex App Injection] Grok quota refresh failed (keeping cache): account_id={}, error={}", id, error));
                     0
                 }
             }
@@ -144,7 +144,7 @@ async fn refresh_api_service_quota_pool(app: &AppHandle) -> Result<Option<(i32, 
             Ok(count) => count,
             Err(error) => {
                 logger::log_warn(&format!(
-                    "[Codex App Injection] Codex 额度刷新失败: {}",
+                    "[Codex App Injection] Codex quota refresh failed: {}",
                     error
                 ));
                 0

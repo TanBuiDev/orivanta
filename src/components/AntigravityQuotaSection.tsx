@@ -1,6 +1,8 @@
+import { ChevronRight } from 'lucide-react';
 import type { TFunction } from 'i18next';
 import type { AgQuotaDisplayItem } from '../presentation/platformAccountPresentation';
 import { formatResetTimeDisplay, getQuotaClass } from '../utils/account';
+import { FloatingPopover } from './FloatingPopover';
 
 interface Props {
   items: AgQuotaDisplayItem[];
@@ -130,12 +132,60 @@ export function AntigravityQuotaSection({
         </div>
       )}
       {modelItems.length > 0 && (
-        <details className="antigravity-model-quota-details">
-          <summary>{t('modals.quota.title')}</summary>
-          <div className="ag-quota-grid ag-quota-grid--list">
-            {modelItems.map((item) => renderCell(item.key, item.label, item))}
-          </div>
-        </details>
+        <div className="ag-model-popover-row">
+          <FloatingPopover
+            triggerClassName="ag-model-popover-trigger"
+            title={t('modals.quota.title')}
+            headerExtra={<span className="ag-model-popover-count">{modelItems.length}</span>}
+            width={360}
+            maxHeight={300}
+            preferredPlacement="bottom"
+            trigger={(
+              <>
+                <ChevronRight size={13} className="ag-model-popover-chevron" />
+                <span>{t('modals.quota.title')}</span>
+              </>
+            )}
+          >
+            <div className="ag-model-popover-list">
+              {modelItems.map((item) => {
+                const blockedReason = item.blockedByWeekly ? t('common.shared.quota.weeklyLimitReached') : '';
+                const percentage = item.blockedByWeekly ? undefined : item.percentage;
+                const quotaClass = percentage == null ? 'neutral' : getQuotaClass(percentage);
+                const fullReset = blockedReason || (item.resetTime ? formatResetTimeDisplay(item.resetTime, t) : '');
+                const shortReset = blockedReason || (fullReset ? compactResetText(fullReset) : '');
+
+                return (
+                  <div key={item.key} className="ag-model-popover-item">
+                    <div className="ag-model-popover-item-main">
+                      <span className="ag-model-popover-name" title={item.label}>
+                        {item.label}
+                      </span>
+                      {shortReset ? (
+                        <span className="ag-model-popover-reset" title={fullReset}>
+                          {shortReset}
+                        </span>
+                      ) : null}
+                    </div>
+                    <div className="ag-model-popover-item-meter">
+                      <span className={`ag-quota-cell-pct ${quotaClass}`}>
+                        {percentage == null ? '—' : `${percentage}%`}
+                      </span>
+                      <div className="ag-model-popover-track" aria-hidden="true">
+                        {percentage != null && (
+                          <div
+                            className={`ag-quota-bar-fill ${quotaClass}`}
+                            style={{ width: `${Math.max(0, Math.min(100, percentage))}%` }}
+                          />
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </FloatingPopover>
+        </div>
       )}
     </>
   );

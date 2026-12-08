@@ -173,11 +173,11 @@ fn repair_account_index_from_details(reason: &str) -> Option<MinimaxCodeAccountI
     index.accounts = accounts.iter().map(|account| account.summary()).collect();
 
     if let Err(error) = save_account_index(&index) {
-        logger::log_warn(&format!("[MinimaxCode Account] 保存恢复索引失败: reason={reason}, error={error}"));
+        logger::log_warn(&format!("[MinimaxCode Account] Failed to save recovery index: reason={reason}, error={error}"));
         return None;
     }
     logger::log_info(&format!(
-        "[MinimaxCode Account] 已恢复账号索引: reason={reason}, accounts={}",
+        "[MinimaxCode Account] Recovered account index: reason={reason}, accounts={}",
         index.accounts.len()
     ));
     Some(index)
@@ -449,7 +449,7 @@ fn normalize_account_index(index: &mut MinimaxCodeAccountIndex) -> Vec<MinimaxCo
             let _ = delete_account_file(id);
         }
         logger::log_warn(&format!(
-            "[MiniMax Code Account] 检测到重复账号并已合并:removed_ids={}",
+            "[MiniMax Code Account] Duplicate accounts detected and merged: removed_ids={}",
             removed_ids.join(",")
         ));
     }
@@ -472,7 +472,7 @@ pub fn list_accounts() -> Vec<MinimaxCodeAccount> {
     let accounts = normalize_account_index(&mut index);
     if had_index_accounts && accounts.is_empty() {
         logger::log_warn(
-            "[MiniMax Code Account] 账号索引中存在账号，但详情文件均无法读取，已跳过空索引写回",
+            "[MiniMax Code Account] Account index contains entries, but all detail files are unreadable; skipped writing empty index",
         );
         return accounts;
     }
@@ -482,7 +482,7 @@ pub fn list_accounts() -> Vec<MinimaxCodeAccount> {
         .unwrap_or(true);
     if index_changed {
         if let Err(err) = save_account_index(&index) {
-            logger::log_warn(&format!("[MiniMax Code Account] 保存账号索引失败:{}", err));
+            logger::log_warn(&format!("[MiniMax Code Account] Failed to save account index: {}", err));
         }
     }
     accounts
@@ -502,7 +502,7 @@ pub fn list_accounts_checked() -> Result<Vec<MinimaxCodeAccount>, String> {
         .unwrap_or(true);
     if index_changed {
         if let Err(err) = save_account_index(&index) {
-            logger::log_warn(&format!("[MiniMax Code Account] 保存账号索引失败:{}", err));
+            logger::log_warn(&format!("[MiniMax Code Account] Failed to save account index: {}", err));
         }
     }
     Ok(accounts)
@@ -629,7 +629,7 @@ pub fn upsert_account(payload: MinimaxCodeOAuthCompletePayload) -> Result<Minima
     save_account_index(&index)?;
 
     logger::log_info(&format!(
-        "MiniMax Code 账号已保存:id={}, email={}",
+        "MiniMax Code account saved: id={}, email={}",
         account.id, account.email
     ));
     Ok(account)
@@ -676,7 +676,7 @@ fn client_auth_files(account: &MinimaxCodeAccount, inspect_all: bool) -> (Vec<Pa
         }
         Err(error) => {
             complete = false;
-            logger::log_warn(&format!("[MiniMax Code Refresh] 无法读取实例绑定: {error}"));
+            logger::log_warn(&format!("[MiniMax Code Refresh] Failed to read instance binding: {error}"));
         }
     }
     if include_default {
@@ -964,7 +964,7 @@ async fn refresh_account_token_once(
     let stored = load_account(account_id).ok_or_else(|| "账号不存在".to_string())?;
     let mut account = stored.clone();
     logger::log_info(&format!(
-        "[MiniMax Code Refresh] 开始刷新账号:id={}, email={}",
+        "[MiniMax Code Refresh] Refreshing account: id={}, email={}",
         account.id, account.email
     ));
 
@@ -1102,7 +1102,7 @@ async fn refresh_account_token_once(
             Ok(body) => Some(body),
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[MiniMax Code Refresh] 刷新 credit/details 失败:{}",
+                    "[MiniMax Code Refresh] Failed to refresh credit/details: {}",
                     err
                 ));
                 if is_unauthorized(&err)
@@ -1146,7 +1146,7 @@ async fn refresh_account_token_once(
         apply_payload(current, payload);
     })?;
     logger::log_info(&format!(
-        "[MiniMax Code Refresh] 刷新完成:id={}, email={}, elapsed={}ms",
+        "[MiniMax Code Refresh] Refresh complete: id={}, email={}, elapsed={}ms",
         updated.id,
         updated.email,
         started_at.elapsed().as_millis()
@@ -1588,7 +1588,7 @@ pub fn update_checkin_info(
     save_account_file(&account)?;
 
     logger::log_info(&format!(
-        "[MiniMax Code Checkin] 签到信息已更新: account_id={}, streak={}",
+        "[MiniMax Code Checkin] Check-in info updated: account_id={}, streak={}",
         updated.id, streak
     ));
 

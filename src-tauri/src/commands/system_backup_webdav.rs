@@ -804,7 +804,7 @@ pub async fn cleanup_auto_backup_files(retention_days: i32) -> Result<Vec<String
             match modules::mfa_vault_store::prepare_legacy_backup_rotation() {
                 Ok(ready) => ready,
                 Err(error) => {
-                    modules::logger::log_warn(&format!("[Backup] 2FA 恢复检查点未通过校验，保留旧配置备份: {error}"));
+                    modules::logger::log_warn(&format!("[Backup] 2FA recovery checkpoint failed validation, keeping old config backup: {error}"));
                     false
                 }
             }

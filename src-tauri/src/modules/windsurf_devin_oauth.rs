@@ -501,7 +501,7 @@ pub async fn full_refresh_from_auth1(auth1_token: &str) -> Result<DevinFullRefre
         Ok(bytes) => Some(base64::engine::general_purpose::STANDARD.encode(bytes)),
         Err(err) => {
             logger::log_warn(&format!(
-                "[Windsurf Devin] GetCurrentUser 失败（不致命）: {}",
+                "[Windsurf Devin] GetCurrentUser failed (non-fatal): {}",
                 err
             ));
             None

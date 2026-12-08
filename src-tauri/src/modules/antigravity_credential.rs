@@ -133,7 +133,7 @@ fn write_antigravity_credentials(account: &Account, sync_cli: CliSync) -> Result
     };
 
     crate::modules::logger::log_info(&format!(
-        "[Antigravity 2.0] 写入系统凭据: {}",
+        "[Antigravity 2.0] Writing system credentials: {}",
         account.email
     ));
 
@@ -143,7 +143,7 @@ fn write_antigravity_credentials(account: &Account, sync_cli: CliSync) -> Result
         cli_session.as_deref(),
         write_antigravity_system_payload,
     )?;
-    crate::modules::logger::log_info("[Antigravity 2.0] 系统凭据与桌面回退凭据写入完成");
+    crate::modules::logger::log_info("[Antigravity 2.0] System credentials and desktop fallback credentials written");
     Ok(())
 }
 

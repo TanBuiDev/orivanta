@@ -97,13 +97,20 @@ fn active_pending_state() -> Option<PendingOAuthState> {
     guard.clone()
 }
 
-fn html_success() -> &'static str {
-    "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\r\n\
-<html><body style='font-family:sans-serif;background:#0f172a;color:#e2e8f0;padding:32px;text-align:center;'>\
-<h2 style='color:#22c55e;'>Zed 登录已完成</h2>\
-<p>可以关闭此窗口并返回 Cockpit Tools。</p>\
-<script>setTimeout(function(){ window.close(); }, 1200);</script>\
-</body></html>"
+fn html_success() -> String {
+    let locale = crate::modules::config::get_user_config().language;
+    let body = crate::modules::i18n::render_oauth_callback_html(
+        &locale,
+        true,
+        Some("Zed"),
+        None,
+        None,
+        Some(1200),
+    );
+    format!(
+        "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\n\r\n{}",
+        body
+    )
 }
 
 fn decode_url_safe_base64(value: &str) -> Result<Vec<u8>, String> {
@@ -300,7 +307,7 @@ fn handle_callback_stream(
 
     let access_token = decrypt_access_token(private_key_der_b64, &encrypted_token)?;
     update_completed_credentials(login_id, user_id, access_token)?;
-    write_response(&mut stream, html_success());
+    write_response(&mut stream, &html_success());
     Ok(())
 }
 

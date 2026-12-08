@@ -461,7 +461,7 @@ pub enum WakeupTransportMode {
     Clientless,
 }
 
-fn resolve_wakeup_transport_mode(mode: Option<WakeupTransportMode>) -> WakeupTransportMode {
+pub(crate) fn resolve_wakeup_transport_mode(mode: Option<WakeupTransportMode>) -> WakeupTransportMode {
     mode.unwrap_or_else(|| {
         match std::env::var("AG_WAKEUP_TRANSPORT_MODE")
             .ok()
@@ -620,7 +620,7 @@ async fn post_gateway_json(
         .unwrap_or_default();
     if !status.is_success() {
         crate::modules::logger::log_error(&format!(
-            "[Wakeup] 网关 {} 返回错误: url={}, status={}, body_len={}, body={}",
+            "[Wakeup] Gateway {} returned error: url={}, status={}, body_len={}, body={}",
             op_name,
             url,
             status,
@@ -745,7 +745,7 @@ async fn resolve_requested_model_for_official_ls(
                                     {
                                         if let Ok(num) = model_constant.parse::<i64>() {
                                             crate::modules::logger::log_info(&format!(
-                                                "[Wakeup] requestedModel 解析: {} -> modelConstant({})",
+                                                "[Wakeup] requestedModel resolved: {} -> modelConstant({})",
                                                 trimmed, num
                                             ));
                                             return Ok(json!({ "model": num }));
@@ -754,7 +754,7 @@ async fn resolve_requested_model_for_official_ls(
                                             parse_codeium_model_enum_name(model_constant)
                                         {
                                             crate::modules::logger::log_info(&format!(
-                                                "[Wakeup] requestedModel 解析: {} -> model({})（由 enum 名 {} 映射）",
+                                                "[Wakeup] requestedModel resolved: {} -> model({}) (mapped from enum name {})",
                                                 trimmed, num, model_constant
                                             ));
                                             return Ok(json!({ "model": num }));
@@ -862,7 +862,7 @@ async fn resolve_requested_model_for_official_ls(
         return Err(err);
     } else {
         crate::modules::logger::log_warn(&format!(
-            "[Wakeup] requestedModel 严格模式解析失败（未知原因）: model={}",
+            "[Wakeup] requestedModel strict mode resolution failed (unknown reason): model={}",
             trimmed
         ));
         return Err(format!(
@@ -1063,7 +1063,7 @@ fn encode_wakeup_ui_error_payload(detail: &GatewayTrajectoryErrorDetail) -> Stri
 fn extract_wakeup_response_from_gateway_trajectory(
     get_resp: &serde_json::Value,
     duration_ms: u64,
-) -> Option<WakeupResponse> {
+) -> Option<Result<WakeupResponse, String>> {
     let steps = get_resp
         .get("trajectory")
         .and_then(|v| v.get("steps"))
@@ -1103,8 +1103,13 @@ fn extract_wakeup_response_from_gateway_trajectory(
         if reply.is_empty() {
             continue;
         }
+        if reply.starts_with("This version of Antigravity is no longer supported.")
+            && reply.contains("https://antigravity.google/download")
+        {
+            return Some(Err(reply.to_string()));
+        }
 
-        return Some(WakeupResponse {
+        return Some(Ok(WakeupResponse {
             reply: reply.to_string(),
             prompt_tokens: None,
             completion_tokens: None,
@@ -1112,7 +1117,7 @@ fn extract_wakeup_response_from_gateway_trajectory(
             trace_id: None,
             response_id: None,
             duration_ms,
-        });
+        }));
     }
 
     None
@@ -1362,7 +1367,7 @@ async fn trigger_wakeup_via_client_gateway_once(
         startup_elapsed = startup_started.elapsed();
         if started.is_err() && attempt_started.elapsed() >= CLIENT_GATEWAY_SLOW_ATTEMPT {
             crate::modules::logger::log_warn(&format!(
-                "[Wakeup] 语言服务器启动慢请求: queue_ms={}, start_ms={}",
+                "[Wakeup] Slow language server startup request: queue_ms={}, start_ms={}",
                 queue_elapsed.as_millis(),
                 startup_elapsed.as_millis(),
             ));
@@ -1377,7 +1382,7 @@ async fn trigger_wakeup_via_client_gateway_once(
         .ok_or_else(|| "网关 StartCascade 未返回 cascadeId".to_string())?
         .to_string();
     crate::modules::logger::log_info(&format!(
-        "[Wakeup] 网关 StartCascade 成功: cascade_id={}",
+        "[Wakeup] Gateway StartCascade succeeded: cascade_id={}",
         cascade_id
     ));
 
@@ -1405,7 +1410,7 @@ async fn trigger_wakeup_via_client_gateway_once(
         )
         .await?;
         crate::modules::logger::log_info(&format!(
-            "[Wakeup] 网关 SendUserCascadeMessage 成功: cascade_id={}",
+            "[Wakeup] Gateway SendUserCascadeMessage succeeded: cascade_id={}",
             cascade_id
         ));
 
@@ -1435,7 +1440,7 @@ async fn trigger_wakeup_via_client_gateway_once(
                 let summary = summarize_gateway_trajectory_for_log(&get_resp);
                 if summary != last_trajectory_summary {
                     crate::modules::logger::log_info(&format!(
-                        "[Wakeup] 网关轨迹轮询#{}: {}",
+                        "[Wakeup] Gateway trajectory poll #{}: {}",
                         poll_idx + 1,
                         summary
                     ));
@@ -1447,14 +1452,20 @@ async fn trigger_wakeup_via_client_gateway_once(
                 &get_resp,
                 started_at.elapsed().as_millis() as u64,
             ) {
+                let parsed = parsed.inspect_err(|error| {
+                    crate::modules::logger::log_warn(&format!(
+                        "[Wakeup] Official LS rejected client version: cascade_id={}, message={}",
+                        cascade_id, error
+                    ));
+                })?;
                 if last_running_error.is_some() {
                     crate::modules::logger::log_info(&format!(
-                        "[Wakeup] 网关轨迹在中间错误后恢复成功: cascade_id={}",
+                        "[Wakeup] Gateway trajectory recovered after intermediate error: cascade_id={}",
                         cascade_id
                     ));
                 }
                 crate::modules::logger::log_info(&format!(
-                    "[Wakeup] 网关唤醒成功: cascade_id={}, duration={}ms, reply={}",
+                    "[Wakeup] Gateway wakeup succeeded: cascade_id={}, duration={}ms, reply={}",
                     cascade_id,
                     parsed.duration_ms,
                     truncate_log_text(&parsed.reply, 1000)
@@ -1466,7 +1477,7 @@ async fn trigger_wakeup_via_client_gateway_once(
                 if is_cascade_status_running(&last_status) {
                     if poll_idx == 0 || poll_idx % 8 == 0 {
                         crate::modules::logger::log_warn(&format!(
-                            "[Wakeup] 网关轨迹出现中间错误但状态仍为 RUNNING，继续等待恢复: cascade_id={}, status={}, error_code={:?}, message={}",
+                            "[Wakeup] Gateway trajectory had intermediate error but status is still RUNNING, waiting for recovery: cascade_id={}, status={}, error_code={:?}, message={}",
                             cascade_id,
                             last_status,
                             err.error_code,
@@ -1490,7 +1501,7 @@ async fn trigger_wakeup_via_client_gateway_once(
 
                 if err.error_code == Some(403) {
                     crate::modules::logger::log_error(&format!(
-                        "[Wakeup] 网关轨迹错误(403): cascade_id={}, status={}, message={}, validation_url={:?}, errorMessage_len={}, step_len={}",
+                        "[Wakeup] Gateway trajectory error (403): cascade_id={}, status={}, message={}, validation_url={:?}, errorMessage_len={}, step_len={}",
                         cascade_id,
                         if last_status.is_empty() { "-" } else { &last_status },
                         err.message,
@@ -1500,7 +1511,7 @@ async fn trigger_wakeup_via_client_gateway_once(
                     ));
                 } else {
                     crate::modules::logger::log_error(&format!(
-                        "[Wakeup] 网关轨迹错误: cascade_id={}, status={}, error_code={:?}, message={}, errorMessage_len={}",
+                        "[Wakeup] Gateway trajectory error: cascade_id={}, status={}, error_code={:?}, message={}, errorMessage_len={}",
                         cascade_id,
                         if last_status.is_empty() { "-" } else { &last_status },
                         err.error_code,
@@ -1520,7 +1531,7 @@ async fn trigger_wakeup_via_client_gateway_once(
 
         if let Some(err) = last_running_error {
             crate::modules::logger::log_error(&format!(
-                "[Wakeup] 网关轨迹持续错误且未恢复: cascade_id={}, last_status={}, error_code={:?}, message={}",
+                "[Wakeup] Gateway trajectory error persisted without recovery: cascade_id={}, last_status={}, error_code={:?}, message={}",
                 cascade_id,
                 if last_status.is_empty() { "-" } else { &last_status },
                 err.error_code,
@@ -1535,7 +1546,7 @@ async fn trigger_wakeup_via_client_gateway_once(
             format!("网关未在超时时间内返回唤醒结果，最后状态={}", last_status)
         };
         crate::modules::logger::log_error(&format!(
-            "[Wakeup] 网关唤醒失败(超时/无结果): cascade_id={}, error={}",
+            "[Wakeup] Gateway wakeup failed (timeout/no result): cascade_id={}, error={}",
             cascade_id, message
         ));
         Err(message)
@@ -1556,7 +1567,7 @@ async fn trigger_wakeup_via_client_gateway_once(
 
             if let Err(err) = delete_resp {
                 crate::modules::logger::log_warn(&format!(
-                    "[Wakeup] 取消后异步删除网关轨迹失败: cascade_id={}, error={}",
+                    "[Wakeup] Failed to asynchronously delete gateway trajectory after cancellation: cascade_id={}, error={}",
                     cascade_id, err
                 ));
             }
@@ -1576,7 +1587,7 @@ async fn trigger_wakeup_via_client_gateway_once(
     let total = attempt_started.elapsed();
     if total >= CLIENT_GATEWAY_SLOW_ATTEMPT {
         crate::modules::logger::log_warn(&format!(
-            "[Wakeup] 语言服务器慢请求: total_ms={}, queue_ms={}, start_ms={}, model_lookup_ms={}, generation_ms={:?}, cleanup_ms={}, success={}",
+            "[Wakeup] Slow language server request: total_ms={}, queue_ms={}, start_ms={}, model_lookup_ms={}, generation_ms={:?}, cleanup_ms={}, success={}",
             total.as_millis(),
             queue_elapsed.as_millis(),
             startup_elapsed.as_millis(),
@@ -1589,14 +1600,14 @@ async fn trigger_wakeup_via_client_gateway_once(
 
     if let Err(err) = delete_resp {
         crate::modules::logger::log_error(&format!(
-            "[Wakeup] 删除网关轨迹失败: cascade_id={}, error={}",
+            "[Wakeup] Failed to delete gateway trajectory: cascade_id={}, error={}",
             cascade_id, err
         ));
     }
 
     if let Err(err) = &wakeup_result {
         crate::modules::logger::log_error(&format!(
-            "[Wakeup] 网关唤醒失败: cascade_id={}, error={}",
+            "[Wakeup] Gateway wakeup failed: cascade_id={}, error={}",
             cascade_id, err
         ));
     }
@@ -1612,7 +1623,7 @@ async fn trigger_wakeup_via_client_gateway(
     cancel_rx: Option<&watch::Receiver<bool>>,
 ) -> Result<WakeupResponse, String> {
     crate::modules::logger::log_info(&format!(
-        "[Wakeup] 开始唤醒(网关): account_id={}, model={}, max_tokens={}, prompt={}",
+        "[Wakeup] Starting wakeup (gateway): account_id={}, model={}, max_tokens={}, prompt={}",
         account_id,
         model,
         max_output_tokens,
@@ -1622,7 +1633,7 @@ async fn trigger_wakeup_via_client_gateway(
     for attempt in 1..=2 {
         let (base_url, from_env) = resolve_client_gateway_base_url().await?;
         crate::modules::logger::log_info(&format!(
-            "[Wakeup] 使用 client-like 网关通道（官方协议）: base_url={}, attempt={}",
+            "[Wakeup] Using client-like gateway channel (official protocol): base_url={}, attempt={}",
             base_url, attempt
         ));
 
@@ -1643,7 +1654,7 @@ async fn trigger_wakeup_via_client_gateway(
                 }
                 if attempt == 1 && !from_env && is_local_gateway_recoverable_error_message(&err) {
                     crate::modules::logger::log_warn(&format!(
-                        "[Wakeup] 检测到本地网关可恢复错误（传输或官方 LS 启动超时），尝试重建网关并重试一次: {}",
+                        "[Wakeup] Detected recoverable local gateway error (transport or official LS startup timeout), rebuilding gateway and retrying once: {}",
                         err
                     ));
                     modules::wakeup_gateway::clear_local_gateway_base_url_cache().await;
@@ -1651,7 +1662,7 @@ async fn trigger_wakeup_via_client_gateway(
                 }
                 if attempt == 1 && is_gateway_upstream_retryable_error_message(&err) {
                     crate::modules::logger::log_warn(&format!(
-                        "[Wakeup] 检测到上游临时错误，等待后自动重试一次: {}",
+                        "[Wakeup] Detected temporary upstream error, waiting before automatic retry: {}",
                         err
                     ));
                     sleep_with_cancel(
@@ -1679,7 +1690,7 @@ pub(crate) async fn trigger_wakeup_direct(
 ) -> Result<WakeupResponse, String> {
     let mut account = modules::load_account(account_id)?;
     crate::modules::logger::log_info(&format!(
-        "[Wakeup] 开始唤醒: email={}, model={}, max_tokens={}, prompt={}",
+        "[Wakeup] Starting wakeup: email={}, model={}, max_tokens={}, prompt={}",
         account.email,
         model,
         max_output_tokens,
@@ -1722,7 +1733,7 @@ pub(crate) async fn trigger_wakeup_direct(
         Ok(parsed) => {
             let duration_ms = started.elapsed().as_millis() as u64;
             crate::modules::logger::log_info(&format!(
-                "[Wakeup] 唤醒完成: duration={}ms",
+                "[Wakeup] Wakeup completed: duration={}ms",
                 duration_ms
             ));
             Ok(WakeupResponse {
@@ -1737,9 +1748,9 @@ pub(crate) async fn trigger_wakeup_direct(
         }
         Err(err) => {
             if is_wakeup_cancelled_message(&err) {
-                crate::modules::logger::log_info("[Wakeup] 唤醒测试已取消");
+                crate::modules::logger::log_info("[Wakeup] Wakeup test cancelled");
             } else {
-                crate::modules::logger::log_error(&format!("[Wakeup] 唤醒失败: {}", err));
+                crate::modules::logger::log_error(&format!("[Wakeup] Wakeup failed: {}", err));
             }
             Err(err)
         }
@@ -1761,7 +1772,7 @@ pub async fn trigger_wakeup(
 
     match mode {
         WakeupTransportMode::Clientless => {
-            crate::modules::logger::log_info("[Wakeup] 通道=legacy_cloudcode");
+            crate::modules::logger::log_info("[Wakeup] channel=legacy_cloudcode");
             trigger_wakeup_direct(
                 account_id,
                 model,
@@ -1772,7 +1783,7 @@ pub async fn trigger_wakeup(
             .await
         }
         WakeupTransportMode::LanguageServer => {
-            crate::modules::logger::log_info("[Wakeup] 通道=client_gateway");
+            crate::modules::logger::log_info("[Wakeup] channel=client_gateway");
             trigger_wakeup_via_client_gateway(
                 account_id,
                 model,
@@ -2056,7 +2067,7 @@ pub async fn fetch_available_models() -> Result<Vec<AvailableModel>, String> {
     if normal_accounts.is_empty() {
         if !local_fallback_models.is_empty() {
             crate::modules::logger::log_warn(
-                "[Wakeup] fetch_available_models 未找到无异常标识账号，回退本地模型列表",
+                "[Wakeup] fetch_available_models found no healthy accounts, falling back to local model list",
             );
             return Ok(local_fallback_models);
         }
@@ -2110,7 +2121,7 @@ pub async fn fetch_available_models() -> Result<Vec<AvailableModel>, String> {
 
     if !local_fallback_models.is_empty() {
         crate::modules::logger::log_warn(&format!(
-            "[Wakeup] fetch_available_models 所有无异常标识账号获取失败，回退本地模型列表，last_error={}",
+            "[Wakeup] fetch_available_models failed for all healthy accounts, falling back to local model list, last_error={}",
             last_error.clone().unwrap_or_else(|| "-".to_string())
         ));
         return Ok(local_fallback_models);
@@ -2124,6 +2135,28 @@ pub async fn fetch_available_models() -> Result<Vec<AvailableModel>, String> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn client_gateway_reports_upgrade_notice_as_wakeup_failure() {
+        let notice = "This version of Antigravity is no longer supported. Please download and install the latest version at https://antigravity.google/download to continue using the agent.";
+        let trajectory = |reply| {
+            json!({ "trajectory": { "steps": [{ "plannerResponse": { "modifiedResponse": reply } }] } })
+        };
+        assert_eq!(
+            extract_wakeup_response_from_gateway_trajectory(&trajectory(notice), 0)
+                .unwrap()
+                .err()
+                .as_deref(),
+            Some(notice)
+        );
+        assert_eq!(
+            extract_wakeup_response_from_gateway_trajectory(&trajectory("WAKEUP_OK"), 0)
+                .unwrap()
+                .unwrap()
+                .reply,
+            "WAKEUP_OK"
+        );
+    }
 
     #[test]
     fn clientless_wakeup_omits_the_project_field_for_consumer_accounts() {

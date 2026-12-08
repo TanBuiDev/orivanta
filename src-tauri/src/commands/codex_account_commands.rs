@@ -251,7 +251,7 @@ fn save_codex_batch_delete_job_snapshot(
 fn save_codex_batch_delete_job_snapshot_best_effort(job_id: &str, job: &CodexBatchDeleteJob) {
     if let Err(error) = save_codex_batch_delete_job_snapshot(job_id, job) {
         logger::log_warn(&format!(
-            "[Codex Batch Delete] 保存任务快照失败: job_id={}, error={}",
+            "[Codex Batch Delete] Failed to save job snapshot: job_id={}, error={}",
             job_id, error
         ));
     }
@@ -340,7 +340,7 @@ async fn run_account_pool_cleanup_best_effort<F>(
         Ok(Ok(())) => {}
         Ok(Err(error)) => {
             logger::log_warn(&format!(
-                "[Codex Delete] 删除前移除 API 服务账号池引用失败，继续删除本地账号: scope={}, account_count={}, error={}",
+                "[Codex Delete] Failed to remove API service pool references before deletion, continuing local account deletion: scope={}, account_count={}, error={}",
                 scope,
                 account_count,
                 error
@@ -348,7 +348,7 @@ async fn run_account_pool_cleanup_best_effort<F>(
         }
         Err(_) => {
             logger::log_warn(&format!(
-                "[Codex Delete] 删除前移除 API 服务账号池引用超时，继续删除本地账号: scope={}, account_count={}",
+                "[Codex Delete] Timed out removing API service pool references before deletion, continuing local account deletion: scope={}, account_count={}",
                 scope,
                 account_count
             ));
@@ -448,7 +448,7 @@ async fn run_codex_batch_delete_job(job_id: String) {
                     .await
             {
                 logger::log_warn(&format!(
-                    "[Codex Batch Delete] 清理唤醒任务账号引用失败: job_id={}, account_id={}, error={}",
+                    "[Codex Batch Delete] Failed to clean up wakeup task account reference: job_id={}, account_id={}, error={}",
                     job_id, account_id, error
                 ));
             }
@@ -730,22 +730,22 @@ fn repair_codex_session_visibility_after_credential_kind_change(
 
 fn restart_codex_specified_app_if_enabled(user_config: &config::UserConfig) {
     if !user_config.codex_restart_specified_app_on_switch {
-        logger::log_info("已关闭切换 Codex 时自动重启指定应用");
+        logger::log_info("Auto-restart configured app on Codex switch is disabled");
         return;
     }
 
     let path = user_config.codex_specified_app_path.trim();
     if path.is_empty() {
-        logger::log_warn("已开启切换 Codex 时自动重启指定应用，但未配置应用路径，已跳过");
+        logger::log_warn("Auto-restart configured app on Codex switch is enabled, but app path is not configured, skipping");
         return;
     }
 
     match process::restart_specified_app_by_path(path, 20) {
         Ok(()) => {
-            logger::log_info(&format!("已重启指定应用: {}", path));
+            logger::log_info(&format!("Restarted configured app: {}", path));
         }
         Err(error) => {
-            logger::log_warn(&format!("重启指定应用失败（path={}）：{}", path, error));
+            logger::log_warn(&format!("Failed to restart configured app (path={}): {}", path, error));
         }
     }
 }
@@ -763,14 +763,14 @@ async fn stop_default_codex_runtime_before_auth_commit(
             .await
             .map_err(|error| format!("停止 Codex 旧授权运行态后台任务失败: {}", error))??;
     } else {
-        logger::log_info("[Codex Switch][Backend] CLI 模式无需关闭桌面运行态，继续提交新授权");
+        logger::log_info("[Codex Switch][Backend] CLI mode does not require closing desktop runtime, continuing to submit new auth");
     }
 
     crate::modules::codex_app_injection::record_after_desktop_stop(instance, selected).await;
     codex_local_access::stop_provider_gateways_for_profile(&codex_home).await;
     if let Err(error) = crate::modules::codex_instance::update_default_pid(None) {
         logger::log_warn(&format!(
-            "[Codex Switch][Backend] 清理默认实例 PID 失败，继续提交新授权: {}",
+            "[Codex Switch][Backend] Failed to clear default instance PID, continuing to submit new auth: {}",
             error
         ));
     }
@@ -1198,7 +1198,7 @@ async fn disable_default_model_routing_for_non_oauth_switch() {
         crate::modules::codex_instance::CODEX_DEFAULT_INSTANCE_ID,
     ) {
         logger::log_warn(&format!(
-            "[Codex切号] 关闭默认实例混合模型路由失败: {}",
+            "[Codex Switch] Failed to disable mixed model routing on default instance: {}",
             error
         ));
         return;
@@ -1209,7 +1209,7 @@ async fn disable_default_model_routing_for_non_oauth_switch() {
                 .await
         {
             logger::log_warn(&format!(
-                "[Codex切号] 停止默认实例混合模型路由网关失败: {}",
+                "[Codex Switch] Failed to stop mixed model routing gateway on default instance: {}",
                 error
             ));
         }
@@ -1522,7 +1522,7 @@ async fn switch_codex_account_internal(
             .await
             {
                 logger::log_warn(&format!(
-                    "重新授权切号完成后刷新配额失败: account_id={}, error={}",
+                    "Failed to refresh quota after re-auth switch: account_id={}, error={}",
                     quota_account_id, error
                 ));
             }
@@ -1574,10 +1574,10 @@ async fn switch_codex_account_internal(
         return Err(error);
     }
     logger::log_info(&format!(
-        "已同步更新 Codex 默认实例绑定账号: {}", default_bind_account_id
+        "Synced Codex default instance bound account: {}", default_bind_account_id
     ));
     if let Err(e) = crate::modules::codex_instance::update_default_app_speed(account_speed) {
-        logger::log_warn(&format!("更新 Codex 默认实例速度失败: {}", e));
+        logger::log_warn(&format!("Failed to update Codex default instance speed: {}", e));
     }
     logger::log_info(&format!(
         "[Codex Switch][Backend] default settings update finished: account_id={}, elapsed_ms={}, total_ms={}",
@@ -1598,12 +1598,12 @@ async fn switch_codex_account_internal(
         crate::modules::ssh_server::sync_selected_servers_after_codex_switch(&ssh_sync_account, launch_after_switch, |ssh_sync| {
             if ssh_sync.verified && ssh_sync.error.is_none() {
                 logger::log_info(&format!(
-                    "[Codex SSH] 切号后同步成功: server_id={}, verified={}, elapsed_ms={}",
+                    "[Codex SSH] Sync after switch succeeded: server_id={}, verified={}, elapsed_ms={}",
                     ssh_sync.server_id, ssh_sync.verified, started.elapsed().as_millis()
                 ));
             } else {
                 logger::log_warn(&format!(
-                    "[Codex SSH] 切号后同步失败: server_id={}, error={}",
+                    "[Codex SSH] Sync after switch failed: server_id={}, error={}",
                     ssh_sync.server_id,
                     ssh_sync.error.clone().unwrap_or_default()
                 ));
@@ -1639,7 +1639,7 @@ async fn switch_codex_account_internal(
         let launch_started = Instant::now();
         #[cfg(target_os = "macos")]
         if process::is_codex_running() {
-            logger::log_info("检测到 Codex 正在运行，将按默认实例 PID 逻辑重启");
+            logger::log_info("Detected Codex is running, restarting via default instance PID logic");
         }
         // 调用统一默认实例启动方法：`codex_start_default_with_prepared_profile` 会继续进入
         // `codex_start_instance_internal`，复用多开实例的 Token 预检、profile 准备和启动流程。
@@ -1658,7 +1658,7 @@ async fn switch_codex_account_internal(
                 Err(e) => {
                     let formatted_error =
                         codex_account::format_account_switch_error(&account_id, e);
-                    logger::log_warn(&format!("Codex 启动失败: {}", formatted_error));
+                    logger::log_warn(&format!("Codex launch failed: {}", formatted_error));
                     Some(formatted_error)
                 }
             };
@@ -1698,7 +1698,7 @@ async fn switch_codex_account_internal(
             return Err(error);
         }
     } else {
-        logger::log_info("已关闭切换 Codex 时自动启动 Codex App");
+        logger::log_info("Auto-launch Codex App on Codex switch is disabled");
         emit_codex_switch_step(
             &app,
             &account_id,
@@ -1815,7 +1815,7 @@ pub(crate) fn run_codex_post_refresh_checks(
             run.drain(|| run_codex_post_refresh_check_once(&app)).await;
         });
         if let Err(error) = worker.await {
-            logger::log_warn(&format!("[AutoSwitch][Codex] 后置检查任务失败: {error}"));
+            logger::log_warn(&format!("[AutoSwitch][Codex] Post-check task failed: {error}"));
         }
     })
 }
@@ -1842,7 +1842,7 @@ async fn run_codex_post_refresh_check_once(app: &AppHandle) {
                 {
                     Ok(switched_account) => {
                         logger::log_info(&format!(
-                            "[AutoSwitch][Codex] 自动切号完成: target_id={}, email={}",
+                            "[AutoSwitch][Codex] Auto-switch completed: target_id={}, email={}",
                             switched_account.id, switched_account.email
                         ));
                         switched = true;
@@ -1852,7 +1852,7 @@ async fn run_codex_post_refresh_check_once(app: &AppHandle) {
                     }
                     Err(error) => {
                         logger::log_warn(&format!(
-                            "[AutoSwitch][Codex] 自动切号失败: target_id={}, error={}",
+                            "[AutoSwitch][Codex] Auto-switch failed: target_id={}, error={}",
                             target_id, error
                         ));
                     }
@@ -1861,13 +1861,13 @@ async fn run_codex_post_refresh_check_once(app: &AppHandle) {
         }
         Ok(None) => {}
         Err(error) => {
-            logger::log_warn(&format!("[AutoSwitch][Codex] 自动切号检查失败: {error}"));
+            logger::log_warn(&format!("[AutoSwitch][Codex] Auto-switch check failed: {error}"));
         }
     }
 
     if !switched {
         if let Err(error) = codex_account::run_quota_alert_if_needed() {
-            logger::log_warn(&format!("[QuotaAlert][Codex] 预警检查失败: {error}"));
+            logger::log_warn(&format!("[QuotaAlert][Codex] Alert check failed: {error}"));
         }
     }
 }
@@ -1882,7 +1882,7 @@ pub async fn delete_codex_account(account_id: String) -> Result<(), String> {
         codex_wakeup::remove_deleted_accounts_from_tasks(std::slice::from_ref(&account_id)).await
     {
         logger::log_warn(&format!(
-            "[Codex] 清理唤醒任务账号引用失败: account_id={}, error={}",
+            "[Codex] Failed to clean up wakeup task account reference: account_id={}, error={}",
             account_id, error
         ));
     }
@@ -1917,7 +1917,7 @@ pub async fn delete_codex_accounts(account_ids: Vec<String>) -> Result<(), Strin
     if !deleted_ids.is_empty() {
         if let Err(error) = codex_wakeup::remove_deleted_accounts_from_tasks(&deleted_ids).await {
             logger::log_warn(&format!(
-                "[Codex] 批量清理唤醒任务账号引用失败: count={}, error={}",
+                "[Codex] Failed to batch clean up wakeup task account references: count={}, error={}",
                 deleted_ids.len(),
                 error
             ));
@@ -1976,22 +1976,22 @@ fn apply_codex_switch_auth_projections(account: &CodexAccount, user_config: &con
         match openclaw_auth::replace_openai_codex_entry_from_codex(account) {
             Ok(()) => {}
             Err(e) => {
-                logger::log_warn(&format!("OpenClaw auth 同步失败: {}", e));
+                logger::log_warn(&format!("OpenClaw auth sync failed: {}", e));
             }
         }
     } else {
-        logger::log_info("已关闭切换 Codex 时覆盖 OpenClaw 登录信息");
+        logger::log_info("Overwrite OpenClaw login info on Codex switch is disabled");
     }
 
     if user_config.hermes_auth_overwrite_on_switch {
         match hermes_auth::replace_openai_codex_entry_from_codex(account) {
             Ok(()) => {}
             Err(e) => {
-                logger::log_warn(&format!("Hermes auth 同步失败: {}", e));
+                logger::log_warn(&format!("Hermes auth sync failed: {}", e));
             }
         }
     } else {
-        logger::log_info("已关闭切换 Codex 时覆盖 Hermes 登录信息");
+        logger::log_info("Overwrite Hermes login info on Codex switch is disabled");
     }
 
     // Full #1404: after switch, sync selected SSH host with verified remote projection.
@@ -2006,7 +2006,7 @@ pub(crate) async fn reactivate_imported_current_if_needed(imported: &[CodexAccou
         let user_config = config::get_user_config();
         apply_codex_switch_auth_projections(&account, &user_config);
         if let Err(e) = codex_speed::write_official_app_speed(account.app_speed.clone()) {
-            logger::log_warn(&format!("[Codex导入] 重新激活后写入 app speed 失败: {}", e));
+            logger::log_warn(&format!("[Codex Import] Failed to write app speed after reactivation: {}", e));
         }
     }
 }
@@ -2035,7 +2035,7 @@ async fn refresh_imported_codex_accounts(app: &AppHandle, account_ids: Vec<Strin
             Ok(_) => refreshed = true,
             Err(error) => {
                 logger::log_warn(&format!(
-                    "Codex 导入后刷新配额失败: account_id={account_id}, error={error}"
+                    "Failed to refresh quota after Codex import: account_id={account_id}, error={error}"
                 ));
             }
         }
@@ -2097,7 +2097,7 @@ pub async fn import_codex_from_local(
 ) -> Result<CodexAccount, String> {
     let base_dir = resolve_codex_local_import_dir(instance_id.as_deref())?;
     logger::log_info(&format!(
-        "Codex 获取本地账号: instance_id={}, profile_dir={}",
+        "Codex fetching local account: instance_id={}, profile_dir={}",
         instance_id.as_deref().unwrap_or("<default>"),
         base_dir.display()
     ));
@@ -2237,7 +2237,7 @@ pub async fn refresh_current_codex_quota(
     .map_err(|error| error.to_string())?;
     if !allowed {
         logger::log_info(&format!(
-            "[Codex Quota] 当前账号所属分组已关闭额度刷新，跳过: account_id={}",
+            "[Codex Quota] Quota refresh is disabled for current account group, skipping: account_id={}",
             account.id
         ));
         return Ok(());
@@ -2344,7 +2344,7 @@ async fn save_codex_oauth_tokens(
         )
         .await
         {
-            logger::log_error(&format!("刷新配额失败: {}", e));
+            logger::log_error(&format!("Failed to refresh quota: {}", e));
         }
     }
 
@@ -2355,7 +2355,7 @@ async fn save_codex_oauth_tokens(
         tauri::async_runtime::spawn_blocking(move || {
             if codex_local_access::sync_sidecar_auth_file_for_account(&for_sidecar).is_err() {
                 logger::log_warn(&format!(
-                    "OAuth 账号代理同步到 API Service sidecar 失败: account_id={}",
+                    "Failed to sync OAuth account proxy to API Service sidecar: account_id={}",
                     for_sidecar.id
                 ));
             }
@@ -2368,13 +2368,13 @@ async fn save_codex_oauth_tokens(
         if let Err(error) = codex_account::sync_bound_oauth_consumers_after_reauth(&loaded.id).await
         {
             logger::log_warn(&format!(
-                "OAuth 重新授权后同步绑定消费者失败，保留已保存授权: account_id={}, error={}",
+                "Failed to sync bound consumers after OAuth re-auth, keeping saved auth: account_id={}, error={}",
                 loaded.id, error
             ));
         }
     }
     logger::log_info(&format!(
-        "Codex OAuth 账号已保存: account_id={}, email={}",
+        "Codex OAuth account saved: account_id={}, email={}",
         loaded.id, loaded.email
     ));
     Ok(loaded)
@@ -2390,11 +2390,11 @@ pub async fn codex_oauth_login_start(
     proxy_url: Option<String>,
     reauth_account_id: Option<String>,
 ) -> Result<codex_oauth::CodexOAuthLoginStartResponse, String> {
-    logger::log_info("Codex OAuth start 命令触发");
+    logger::log_info("Codex OAuth start command triggered");
     let response =
         codex_oauth::start_oauth_login(app_handle, proxy_url, reauth_account_id).await?;
     logger::log_info(&format!(
-        "Codex OAuth start 命令成功: login_id={}",
+        "Codex OAuth start command succeeded: login_id={}",
         response.login_id
     ));
     Ok(response)
@@ -2405,7 +2405,7 @@ pub async fn codex_oauth_login_start(
 pub async fn codex_oauth_device_auth_start(
     app_handle: AppHandle,
 ) -> Result<codex_oauth::CodexDeviceAuthStartResponse, String> {
-    logger::log_info("Codex OAuth device-auth 命令触发");
+    logger::log_info("Codex OAuth device-auth command triggered");
     codex_oauth::start_device_auth(app_handle).await
 }
 
@@ -2426,14 +2426,14 @@ pub async fn codex_oauth_login_completed(
 ) -> Result<CodexAccount, String> {
     let started_at_ms = chrono::Utc::now().timestamp_millis();
     logger::log_info(&format!(
-        "Codex OAuth completed 命令开始: login_id={}, started_at_ms={}",
+        "Codex OAuth completed command started: login_id={}, started_at_ms={}",
         login_id, started_at_ms
     ));
     let completion = match codex_oauth::complete_oauth_login(&login_id).await {
         Ok(completion) => completion,
         Err(e) => {
             logger::log_error(&format!(
-                "Codex OAuth completed 命令失败: login_id={}, duration_ms={}, error={}",
+                "Codex OAuth completed command failed: login_id={}, duration_ms={}, error={}",
                 login_id,
                 chrono::Utc::now().timestamp_millis() - started_at_ms,
                 e
@@ -2443,7 +2443,7 @@ pub async fn codex_oauth_login_completed(
     };
     let account = save_codex_oauth_tokens(completion.tokens, reauth_account_id.as_deref(), completion.proxy_url).await?;
     logger::log_info(&format!(
-        "Codex OAuth completed 命令成功: login_id={}, duration_ms={}, account_id={}, account_email={}",
+        "Codex OAuth completed command succeeded: login_id={}, duration_ms={}, account_id={}, account_email={}",
         login_id,
         chrono::Utc::now().timestamp_millis() - started_at_ms,
         account.id,
@@ -2459,12 +2459,12 @@ pub fn codex_oauth_login_cancel(
     login_id: Option<String>,
 ) -> Result<(), String> {
     logger::log_info(&format!(
-        "Codex OAuth cancel 命令触发: login_id={}",
+        "Codex OAuth cancel command triggered: login_id={}",
         login_id.as_deref().unwrap_or("<none>")
     ));
     let result = codex_oauth::cancel_oauth_flow_for(login_id.as_deref());
     logger::log_info(&format!(
-        "Codex OAuth cancel 命令返回: {:?}",
+        "Codex OAuth cancel command returned: {:?}",
         result.as_ref().map(|_| "ok").map_err(|e| e)
     ));
     result?;
@@ -2503,7 +2503,7 @@ pub async fn add_codex_account_with_token(
 
     // 刷新配额
     if let Err(e) = codex_quota::refresh_account_quota(&account.id).await {
-        logger::log_error(&format!("刷新配额失败: {}", e));
+        logger::log_error(&format!("Failed to refresh quota: {}", e));
     }
 
     codex_account::load_account(&account.id).ok_or_else(|| "账号保存后无法读取".to_string())
@@ -2568,7 +2568,7 @@ pub async fn update_codex_account_egress_proxy(
     let account = saved;
     if codex_local_access::sync_sidecar_auth_file_for_account(&account).is_err() {
         logger::log_warn(&format!(
-            "同步账号出口代理到 API Service sidecar 失败: account_id={}",
+            "Failed to sync account egress proxy to API Service sidecar: account_id={}",
             account.id
         ));
     }

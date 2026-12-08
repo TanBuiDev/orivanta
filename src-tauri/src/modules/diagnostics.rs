@@ -12,7 +12,7 @@ use uuid::Uuid;
 
 use crate::modules::{config, logger};
 
-const SENTRY_CLIENT: &str = "cockpit-tools/1.0";
+const SENTRY_CLIENT: &str = "orivanta/1.0";
 const PROFILE_ENV: &str = "ORIVANTA_PROFILE";
 const FRONTEND_READY_TIMEOUT_MS: u64 = 15_000;
 const SAME_EVENT_THROTTLE_MS: u128 = 60_000;
@@ -124,7 +124,7 @@ pub fn install_panic_hook() {
             .map(|location| format!("{}:{}", location.file(), location.line()))
             .unwrap_or_else(|| "unknown".to_string());
         logger::log_error(&format!(
-            "[Diagnostics] 捕获 Rust panic: location={}, error={}",
+            "[Diagnostics] Caught Rust panic: location={}, error={}",
             sanitize_text(&location),
             sanitize_text(&message)
         ));
@@ -164,7 +164,7 @@ pub fn start_frontend_ready_watchdog() {
             .and_then(|value| value.clone())
             .unwrap_or_else(|| "none".to_string());
         logger::log_warn(&format!(
-            "[Diagnostics] 前端启动超时: timeoutMs={}, lastStage={}",
+            "[Diagnostics] Frontend startup timed out: timeoutMs={}, lastStage={}",
             FRONTEND_READY_TIMEOUT_MS, stage
         ));
         capture_internal_event(
@@ -190,7 +190,7 @@ pub fn record_frontend_stage(stage: String, detail: Option<Value>) {
         .map(|value| sanitize_value(value, 0, None))
         .unwrap_or(Value::Null);
     logger::log_info(&format!(
-        "[Diagnostics] 前端启动阶段: stage={}, detail={}",
+        "[Diagnostics] Frontend startup stage: stage={}, detail={}",
         stage, detail
     ));
 }
@@ -204,7 +204,7 @@ pub fn mark_frontend_ready(stage: Option<String>) {
     if let Ok(mut value) = LAST_FRONTEND_STAGE.lock() {
         *value = Some(stage.clone());
     }
-    logger::log_info(&format!("[Diagnostics] 前端已就绪: stage={}", stage));
+    logger::log_info(&format!("[Diagnostics] Frontend ready: stage={}", stage));
 }
 
 pub fn capture_client_event(event: DiagnosticsClientEvent) {
@@ -276,7 +276,7 @@ fn capture_event(
 
     let Some(dsn) = current_dsn().and_then(|value| parse_dsn(&value)) else {
         if get_diagnostics_config().error_reporting_debug {
-            logger::log_info("[Diagnostics] Sentry DSN 未配置，跳过错误上报");
+            logger::log_info("[Diagnostics] Sentry DSN not configured, skipping error reporting");
         }
         return;
     };
@@ -295,7 +295,7 @@ fn capture_event(
     std::thread::spawn(move || {
         if let Err(error) = send_sentry_event(&dsn, &event) {
             if get_diagnostics_config().error_reporting_debug {
-                logger::log_warn(&format!("[Diagnostics] Sentry 上报失败: {}", error));
+                logger::log_warn(&format!("[Diagnostics] Sentry report failed: {}", error));
             }
         }
     });
@@ -416,11 +416,9 @@ fn send_sentry_event(dsn: &SentryDsn, event: &Value) -> Result<(), String> {
 }
 
 fn current_dsn() -> Option<String> {
-    let runtime = std::env::var("COCKPIT_SENTRY_DSN")
+    let runtime = std::env::var("ORIVANTA_SENTRY_DSN")
         .ok()
-        .or_else(|| std::env::var("SENTRY_DSN").ok())
-        .or_else(|| option_env!("COCKPIT_SENTRY_DSN").map(ToString::to_string))
-        .or_else(|| option_env!("SENTRY_DSN").map(ToString::to_string))
+        .or_else(|| option_env!("ORIVANTA_SENTRY_DSN").map(ToString::to_string))
         .unwrap_or_default();
     let trimmed = runtime.trim();
     if trimmed.is_empty()

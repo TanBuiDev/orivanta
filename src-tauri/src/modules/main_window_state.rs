@@ -210,11 +210,11 @@ pub fn capture_and_save_main_window<R: Runtime>(window: &WebviewWindow<R>) {
     match capture_main_window_state(window) {
         Ok(state) => {
             if let Err(err) = save_main_window_state(&state) {
-                logger::log_warn(&format!("[Window] 保存主窗口尺寸失败: {}", err));
+                logger::log_warn(&format!("[Window] Failed to save main window size: {}", err));
             }
         }
         Err(err) => {
-            logger::log_warn(&format!("[Window] 采集主窗口尺寸失败: {}", err));
+            logger::log_warn(&format!("[Window] Failed to capture main window size: {}", err));
         }
     }
 }
@@ -266,17 +266,17 @@ pub fn restore_to_window<R: Runtime>(window: &WebviewWindow<R>) {
         width: state.width,
         height: state.height,
     })) {
-        logger::log_warn(&format!("[Window] 恢复窗口尺寸失败: {}", err));
+        logger::log_warn(&format!("[Window] Failed to restore window size: {}", err));
     }
 
     if state_position_is_visible(window, &state) {
         let (x, y) = (state.x.unwrap_or_default(), state.y.unwrap_or_default());
         if let Err(err) = window.set_position(Position::Logical(LogicalPosition { x, y })) {
-            logger::log_warn(&format!("[Window] 恢复窗口位置失败: {}", err));
+            logger::log_warn(&format!("[Window] Failed to restore window position: {}", err));
         }
     } else {
         if let Err(err) = window.center() {
-            logger::log_warn(&format!("[Window] 窗口位置无效，居中失败: {}", err));
+            logger::log_warn(&format!("[Window] Invalid window position, failed to center: {}", err));
         }
         if state.x.is_some() || state.y.is_some() {
             let repaired = MainWindowState {
@@ -285,14 +285,14 @@ pub fn restore_to_window<R: Runtime>(window: &WebviewWindow<R>) {
                 ..state
             };
             if let Err(err) = save_main_window_state(&repaired) {
-                logger::log_warn(&format!("[Window] 清理无效窗口位置失败: {}", err));
+                logger::log_warn(&format!("[Window] Failed to clear invalid window position: {}", err));
             }
         }
     }
 
     if state.maximized {
         if let Err(err) = window.maximize() {
-            logger::log_warn(&format!("[Window] 恢复最大化失败: {}", err));
+            logger::log_warn(&format!("[Window] Failed to restore maximized state: {}", err));
         }
     }
 }

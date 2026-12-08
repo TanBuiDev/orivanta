@@ -171,11 +171,11 @@ fn repair_account_index_from_details(reason: &str) -> Option<WorkbuddyAccountInd
     index.accounts = accounts.iter().map(|account| account.summary()).collect();
 
     if let Err(error) = save_account_index(&index) {
-        logger::log_warn(&format!("[Workbuddy Account] 保存恢复索引失败: reason={reason}, error={error}"));
+        logger::log_warn(&format!("[Workbuddy Account] Failed to save recovery index: reason={reason}, error={error}"));
         return None;
     }
     logger::log_info(&format!(
-        "[Workbuddy Account] 已恢复账号索引: reason={reason}, accounts={}",
+        "[Workbuddy Account] Recovered account index: reason={reason}, accounts={}",
         index.accounts.len()
     ));
     Some(index)
@@ -447,7 +447,7 @@ fn normalize_account_index(index: &mut WorkbuddyAccountIndex) -> Vec<WorkbuddyAc
             let _ = delete_account_file(id);
         }
         logger::log_warn(&format!(
-            "[WorkBuddy Account] 检测到重复账号并已合并:removed_ids={}",
+            "[WorkBuddy Account] Duplicate accounts detected and merged: removed_ids={}",
             removed_ids.join(",")
         ));
     }
@@ -463,7 +463,7 @@ pub fn list_accounts() -> Vec<WorkbuddyAccount> {
     let accounts = normalize_account_index(&mut index);
     if had_index_accounts && accounts.is_empty() {
         logger::log_warn(
-            "[WorkBuddy Account] 账号索引中存在账号，但详情文件均无法读取，已跳过空索引写回",
+            "[WorkBuddy Account] Accounts exist in index, but all detail files failed to read; skipped writing back empty index",
         );
         return accounts;
     }
@@ -473,7 +473,7 @@ pub fn list_accounts() -> Vec<WorkbuddyAccount> {
         .unwrap_or(true);
     if index_changed {
         if let Err(err) = save_account_index(&index) {
-            logger::log_warn(&format!("[WorkBuddy Account] 保存账号索引失败:{}", err));
+            logger::log_warn(&format!("[WorkBuddy Account] Failed to save account index: {}", err));
         }
     }
     accounts
@@ -493,7 +493,7 @@ pub fn list_accounts_checked() -> Result<Vec<WorkbuddyAccount>, String> {
         .unwrap_or(true);
     if index_changed {
         if let Err(err) = save_account_index(&index) {
-            logger::log_warn(&format!("[WorkBuddy Account] 保存账号索引失败:{}", err));
+            logger::log_warn(&format!("[WorkBuddy Account] Failed to save account index: {}", err));
         }
     }
     Ok(accounts)
@@ -627,7 +627,7 @@ pub fn upsert_account(payload: WorkbuddyOAuthCompletePayload) -> Result<Workbudd
     save_account_index(&index)?;
 
     logger::log_info(&format!(
-        "WorkBuddy 账号已保存:id={}, email={}",
+        "WorkBuddy account saved: id={}, email={}",
         account.id, account.email
     ));
     Ok(account)
@@ -637,7 +637,7 @@ async fn refresh_account_token_once(account_id: &str) -> Result<WorkbuddyAccount
     let started_at = Instant::now();
     let mut account = load_account(account_id).ok_or_else(|| "账号不存在".to_string())?;
     logger::log_info(&format!(
-        "[WorkBuddy Refresh] 开始刷新账号:id={}, email={}",
+        "[WorkBuddy Refresh] Starting account refresh: id={}, email={}",
         account.id, account.email
     ));
 
@@ -666,7 +666,7 @@ async fn refresh_account_token_once(account_id: &str) -> Result<WorkbuddyAccount
     let updated = account.clone();
     upsert_account_record(account)?;
     logger::log_info(&format!(
-        "[WorkBuddy Refresh] 刷新完成:id={}, email={}, elapsed={}ms",
+        "[WorkBuddy Refresh] Refresh completed: id={}, email={}, elapsed={}ms",
         updated.id,
         updated.email,
         started_at.elapsed().as_millis()
@@ -1700,7 +1700,7 @@ pub(crate) fn resolve_current_account_id(accounts: &[WorkbuddyAccount]) -> Optio
         }
         Ok(None) => {}
         Err(err) => logger::log_warn(&format!(
-            "[WorkBuddy Account] 读取默认客户端当前账号失败，回退内部当前账号: {}",
+            "[WorkBuddy Account] Failed to read current account from default client, falling back to internal current account: {}",
             err
         )),
     }
@@ -1810,13 +1810,13 @@ pub fn sync_accounts_to_codebuddy_cn() -> Result<usize, String> {
             Ok(_) => {
                 synced_count += 1;
                 logger::log_info(&format!(
-                    "[WorkBuddy -> CodeBuddy CN] 同步账号成功: email={}",
+                    "[WorkBuddy -> CodeBuddy CN] Synced account succeeded: email={}",
                     wb_account.email
                 ));
             }
             Err(e) => {
                 logger::log_warn(&format!(
-                    "[WorkBuddy -> CodeBuddy CN] 同步账号失败: email={}, error={}",
+                    "[WorkBuddy -> CodeBuddy CN] Failed to sync account: email={}, error={}",
                     wb_account.email, e
                 ));
             }
@@ -1845,7 +1845,7 @@ pub fn update_checkin_info(
     save_account_file(&account)?;
 
     logger::log_info(&format!(
-        "[WorkBuddy Checkin] 签到信息已更新: account_id={}, streak={}",
+        "[WorkBuddy Checkin] Check-in info updated: account_id={}, streak={}",
         updated.id, streak
     ));
 

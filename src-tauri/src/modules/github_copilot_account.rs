@@ -150,11 +150,11 @@ fn repair_account_index_from_details(reason: &str) -> Option<GitHubCopilotAccoun
     index.accounts = accounts.iter().map(|account| account.summary()).collect();
 
     if let Err(error) = save_account_index(&index) {
-        logger::log_warn(&format!("[GitHubCopilot Account] 保存恢复索引失败: reason={reason}, error={error}"));
+        logger::log_warn(&format!("[GitHubCopilot Account] Failed to save recovery index: reason={reason}, error={error}"));
         return None;
     }
     logger::log_info(&format!(
-        "[GitHubCopilot Account] 已恢复账号索引: reason={reason}, accounts={}",
+        "[GitHubCopilot Account] Recovered account index: reason={reason}, accounts={}",
         index.accounts.len()
     ));
     Some(index)
@@ -277,7 +277,7 @@ pub fn upsert_account(
     save_account_index(&index)?;
 
     logger::log_info(&format!(
-        "GitHub Copilot 账号已保存: id={}, login={}",
+        "GitHub Copilot account saved: id={}, login={}",
         account.id, account.github_login
     ));
     Ok(account)
@@ -559,7 +559,7 @@ pub async fn import_from_local() -> Result<Option<GitHubCopilotAccount>, String>
         github_copilot_oauth::build_payload_from_github_access_token(&access_token).await?;
     let account = upsert_account(payload)?;
     logger::log_info(&format!(
-        "[GitHub Copilot Account] 从本机 VS Code 导入成功: id={}, login={}, db={}",
+        "[GitHub Copilot Account] Imported from local VS Code: id={}, login={}, db={}",
         account.id,
         account.github_login,
         db_path.display()

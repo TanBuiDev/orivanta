@@ -196,7 +196,7 @@ pub(crate) fn bind_default_account_for_switch(account_id: &str) -> Result<(), St
     let updated = update_default_settings(
         Some(Some(account_id.to_owned())), None, None, Some(false), None, None,
     ).map_err(|error| {
-        modules::logger::log_warn(&format!("更新 Codex 默认实例绑定失败，停止启动: {error}"));
+        modules::logger::log_warn(&format!("Failed to update Codex default instance binding, stopping startup: {error}"));
         "CODEX_SWITCH_BINDING_FAILED".to_owned()
     })?;
     verify_prepared_launch_binding(Some(account_id), updated.bind_account_id.as_deref())?;

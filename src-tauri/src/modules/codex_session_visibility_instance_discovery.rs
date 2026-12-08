@@ -59,7 +59,7 @@ fn try_rebuild_thread_metadata(instance: &CodexSyncInstance) -> bool {
         }
         Err(error) => {
             modules::logger::log_warn(&format!(
-                "Codex 会话索引修复后触发官方侧边栏索引重建失败 ({} / {}): {}; elapsed_ms={}",
+                "Failed to trigger official sidebar index rebuild after Codex session index repair ({} / {}): {}; elapsed_ms={}",
                 instance.name,
                 instance.data_dir.display(),
                 error,
@@ -244,7 +244,7 @@ fn collect_rollout_provider_changes(
         Ok(value) => value,
         Err(error) => {
             modules::logger::log_warn(&format!(
-                "读取 Codex session_index.jsonl 失败，跳过该时间来源并继续修复会话可见性: {}",
+                "Failed to read Codex session_index.jsonl, skipping timestamp source and continuing session visibility repair: {}",
                 error
             ));
             HashMap::new()
@@ -509,7 +509,7 @@ fn collect_referenced_rollout_paths_for_db(
         let rollout_path = resolve_rollout_path(data_dir, &rollout_path);
         let Some(relative_path) = referenced_rollout_relative_path(data_dir, &rollout_path) else {
             modules::logger::log_warn(&format!(
-                "跳过 Codex 会话可见性修复中的实例外 rollout: data_dir={}, rollout={}",
+                "Skipping out-of-instance rollout during Codex session visibility repair: data_dir={}, rollout={}",
                 data_dir.display(),
                 rollout_path.display()
             ));
@@ -613,7 +613,7 @@ fn read_first_line(path: &Path) -> Result<Option<(String, String)>, String> {
         Ok(line) => line,
         Err(error) => {
             modules::logger::log_warn(&format!(
-                "跳过非 UTF-8 Codex rollout 文件 ({}): {}",
+                "Skipping non-UTF-8 Codex rollout file ({}): {}",
                 path.display(),
                 error
             ));

@@ -4,7 +4,6 @@ use crate::modules::{
     legacy_json_input::{read_array_batch, ArrayCursor, Input, ReadError},
 };
 use rusqlite::{params, Connection, OptionalExtension, TransactionBehavior};
-use serde::{Deserialize, Serialize};
 use std::{
     collections::HashMap,
     fs::{self, File},

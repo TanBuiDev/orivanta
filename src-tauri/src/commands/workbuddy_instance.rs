@@ -32,7 +32,7 @@ fn inject_bound_account_for_instance_start_blocking(
     let account = modules::workbuddy_account::load_account(bind_id)
         .ok_or_else(|| format!("绑定账号不存在: {}", bind_id))?;
     modules::logger::log_info(&format!(
-        "[WorkBuddy Instance] 实例启动检测到绑定账号，准备注入: bind_account_id={}, email={}, user_data_dir={}",
+        "[WorkBuddy Instance] Bound account detected on instance launch, preparing injection: bind_account_id={}, email={}, user_data_dir={}",
         bind_id, account.email, user_data_dir
     ));
 
@@ -42,7 +42,7 @@ fn inject_bound_account_for_instance_start_blocking(
     )?;
 
     modules::logger::log_info(&format!(
-        "[WorkBuddy Instance] 账号注入完成: email={}, user_data_dir={}",
+        "[WorkBuddy Instance] Account injection completed: email={}, user_data_dir={}",
         account.email, user_data_dir
     ));
 

@@ -88,7 +88,7 @@ pub fn start_login() -> Result<CursorOAuthStartResponse, String> {
     }
 
     logger::log_info(&format!(
-        "[Cursor OAuth] 登录会话已创建: login_id={}",
+        "[Cursor OAuth] Login session created: login_id={}",
         login_id
     ));
 
@@ -129,7 +129,7 @@ pub async fn complete_login(login_id: &str) -> Result<CursorImportPayload, Strin
     };
 
     logger::log_info(&format!(
-        "[Cursor OAuth] 开始轮询: login_id={}, uuid={}",
+        "[Cursor OAuth] Started polling: login_id={}, uuid={}",
         login_id, uuid
     ));
 
@@ -173,7 +173,7 @@ pub async fn complete_login(login_id: &str) -> Result<CursorImportPayload, Strin
                 if status == 404 {
                     if attempt % 15 == 0 {
                         logger::log_info(&format!(
-                            "[Cursor OAuth] 轮询中，等待用户完成登录... (attempt={})",
+                            "[Cursor OAuth] Polling, waiting for user to complete login... (attempt={})",
                             attempt
                         ));
                     }
@@ -183,7 +183,7 @@ pub async fn complete_login(login_id: &str) -> Result<CursorImportPayload, Strin
                 }
 
                 if status != 200 {
-                    logger::log_warn(&format!("[Cursor OAuth] 轮询返回异常状态码: {}", status));
+                    logger::log_warn(&format!("[Cursor OAuth] Polling returned unexpected status code: {}", status));
                     tokio::time::sleep(std::time::Duration::from_millis(OAUTH_POLL_INTERVAL_MS))
                         .await;
                     continue;
@@ -200,7 +200,7 @@ pub async fn complete_login(login_id: &str) -> Result<CursorImportPayload, Strin
                 if let (Some(access_token), Some(refresh_token)) =
                     (poll_data.access_token, poll_data.refresh_token)
                 {
-                    logger::log_info("[Cursor OAuth] 登录成功，已获取 token");
+                    logger::log_info("[Cursor OAuth] Login succeeded, token obtained");
 
                     if let Ok(mut pending) = PENDING_OAUTH_STATE.lock() {
                         *pending = None;
@@ -245,11 +245,11 @@ pub async fn complete_login(login_id: &str) -> Result<CursorImportPayload, Strin
                     });
                 }
 
-                logger::log_warn("[Cursor OAuth] 轮询成功但响应缺少 token");
+                logger::log_warn("[Cursor OAuth] Polling succeeded but response is missing token");
                 tokio::time::sleep(std::time::Duration::from_millis(OAUTH_POLL_INTERVAL_MS)).await;
             }
             Err(err) => {
-                logger::log_warn(&format!("[Cursor OAuth] 轮询请求失败: {}, 将重试", err));
+                logger::log_warn(&format!("[Cursor OAuth] Polling request failed: {}, retrying", err));
                 tokio::time::sleep(std::time::Duration::from_millis(OAUTH_POLL_INTERVAL_MS * 2))
                     .await;
             }
@@ -269,7 +269,7 @@ pub fn cancel_login(login_id: Option<&str>) -> Result<(), String> {
             if login_id.is_none() || login_id == Some(state.login_id.as_str()) {
                 state.cancelled = true;
                 logger::log_info(&format!(
-                    "[Cursor OAuth] 登录已取消: login_id={}",
+                    "[Cursor OAuth] Login cancelled: login_id={}",
                     state.login_id
                 ));
             }

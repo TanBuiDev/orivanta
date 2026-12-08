@@ -97,7 +97,7 @@ fn load_pending_login_from_disk() -> Option<PendingOAuthState> {
         Ok(None) => None,
         Err(err) => {
             logger::log_warn(&format!(
-                "[Windsurf OAuth] 读取持久化登录状态失败，已忽略: {}",
+                "[Windsurf OAuth] Failed to read persisted login state, ignored: {}",
                 err
             ));
             let _ = crate::modules::oauth_pending_state::clear(OAUTH_STATE_FILE);
@@ -113,7 +113,7 @@ fn persist_pending_login(state: Option<&PendingOAuthState>) {
     };
     if let Err(err) = result {
         logger::log_warn(&format!(
-            "[Windsurf OAuth] 持久化登录状态失败，已忽略: {}",
+            "[Windsurf OAuth] Failed to persist login state, ignored: {}",
             err
         ));
     }
@@ -155,25 +155,25 @@ fn ensure_callback_server_for_state(state: &PendingOAuthState) {
                         .await
                 {
                     logger::log_error(&format!(
-                        "[Windsurf OAuth] 回调服务恢复失败: login_id={}, error={}",
+                        "[Windsurf OAuth] Callback service recovery failed: login_id={}, error={}",
                         callback_login_id, e
                     ));
                 }
             });
             logger::log_info(&format!(
-                "[Windsurf OAuth] 已恢复本地回调服务: login_id={}, port={}",
+                "[Windsurf OAuth] Recovered local callback service: login_id={}, port={}",
                 state.login_id, state.port
             ));
         }
         Err(err) if err.kind() == ErrorKind::AddrInUse => {
             logger::log_info(&format!(
-                "[Windsurf OAuth] 本地回调端口已占用，视为监听中: login_id={}, port={}",
+                "[Windsurf OAuth] Local callback port already in use, treating as listening: login_id={}, port={}",
                 state.login_id, state.port
             ));
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[Windsurf OAuth] 本地回调恢复失败: login_id={}, port={}, error={}",
+                "[Windsurf OAuth] Local callback recovery failed: login_id={}, port={}, error={}",
                 state.login_id, state.port, err
             ));
         }
@@ -437,50 +437,27 @@ fn notify_cancel(port: u16) {
     }
 }
 
-fn oauth_success_html() -> &'static str {
-    r#"<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8" />
-  <title>Windsurf 授权成功</title>
-  <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, sans-serif; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; background:#0f172a; color:#e2e8f0; }
-    .box { text-align:center; max-width:460px; padding:24px; border-radius:12px; background:#111827; border:1px solid #1f2937; }
-    h1 { margin:0 0 10px; color:#22c55e; font-size:24px; }
-    p { margin:0; opacity:.92; }
-  </style>
-</head>
-<body>
-  <div class="box">
-    <h1>授权成功</h1>
-    <p>你可以关闭此页面并返回 Antigravity Cockpit Tools。</p>
-  </div>
-</body>
-</html>"#
+fn oauth_success_html() -> String {
+    let locale = crate::modules::config::get_user_config().language;
+    crate::modules::i18n::render_oauth_callback_html(
+        &locale,
+        true,
+        Some("Windsurf"),
+        None,
+        None,
+        None,
+    )
 }
 
 fn oauth_fail_html(message: &str) -> String {
-    format!(
-        r#"<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8" />
-  <title>Windsurf 授权失败</title>
-  <style>
-    body {{ font-family: -apple-system, BlinkMacSystemFont, sans-serif; display:flex; justify-content:center; align-items:center; height:100vh; margin:0; background:#0f172a; color:#e2e8f0; }}
-    .box {{ text-align:center; max-width:520px; padding:24px; border-radius:12px; background:#111827; border:1px solid #1f2937; }}
-    h1 {{ margin:0 0 10px; color:#ef4444; font-size:24px; }}
-    p {{ margin:0; opacity:.92; word-break: break-word; }}
-  </style>
-</head>
-<body>
-  <div class="box">
-    <h1>授权失败</h1>
-    <p>{}</p>
-  </div>
-</body>
-</html>"#,
-        message
+    let locale = crate::modules::config::get_user_config().language;
+    crate::modules::i18n::render_oauth_callback_html(
+        &locale,
+        false,
+        Some("Windsurf"),
+        None,
+        Some(message),
+        None,
     )
 }
 
@@ -496,7 +473,7 @@ async fn start_callback_server(
     let started = std::time::Instant::now();
 
     logger::log_info(&format!(
-        "[Windsurf OAuth] 本地回调服务启动: login_id={}, port={}",
+        "[Windsurf OAuth] Local callback service started: login_id={}, port={}",
         expected_login_id, port
     ));
 
@@ -518,7 +495,7 @@ async fn start_callback_server(
         if started.elapsed().as_secs() > OAUTH_TIMEOUT_SECONDS {
             clear_pending_if_matches(&expected_login_id, &expected_state);
             logger::log_warn(&format!(
-                "[Windsurf OAuth] 回调等待超时: login_id={}",
+                "[Windsurf OAuth] Callback wait timed out: login_id={}",
                 expected_login_id
             ));
             break;
@@ -548,7 +525,11 @@ async fn start_callback_server(
                 .unwrap_or_else(String::new);
 
             if state != expected_state {
-                let html = oauth_fail_html("state 校验失败，请重新授权。");
+                let locale = crate::modules::config::get_user_config().language;
+                let html = oauth_fail_html(&crate::modules::i18n::localized_oauth_text(
+                    &locale,
+                    "err_state_mismatch",
+                ));
                 let _ = request.respond(
                     Response::from_string(html)
                         .with_status_code(400)
@@ -968,7 +949,7 @@ async fn build_payload_from_firebase_token(
             Ok(token) => Some(token),
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Windsurf OAuth] GetOneTimeAuthToken 失败（将继续尝试用 apiKey 拉用户态）: {}",
+                    "[Windsurf OAuth] GetOneTimeAuthToken failed (will continue trying to fetch user state with apiKey): {}",
                     err
                 ));
                 None
@@ -979,7 +960,7 @@ async fn build_payload_from_firebase_token(
             Ok(value) => Some(value),
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Windsurf OAuth] GetCurrentUser 失败（已忽略）: {}",
+                    "[Windsurf OAuth] GetCurrentUser failed (ignored): {}",
                     err
                 ));
                 None
@@ -993,7 +974,7 @@ async fn build_payload_from_firebase_token(
             Ok(value) => Some(value),
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Windsurf OAuth] GetPlanStatus 失败（已忽略）: {}",
+                    "[Windsurf OAuth] GetPlanStatus failed (ignored): {}",
                     err
                 ));
                 None
@@ -1007,7 +988,7 @@ async fn build_payload_from_firebase_token(
             Ok(value) => Some(value),
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Windsurf OAuth] GetUserStatus 失败（将导致邮箱/配额缺失）: {}",
+                    "[Windsurf OAuth] GetUserStatus failed (email/quota will be missing): {}",
                     err
                 ));
                 None
@@ -1038,7 +1019,7 @@ async fn build_payload_from_api_key(
         Ok(value) => Some(value),
         Err(err) => {
             logger::log_warn(&format!(
-                "[Windsurf OAuth] API Key 模式 GetUserStatus 失败（将导致邮箱/配额缺失）: {}",
+                "[Windsurf OAuth] API Key mode GetUserStatus failed (email/quota will be missing): {}",
                 err
             ));
             None
@@ -1066,7 +1047,7 @@ pub async fn start_login() -> Result<WindsurfOAuthStartResponse, String> {
             if state.expires_at > now_timestamp() {
                 ensure_callback_server_for_state(state);
                 logger::log_info(&format!(
-                    "[Windsurf OAuth] 复用进行中的登录会话: login_id={}, port={}, age={}s",
+                    "[Windsurf OAuth] Reusing in-progress login session: login_id={}, port={}, age={}s",
                     state.login_id,
                     state.port,
                     now_timestamp() - state.created_at
@@ -1101,14 +1082,14 @@ pub async fn start_login() -> Result<WindsurfOAuthStartResponse, String> {
     tokio::spawn(async move {
         if let Err(e) = start_callback_server(port, callback_login_id, callback_state).await {
             logger::log_error(&format!(
-                "[Windsurf OAuth] 回调服务异常: login_id={}, error={}",
+                "[Windsurf OAuth] Callback service error: login_id={}, error={}",
                 login_id, e
             ));
         }
     });
 
     logger::log_info(&format!(
-        "[Windsurf OAuth] 登录会话已创建: login_id={}, callback_url={}",
+        "[Windsurf OAuth] Login session created: login_id={}, callback_url={}",
         pending.login_id, pending.callback_url
     ));
     Ok(to_start_response(&pending))
@@ -1249,7 +1230,7 @@ pub fn submit_callback_url(login_id: &str, callback_url: &str) -> Result<(), Str
     persist_pending_login(Some(state));
 
     logger::log_info(&format!(
-        "[Windsurf OAuth] 已接收手动回调链接: login_id={}",
+        "[Windsurf OAuth] Received manual callback URL: login_id={}",
         login_id
     ));
     Ok(())
@@ -1349,7 +1330,7 @@ async fn build_devin_payload(
             Ok(value) => Some(value),
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[Windsurf Devin] GetUserStatus 失败（配额信息将缺失）: {}",
+                    "[Windsurf Devin] GetUserStatus failed (quota info will be missing): {}",
                     err
                 ));
                 None
@@ -1387,7 +1368,7 @@ async fn build_devin_payload(
             // 调试：列出 planStatus 顶层 key，方便排查字段名变化
             let key_list: Vec<&str> = obj.keys().map(|k| k.as_str()).collect();
             logger::log_info(&format!(
-                "[Windsurf Devin] planStatus 顶层 keys: {:?}",
+                "[Windsurf Devin] planStatus top-level keys: {:?}",
                 key_list
             ));
 
@@ -1452,14 +1433,14 @@ async fn build_devin_payload(
                 match fallback_reset {
                     Some((key, reset)) => {
                         logger::log_info(&format!(
-                            "[Windsurf Devin] planEnd fallback 命中 {} = {}",
+                            "[Windsurf Devin] planEnd fallback matched {} = {}",
                             key, reset
                         ));
                         obj.insert("planEnd".to_string(), json!(reset));
                     }
                     None => {
                         logger::log_warn(
-                            "[Windsurf Devin] planEnd fallback 失败：planStatus 里没找到任何重置时间字段",
+                            "[Windsurf Devin] planEnd fallback failed: no reset time field found in planStatus",
                         );
                     }
                 }
@@ -2008,7 +1989,7 @@ async fn build_payload_from_auth1_session_token(
         Ok(value) => Some(value),
         Err(err) => {
             logger::log_warn(&format!(
-                "[Windsurf OAuth] Auth1 模式 GetUserStatus 失败（将导致邮箱/配额缺失）: {}",
+                "[Windsurf OAuth] Auth1 mode GetUserStatus failed (email/quota will be missing): {}",
                 err
             ));
             None
@@ -2018,7 +1999,7 @@ async fn build_payload_from_auth1_session_token(
         Ok(value) => Some(value),
         Err(err) => {
             logger::log_warn(&format!(
-                "[Windsurf OAuth] Auth1 模式 GetPlanStatus 失败（将导致 quota 缺失）: {}",
+                "[Windsurf OAuth] Auth1 mode GetPlanStatus failed (quota will be missing): {}",
                 err
             ));
             None
@@ -2122,10 +2103,10 @@ pub async fn build_payload_from_password(
         return Err("邮箱和密码不能为空".to_string());
     }
 
-    logger::log_info("[Windsurf PasswordLogin] 开始邮箱密码登录");
+    logger::log_info("[Windsurf PasswordLogin] Starting email/password login");
     let (auth_method, has_password) = detect_password_auth_method(email).await?;
     logger::log_info(&format!(
-        "[Windsurf PasswordLogin] 账号认证方式: method={}, has_password={}",
+        "[Windsurf PasswordLogin] Account auth method: method={}, has_password={}",
         auth_method.as_str(),
         has_password
             .map(|value| value.to_string())
@@ -2135,7 +2116,7 @@ pub async fn build_payload_from_password(
     match auth_method {
         WindsurfPasswordAuthMethod::Firebase => {
             let id_token = sign_in_with_firebase_password(email, password).await?;
-            logger::log_info("[Windsurf PasswordLogin] Firebase 登录成功，开始获取账号信息");
+            logger::log_info("[Windsurf PasswordLogin] Firebase login succeeded, starting to fetch account info");
             build_payload_from_firebase_token(&id_token, None).await
         }
         WindsurfPasswordAuthMethod::Auth1 => {
@@ -2146,11 +2127,11 @@ pub async fn build_payload_from_password(
                 );
             }
 
-            logger::log_info("[Windsurf PasswordLogin] Auth1 登录开始 (走完整 4 步链路)");
+            logger::log_info("[Windsurf PasswordLogin] Auth1 login started (full 4-step flow)");
             let login_result =
                 crate::modules::windsurf_devin_oauth::login_with_password(email, password).await?;
             logger::log_info(&format!(
-                "[Windsurf PasswordLogin] Auth1 邮密换 auth1 成功 (user_id={:?})",
+                "[Windsurf PasswordLogin] Auth1 email/password exchange for auth1 succeeded (user_id={:?})",
                 login_result.user_id
             ));
 
@@ -2159,7 +2140,7 @@ pub async fn build_payload_from_password(
             )
             .await?;
             logger::log_info(&format!(
-                "[Windsurf PasswordLogin] Auth1 完整链路成功: account_id={}, org_id={}",
+                "[Windsurf PasswordLogin] Auth1 full flow succeeded: account_id={}, org_id={}",
                 refresh.account_id, refresh.org_id
             ));
 
@@ -2230,7 +2211,7 @@ pub async fn refresh_payload_for_account(
         .filter(|s| s.starts_with("auth1_"))
     {
         logger::log_info(&format!(
-            "[Windsurf Refresh] 使用 Devin auth1 刷新: account_id={}, login={}",
+            "[Windsurf Refresh] Refreshing with Devin auth1: account_id={}, login={}",
             account.id, account.github_login
         ));
         let refresh = crate::modules::windsurf_devin_oauth::full_refresh_from_auth1(auth1).await?;

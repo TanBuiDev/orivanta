@@ -202,13 +202,13 @@ fn load_local_remote_config() -> Result<Option<RemoteConfigPayload>, String> {
 
     let local_override = get_local_override_path()?;
     if local_override.exists() {
-        logger::log_info("[RemoteConfig] 使用本地覆盖文件 remote-config.local.json");
+        logger::log_info("[RemoteConfig] Using local override file remote-config.local.json");
         return parse_remote_config_file(&local_override).map(Some);
     }
 
     if let Some(workspace_path) = get_workspace_remote_config_path() {
         if workspace_path.exists() {
-            logger::log_info("[RemoteConfig] 使用工作区远端配置文件 remote-config.json");
+            logger::log_info("[RemoteConfig] Using workspace remote config file remote-config.json");
             return parse_remote_config_file(&workspace_path).map(Some);
         }
     }
@@ -231,16 +231,16 @@ fn load_cache() -> Result<Option<RemoteConfigCache>, String> {
 
     match crate::modules::atomic_write::quarantine_file(&path, "invalid-json") {
         Ok(Some(backup_path)) => logger::log_warn(&format!(
-            "[RemoteConfig] 缓存解析失败，已隔离并忽略: path={}, backup={}",
+            "[RemoteConfig] Cache parse failed, quarantined and ignored: path={}, backup={}",
             path.display(),
             backup_path.display()
         )),
         Ok(None) => logger::log_warn(&format!(
-            "[RemoteConfig] 缓存解析失败，文件已不存在，忽略: path={}",
+            "[RemoteConfig] Cache parse failed, file no longer exists, ignored: path={}",
             path.display()
         )),
         Err(error) => logger::log_warn(&format!(
-            "[RemoteConfig] 缓存解析失败，隔离失败，忽略: path={}, error={}",
+            "[RemoteConfig] Cache parse failed, quarantine failed, ignored: path={}, error={}",
             path.display(),
             error
         )),
@@ -260,7 +260,7 @@ fn save_cache(payload: &RemoteConfigPayload) -> Result<(), String> {
 }
 
 async fn fetch_remote_config() -> Result<RemoteConfigPayload, String> {
-    logger::log_info("[RemoteConfig] 从远端拉取配置");
+    logger::log_info("[RemoteConfig] Fetching config from remote");
 
     let client = reqwest::Client::builder()
         .user_agent("Cockpit-Tools")
@@ -561,7 +561,7 @@ async fn load_remote_config_raw(force_refresh: bool) -> Result<(RemoteConfigPayl
     if !force_refresh {
         if let Some(cache) = cached.as_ref() {
             if cache_is_fresh {
-                logger::log_info("[RemoteConfig] 使用本地缓存配置");
+                logger::log_info("[RemoteConfig] Using locally cached config");
                 return Ok((cache.data.clone(), cache.time));
             }
         }
@@ -571,13 +571,13 @@ async fn load_remote_config_raw(force_refresh: bool) -> Result<(RemoteConfigPayl
         Ok(payload) => {
             let updated_at = Utc::now().timestamp_millis();
             if let Err(err) = save_cache(&payload) {
-                logger::log_warn(&format!("[RemoteConfig] 保存缓存失败: {}", err));
+                logger::log_warn(&format!("[RemoteConfig] Failed to save cache: {}", err));
             }
             Ok((payload, updated_at))
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[RemoteConfig] 拉取远端配置失败，尝试回退缓存: {}",
+                "[RemoteConfig] Failed to fetch remote config, trying fallback cache: {}",
                 err
             ));
             if let Some(cache) = cached {

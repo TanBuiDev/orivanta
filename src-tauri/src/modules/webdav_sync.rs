@@ -118,7 +118,7 @@ impl WebdavSyncClient {
                     let file_name = match urlencoding::decode(raw_name) {
                         Ok(decoded) => decoded.to_string(),
                         Err(err) => {
-                            tracing::warn!("跳过无法解码的 WebDAV 文件名 [{}]: {}", raw_name, err);
+                            tracing::warn!("Skipping undecodable WebDAV filename [{}]: {}", raw_name, err);
                             continue;
                         }
                     };
@@ -255,7 +255,7 @@ impl WebdavSyncClient {
                     let file_name = match urlencoding::decode(raw_name) {
                         Ok(decoded) => decoded.to_string(),
                         Err(err) => {
-                            tracing::warn!("跳过无法解码的 WebDAV 文件名 [{}]: {}", raw_name, err);
+                            tracing::warn!("Skipping undecodable WebDAV filename [{}]: {}", raw_name, err);
                             continue;
                         }
                     };
@@ -281,7 +281,7 @@ impl WebdavSyncClient {
                             _ => {}
                         }
                         // 局部错误记录并继续，不中断整个清理流程
-                        tracing::error!("删除过期 WebDAV 备份 [{}] 失败: {:?}", file_name, err);
+                        tracing::error!("Failed to delete expired WebDAV backup [{}]: {:?}", file_name, err);
                         continue;
                     }
                     deleted.push(file_name);

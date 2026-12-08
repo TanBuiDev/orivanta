@@ -649,7 +649,7 @@ fn try_reload_openclaw_secrets() -> bool {
             Ok(output) => {
                 if output.status.success() {
                     logger::log_info(&format!(
-                        "OpenClaw secrets.reload 已触发（{}）",
+                        "OpenClaw secrets.reload triggered ({})",
                         reload_command.label
                     ));
                     return true;
@@ -657,7 +657,7 @@ fn try_reload_openclaw_secrets() -> bool {
                     let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
                     let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
                     logger::log_warn(&format!(
-                        "OpenClaw secrets.reload 执行失败（{}，status={}）: stderr={}, stdout={}",
+                        "OpenClaw secrets.reload failed ({}, status={}): stderr={}, stdout={}",
                         reload_command.label,
                         output.status,
                         if stderr.is_empty() {
@@ -680,7 +680,7 @@ fn try_reload_openclaw_secrets() -> bool {
             }
             Err(err) => {
                 logger::log_info(&format!(
-                    "未执行 OpenClaw secrets.reload（{}，调用失败）: {}",
+                    "Skipped OpenClaw secrets.reload ({}, invocation failed): {}",
                     reload_command.label, err
                 ));
                 continue;
@@ -689,7 +689,7 @@ fn try_reload_openclaw_secrets() -> bool {
     }
 
     logger::log_info(&format!(
-        "未执行 OpenClaw secrets.reload（未找到可执行命令）: {}",
+        "Skipped OpenClaw secrets.reload (executable not found): {}",
         if not_found_labels.is_empty() {
             "<none>".to_string()
         } else {
@@ -807,7 +807,7 @@ fn try_restart_openclaw_gateway() -> bool {
             Ok(output) => {
                 if output.status.success() {
                     logger::log_info(&format!(
-                        "OpenClaw gateway.restart 已触发（{}）",
+                        "OpenClaw gateway.restart triggered ({})",
                         restart_command.label
                     ));
                     return true;
@@ -815,7 +815,7 @@ fn try_restart_openclaw_gateway() -> bool {
                     let stderr = String::from_utf8_lossy(&output.stderr).trim().to_string();
                     let stdout = String::from_utf8_lossy(&output.stdout).trim().to_string();
                     logger::log_warn(&format!(
-                        "OpenClaw gateway.restart 执行失败（{}，status={}）: stderr={}, stdout={}",
+                        "OpenClaw gateway.restart failed ({}, status={}): stderr={}, stdout={}",
                         restart_command.label,
                         output.status,
                         if stderr.is_empty() {
@@ -838,7 +838,7 @@ fn try_restart_openclaw_gateway() -> bool {
             }
             Err(err) => {
                 logger::log_info(&format!(
-                    "未执行 OpenClaw gateway.restart（{}，调用失败）: {}",
+                    "Skipped OpenClaw gateway.restart ({}, invocation failed): {}",
                     restart_command.label, err
                 ));
                 continue;
@@ -847,7 +847,7 @@ fn try_restart_openclaw_gateway() -> bool {
     }
 
     logger::log_info(&format!(
-        "未执行 OpenClaw gateway.restart（未找到可执行命令）: {}",
+        "Skipped OpenClaw gateway.restart (executable not found): {}",
         if not_found_labels.is_empty() {
             "<none>".to_string()
         } else {
@@ -903,7 +903,7 @@ pub fn replace_openai_codex_entry_from_codex(account: &CodexAccount) -> Result<(
         }
         if let Err(err) = atomic_write(extra_path, &content) {
             logger::log_warn(&format!(
-                "同步 OpenClaw 备用 auth-profiles.json 失败 ({}): {}",
+                "Failed to sync fallback OpenClaw auth-profiles.json ({}): {}",
                 extra_path.display(),
                 err
             ));
@@ -913,7 +913,7 @@ pub fn replace_openai_codex_entry_from_codex(account: &CodexAccount) -> Result<(
     if let Some(source_path) = source_auth_path {
         if source_path != target_auth_path {
             logger::log_info(&format!(
-                "OpenClaw auth-profiles.json 已迁移: {} -> {}",
+                "OpenClaw auth-profiles.json migrated: {} -> {}",
                 source_path.display(),
                 target_auth_path.display()
             ));
@@ -921,7 +921,7 @@ pub fn replace_openai_codex_entry_from_codex(account: &CodexAccount) -> Result<(
     }
 
     logger::log_info(&format!(
-        "已更新 OpenClaw auth-profiles.json 中的 {}: {}",
+        "Updated {} in OpenClaw auth-profiles.json: {}",
         OPENCLAW_CODEX_PROFILE_ID,
         target_auth_path.display()
     ));
@@ -930,29 +930,29 @@ pub fn replace_openai_codex_entry_from_codex(account: &CodexAccount) -> Result<(
     let first_restart_ok = try_restart_openclaw_gateway();
     if !first_restart_ok {
         logger::log_warn(
-            "OpenClaw secrets.reload 后未能触发 gateway.restart；如切号后仍未即时生效，请手动执行 openclaw gateway restart",
+            "Failed to trigger gateway.restart after OpenClaw secrets.reload; if account switch does not take effect immediately, run openclaw gateway restart manually",
         );
     }
 
     match verify_openclaw_codex_sync(account, &target_auth_path) {
         Ok(()) => {
-            logger::log_info("OpenClaw/Codex 凭据一致性校验通过");
+            logger::log_info("OpenClaw/Codex credential consistency check passed");
         }
         Err(first_err) => {
             logger::log_warn(&format!(
-                "OpenClaw/Codex 凭据一致性校验首次失败，准备二次 reload + gateway restart: {}",
+                "OpenClaw/Codex credential consistency check failed on first attempt, retrying reload + gateway restart: {}",
                 first_err
             ));
             let second_reload_ok = try_reload_openclaw_secrets();
             let second_restart_ok = try_restart_openclaw_gateway();
             if !second_restart_ok {
                 logger::log_warn(
-                    "OpenClaw 二次 secrets.reload 后未能触发 gateway.restart；如切号后仍未即时生效，请手动执行 openclaw gateway restart",
+                    "Failed to trigger gateway.restart after second OpenClaw secrets.reload; if account switch does not take effect immediately, run openclaw gateway restart manually",
                 );
             }
             match verify_openclaw_codex_sync(account, &target_auth_path) {
                 Ok(()) => {
-                    logger::log_info("OpenClaw/Codex 凭据一致性校验二次重试后通过");
+                    logger::log_info("OpenClaw/Codex credential consistency check passed after retry");
                 }
                 Err(second_err) => {
                     let reload_status = if first_reload_ok || second_reload_ok {
@@ -975,22 +975,22 @@ pub fn replace_openai_codex_entry_from_codex(account: &CodexAccount) -> Result<(
     }
 
     if had_active_codex_lockout && !first_restart_ok {
-        logger::log_info("检测到 OpenClaw openai-codex:default 存在活动失败态，尝试 gateway restart 清理运行态缓存");
+        logger::log_info("Detected active failure state in OpenClaw openai-codex:default, attempting gateway restart to clear runtime cache");
         if try_restart_openclaw_gateway() {
             let _ = try_reload_openclaw_secrets();
             match verify_openclaw_codex_sync(account, &target_auth_path) {
                 Ok(()) => {
-                    logger::log_info("OpenClaw/Codex 凭据一致性校验在活动失败态修复后通过");
+                    logger::log_info("OpenClaw/Codex credential consistency check passed after clearing active failure state");
                 }
                 Err(err) => {
                     logger::log_warn(&format!(
-                        "OpenClaw/Codex 活动失败态修复后校验仍未通过: {}",
+                        "OpenClaw/Codex credential consistency check still failed after clearing active failure state: {}",
                         err
                     ));
                 }
             }
         } else {
-            logger::log_warn("未能触发 OpenClaw gateway.restart；若模型下拉仍不可选，请手动执行 openclaw gateway restart");
+            logger::log_warn("Failed to trigger OpenClaw gateway.restart; if model dropdown remains unavailable, run openclaw gateway restart manually");
         }
     }
 

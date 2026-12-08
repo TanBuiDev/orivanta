@@ -145,7 +145,7 @@ pub fn data_transfer_apply_user_config(
                     apply_app_auto_launch_enabled(&app, previous_auto_launch)
                 {
                     modules::logger::log_error(&format!(
-                        "[DataTransfer] 配置导入失败后回滚应用自启动状态失败: {}",
+                        "[DataTransfer] Failed to roll back app auto-launch state after config import failure: {}",
                         rollback_error
                     ));
                 }
@@ -155,7 +155,7 @@ pub fn data_transfer_apply_user_config(
     };
 
     if let Err(err) = modules::floating_card_window::apply_floating_card_always_on_top(&app) {
-        modules::logger::log_warn(&format!("[DataTransfer] 应用悬浮卡片置顶状态失败: {}", err));
+        modules::logger::log_warn(&format!("[DataTransfer] Failed to apply floating card always-on-top state: {}", err));
     }
 
     #[cfg(target_os = "macos")]
@@ -167,7 +167,7 @@ pub fn data_transfer_apply_user_config(
     if tray_icon_style_changed {
         if let Err(err) = modules::tray::apply_tray_icon_style(&app) {
             modules::logger::log_warn(&format!(
-                "[DataTransfer] 应用 macOS 菜单栏图标样式失败: {}",
+                "[DataTransfer] Failed to apply macOS menu bar icon style: {}",
                 err
             ));
         }
@@ -178,7 +178,7 @@ pub fn data_transfer_apply_user_config(
         websocket::broadcast_language_changed(&normalized_language, "desktop");
         modules::sync_settings::write_sync_setting("language", &normalized_language);
         if let Err(err) = modules::tray::update_tray_menu(&app) {
-            modules::logger::log_warn(&format!("[DataTransfer] 语言变更后刷新托盘失败: {}", err));
+            modules::logger::log_warn(&format!("[DataTransfer] Failed to refresh tray after language change: {}", err));
         }
     }
 

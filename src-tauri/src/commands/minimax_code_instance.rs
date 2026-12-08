@@ -55,7 +55,7 @@ fn inject_bound_account_for_instance_start_blocking(
 ) -> Result<(), String> {
     let account = &prepared.account;
     modules::logger::log_info(&format!(
-        "[MiniMax Code Instance] 实例启动检测到绑定账号，准备注入: bind_account_id={}, email={}, user_data_dir={}",
+        "[MiniMax Code Instance] Bound account detected on instance launch, preparing injection: bind_account_id={}, email={}, user_data_dir={}",
         account.id, account.email, user_data_dir
     ));
 
@@ -69,7 +69,7 @@ fn inject_bound_account_for_instance_start_blocking(
     modules::minimax_code_account::record_client_switch(&account.id, &auth_file)?;
 
     modules::logger::log_info(&format!(
-        "[MiniMax Code Instance] 账号注入完成: email={}, user_data_dir={}",
+        "[MiniMax Code Instance] Account injection completed: email={}, user_data_dir={}",
         account.email, user_data_dir
     ));
 

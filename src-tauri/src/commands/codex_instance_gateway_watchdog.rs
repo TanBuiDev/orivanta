@@ -122,7 +122,7 @@ pub fn start_mixed_model_gateway_watchdog(app: AppHandle) {
                     update(&mut c, &store);
                 }
                 Err(error) => modules::logger::log_warn(&format!(
-                    "[MixedModelRouting] 读取待恢复实例失败: {error}"
+                    "[MixedModelRouting] Failed to read instances pending recovery: {error}"
                 )),
             }
         }
@@ -196,7 +196,7 @@ async fn scheduler() {
                     .is_err()
                 {
                     modules::logger::log_warn(
-                        "[MixedModelRouting] 后台检查超时，等待原任务结束后再检查该实例",
+                        "[MixedModelRouting] Background check timed out, waiting for original task to finish before checking instance",
                     );
                     // Keep its flight reserved; never detach and schedule duplicate
                     // blocking I/O or abort a partially applied activation.
@@ -291,7 +291,7 @@ async fn check_profile(lease: Lease, target: Target, app: AppHandle) -> Result<(
     match result {
         Ok(()) => {
             modules::logger::log_info(&format!(
-                "[MixedModelRouting] 本地服务已恢复: profile={}",
+                "[MixedModelRouting] Local service recovered: profile={}",
                 profile_dir.display()
             ));
             Ok(())
@@ -299,7 +299,7 @@ async fn check_profile(lease: Lease, target: Target, app: AppHandle) -> Result<(
         Err(error) => {
             let failures = lease.failures.saturating_add(1);
             modules::logger::log_warn(&format!(
-                "[MixedModelRouting] 本地服务恢复失败: profile={} attempt={} error={}",
+                "[MixedModelRouting] Local service recovery failed: profile={} attempt={} error={}",
                 profile_dir.display(),
                 failures,
                 error
@@ -321,20 +321,31 @@ async fn check_profile(lease: Lease, target: Target, app: AppHandle) -> Result<(
                             "rollbackError": rollback_error, "fallback": "official",
                         }),
                     );
-                    let body = if rollback_failed {
-                        "本地分流服务连续恢复失败，且自动恢复官方配置未完全成功。请打开 Cockpit Tools 检查。"
+                    let locale = crate::modules::config::get_user_config().language;
+                    let title = crate::modules::i18n::translate(
+                        &locale,
+                        "notifications.codexGatewayDown.title",
+                        &[],
+                    );
+                    let err_detail = if rollback_failed {
+                        rollback_error.as_deref().unwrap_or(&error)
                     } else {
-                        "本地分流服务连续恢复失败，已回退官方配置。请重新启动 Codex 后继续使用。"
+                        &error
                     };
+                    let body = crate::modules::i18n::translate(
+                        &locale,
+                        "notifications.codexGatewayDown.body",
+                        &[("error", err_detail)],
+                    );
                     if let Err(error) = app
                         .notification()
                         .builder()
-                        .title("Codex 本地分流服务不可用")
-                        .body(body)
+                        .title(&title)
+                        .body(&body)
                         .show()
                     {
                         modules::logger::log_warn(&format!(
-                            "[MixedModelRouting] 系统通知发送失败: {error}"
+                            "[MixedModelRouting] Failed to send system notification: {error}"
                         ));
                     }
                 }

@@ -1,7 +1,6 @@
 use crate::models::grok::{GrokAccountView, GrokOAuthStartResponse};
 use crate::modules::{config, grok_account, grok_oauth, logger, opencode_auth, process};
 use serde::Serialize;
-use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use tauri::AppHandle;
@@ -456,7 +455,7 @@ pub fn export_grok_accounts(account_ids: Vec<String>) -> Result<String, String> 
 
 #[tauri::command]
 pub async fn grok_oauth_login_start() -> Result<GrokOAuthStartResponse, String> {
-    logger::log_info("[Grok OAuth] device flow 开始");
+    logger::log_info("[Grok OAuth] Device flow started");
     grok_oauth::start_login().await
 }
 
@@ -479,7 +478,7 @@ pub async fn grok_oauth_login_complete(
     // 每账号独立 home：登录/重授权后刷新该账号 profile，不写官方默认 ~/.grok。
     if let Err(error) = grok_account::prepare_account_home(&account.id) {
         logger::log_warn(&format!(
-            "[Grok OAuth] 准备独立 GROK_HOME 失败: account_id={}, error={}",
+            "[Grok OAuth] Failed to prepare isolated GROK_HOME: account_id={}, error={}",
             account.id, error
         ));
     }
@@ -487,7 +486,7 @@ pub async fn grok_oauth_login_complete(
         Ok(view) => view,
         Err(error) => {
             logger::log_warn(&format!(
-                "[Grok OAuth] 登录成功但首次刷新失败: account_id={}, error={}",
+                "[Grok OAuth] Login succeeded but initial refresh failed: account_id={}, error={}",
                 account.id, error
             ));
             GrokAccountView::from(&account)
@@ -509,7 +508,7 @@ pub async fn refresh_grok_account(
 ) -> Result<GrokAccountView, String> {
     let account = grok_account::refresh_account(&account_id).await?;
     if let Err(error) = grok_account::run_quota_alert_if_needed() {
-        logger::log_warn(&format!("[Grok Account] 配额预警检查失败: {}", error));
+        logger::log_warn(&format!("[Grok Account] Quota alert check failed: {}", error));
     }
     let _ = crate::modules::tray::update_tray_menu(&app);
     Ok(account)
@@ -530,7 +529,7 @@ pub async fn refresh_all_grok_accounts(app: AppHandle) -> Result<i32, String> {
     let results = grok_account::refresh_all_accounts().await?;
     let success = results.iter().filter(|(_, result)| result.is_ok()).count() as i32;
     if let Err(error) = grok_account::run_quota_alert_if_needed() {
-        logger::log_warn(&format!("[Grok Account] 配额预警检查失败: {}", error));
+        logger::log_warn(&format!("[Grok Account] Quota alert check failed: {}", error));
     }
     let _ = crate::modules::tray::update_tray_menu(&app);
     Ok(success)
@@ -545,37 +544,37 @@ fn apply_grok_switch_opencode_projection(account_id: &str, user_config: &config:
                     opencode_updated = true;
                 }
                 Err(e) => {
-                    logger::log_warn(&format!("OpenCode auth.json 更新跳过: {}", e));
+                    logger::log_warn(&format!("OpenCode auth.json update skipped: {}", e));
                 }
             },
             None => {
                 logger::log_warn(&format!(
-                    "OpenCode auth.json 更新跳过: Grok 账号不存在: {}",
+                    "OpenCode auth.json update skipped: Grok account does not exist: {}",
                     account_id
                 ));
             }
         }
     } else {
-        logger::log_info("已关闭切换 Grok 时覆盖 OpenCode 登录信息");
+        logger::log_info("Overwrite OpenCode login info on Grok switch is disabled");
     }
 
     if user_config.grok_opencode_sync_on_switch {
         if user_config.grok_opencode_auth_overwrite_on_switch && opencode_updated {
             if process::is_opencode_running() {
                 if let Err(e) = process::close_opencode(20) {
-                    logger::log_warn(&format!("OpenCode 关闭失败: {}", e));
+                    logger::log_warn(&format!("Failed to close OpenCode: {}", e));
                 }
             } else {
-                logger::log_info("OpenCode 未在运行，准备启动");
+                logger::log_info("OpenCode is not running, preparing to launch");
             }
             opencode_auth::launch_after_account_sync(&user_config.opencode_app_path);
         } else if !user_config.grok_opencode_auth_overwrite_on_switch {
-            logger::log_info("OpenCode 登录覆盖已关闭，跳过自动重启");
+            logger::log_info("OpenCode login overwrite is disabled, skipping auto-restart");
         } else {
-            logger::log_info("OpenCode 未更新 auth.json，跳过启动/重启");
+            logger::log_info("OpenCode auth.json was not updated, skipping launch/restart");
         }
     } else {
-        logger::log_info("已关闭 OpenCode 自动重启");
+        logger::log_info("OpenCode auto-restart is disabled");
     }
 }
 

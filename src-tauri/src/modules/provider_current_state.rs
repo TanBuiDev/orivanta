@@ -430,7 +430,7 @@ where
         Ok(id) => id?,
         Err(error) => {
             super::logger::log_warn(&format!(
-                "[CurrentAccounts] 读取平台 {key} 的当前账号失败: {error}"
+                "[CurrentAccounts] Failed to read current account for platform {key}: {error}"
             ));
             return None;
         }
@@ -439,7 +439,7 @@ where
         Some(current_id)
     } else {
         if let Err(error) = store.write(key, None, Some(&current_id)) {
-            super::logger::log_warn(&format!("[CurrentAccounts] 清理无效账号引用失败: {error}"));
+            super::logger::log_warn(&format!("[CurrentAccounts] Failed to clean up invalid account references: {error}"));
         }
         None
     }

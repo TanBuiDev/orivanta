@@ -1812,11 +1812,9 @@ export function CodebuddySuiteAccountsSharedView<
                           }
                           title={t(
                             tokenInputVisible ? "common.hide" : "common.show",
-                            tokenInputVisible ? "隐藏" : "显示",
                           )}
                           aria-label={t(
                             tokenInputVisible ? "common.hide" : "common.show",
-                            tokenInputVisible ? "隐藏" : "显示",
                           )}
                         >
                           {tokenInputVisible ? (

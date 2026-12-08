@@ -138,7 +138,7 @@ fn inject_token_to_path_with_metadata(
     email: Option<&str>,
     project_id: Option<&str>,
 ) -> Result<String, String> {
-    crate::modules::logger::log_info(&format!("注入 Token 到数据库: {:?}", db_path));
+    crate::modules::logger::log_info(&format!("Injecting token into database: {:?}", db_path));
 
     let conn = Connection::open(db_path).map_err(|e| format!("打开数据库失败: {}", e))?;
     inject_unified_oauth_token(
@@ -169,7 +169,7 @@ fn inject_token_to_path_with_metadata(
     )
     .map_err(|e| format!("写入 Onboarding 标记失败: {}", e))?;
 
-    crate::modules::logger::log_info("Token 注入成功");
+    crate::modules::logger::log_info("Token injected successfully");
     Ok(format!("Token 注入成功！\n数据库: {:?}", db_path))
 }
 
@@ -252,12 +252,12 @@ fn inject_user_status(conn: &Connection, email: &str) -> Result<(), String> {
             .is_none_or(|previous| previous.eq_ignore_ascii_case(email))
         {
             crate::modules::logger::log_info(
-                "antigravityUnifiedStateSync.userStatus 保留现有缓存，由 Language Server 动态同步",
+                "antigravityUnifiedStateSync.userStatus keeping existing cache, dynamically synced by Language Server",
             );
             return Ok(());
         }
         crate::modules::logger::log_info(
-            "antigravityUnifiedStateSync.userStatus 属于上一个账号，按新账号重建",
+            "antigravityUnifiedStateSync.userStatus belongs to previous account, rebuilding for new account",
         );
     }
 
@@ -307,7 +307,7 @@ pub fn write_service_machine_id(service_machine_id: &str) -> Result<(), String> 
     )
     .map_err(|e| format!("写入 serviceMachineId 失败: {}", e))?;
 
-    crate::modules::logger::log_info(&format!("serviceMachineId 已写入: {}", service_machine_id));
+    crate::modules::logger::log_info(&format!("serviceMachineId written: {}", service_machine_id));
     Ok(())
 }
 

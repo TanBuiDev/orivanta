@@ -390,10 +390,10 @@ fn header_value(headers: &reqwest::header::HeaderMap, name: reqwest::header::Hea
 
 fn log_subscription_tier_result(email: &str, subscription_tier: Option<&String>, reason: &str) {
     if let Some(tier) = subscription_tier {
-        crate::modules::logger::log_info(&format!("📊 [{}] 订阅识别成功: {}", email, tier));
+        crate::modules::logger::log_info(&format!("📊 [{}] Subscription detected: {}", email, tier));
     } else {
         crate::modules::logger::log_warn(&format!(
-            "⚠️ [{}] 订阅识别失败: UNKNOWN ({})",
+            "⚠️ [{}] Subscription detection failed: UNKNOWN ({})",
             email, reason
         ));
     }
@@ -670,10 +670,32 @@ struct AllowedTier {
 #[derive(Debug, Deserialize)]
 struct Tier {
     id: Option<String>,
+    #[serde(default)]
+    name: Option<String>,
+    #[serde(default)]
+    description: Option<String>,
+    #[serde(rename = "clientExperienceTag", default)]
+    client_experience_tag: Option<String>,
     #[serde(rename = "usesGcpTos")]
     uses_gcp_tos: Option<bool>,
     #[serde(rename = "availableCredits", default)]
     available_credits: Option<Vec<AvailableCreditRaw>>,
+}
+
+impl Tier {
+    fn resolved_identifier(&self) -> Option<String> {
+        [
+            self.id.as_deref(),
+            self.client_experience_tag.as_deref(),
+            self.name.as_deref(),
+            self.description.as_deref(),
+        ]
+        .into_iter()
+        .flatten()
+        .map(str::trim)
+        .find(|value| !value.is_empty())
+        .map(str::to_string)
+    }
 }
 
 #[derive(Debug, Deserialize)]
@@ -962,9 +984,9 @@ pub async fn fetch_project_metadata_with_context(
                             match serde_json::from_str::<LoadProjectResponse>(&text) {
                                 Ok(data) => {
                                     let paid_tier_id =
-                                        data.paid_tier.as_ref().and_then(|tier| tier.id.clone());
+                                        data.paid_tier.as_ref().and_then(Tier::resolved_identifier);
                                     let current_tier_id =
-                                        data.current_tier.as_ref().and_then(|tier| tier.id.clone());
+                                        data.current_tier.as_ref().and_then(Tier::resolved_identifier);
                                     subscription_tier =
                                         paid_tier_id.clone().or(current_tier_id.clone());
 
@@ -979,7 +1001,7 @@ pub async fn fetch_project_metadata_with_context(
                                         credits = extract_credits_from_tier(paid_tier);
                                         if !credits.is_empty() {
                                             crate::modules::logger::log_info(&format!(
-                                                "💰 [{}] 积分数据: {} 条 ({})",
+                                                "💰 [{}] Credits data: {} entries ({})",
                                                 email,
                                                 credits.len(),
                                                 credits
@@ -1077,7 +1099,7 @@ pub async fn fetch_project_metadata_with_context(
                                             }
                                             Err(err) => {
                                                 crate::modules::logger::log_warn(&format!(
-                                                    "⚠️ [{}] onboardUser 失败: {}",
+                                                    "⚠️ [{}] onboardUser failed: {}",
                                                     email, err
                                                 ));
                                             }
@@ -1101,11 +1123,11 @@ pub async fn fetch_project_metadata_with_context(
                                     header_value(&headers, reqwest::header::CONTENT_LENGTH)
                                 );
                                     crate::modules::logger::log_error(&format!(
-                                        "❌ [{}] loadCodeAssist 解析失败: {}, {}",
+                                        "❌ [{}] Failed to parse loadCodeAssist: {}, {}",
                                         email, err, header_info
                                     ));
                                     crate::modules::logger::log_error(&format!(
-                                        "❌ [{}] loadCodeAssist 原始响应长度: {}",
+                                        "❌ [{}] loadCodeAssist raw response length: {}",
                                         email,
                                         text.len()
                                     ));
@@ -1122,7 +1144,7 @@ pub async fn fetch_project_metadata_with_context(
                                 header_value(&headers, reqwest::header::CONTENT_LENGTH)
                             );
                             crate::modules::logger::log_error(&format!(
-                                "❌ [{}] loadCodeAssist 请求失败: {}, {}",
+                                "❌ [{}] loadCodeAssist request failed: {}, {}",
                                 email, err, header_info
                             ));
                         }
@@ -1197,7 +1219,7 @@ pub async fn fetch_project_metadata_with_context(
     }
 
     if let Some(err) = last_error {
-        crate::modules::logger::log_error(&format!("❌ [{}] loadCodeAssist 失败: {}", email, err));
+        crate::modules::logger::log_error(&format!("❌ [{}] loadCodeAssist failed: {}", email, err));
         log_subscription_tier_result(email, subscription_tier.as_ref(), &err);
     } else {
         log_subscription_tier_result(email, subscription_tier.as_ref(), "未知错误");
@@ -1220,29 +1242,10 @@ fn build_quota_data_from_response(
     project_id: Option<String>,
 ) -> QuotaData {
     let mut quota_data = QuotaData::new();
-    quota_data.quota_summary_stale = !quota_summary
+    quota_data.quota_summary_groups = quota_summary
         .as_ref()
-        .and_then(|summary| summary.get("groups"))
-        .and_then(Value::as_array)
-        .is_some_and(|groups| {
-            groups.iter().all(|group| {
-                group
-                    .get("buckets")
-                    .and_then(Value::as_array)
-                    .is_some_and(|buckets| {
-                        buckets.iter().all(|bucket| {
-                            bucket
-                                .get("bucketId")
-                                .and_then(Value::as_str)
-                                .is_some_and(|id| !id.is_empty())
-                                && bucket
-                                    .get("remainingFraction")
-                                    .and_then(Value::as_f64)
-                                    .is_some()
-                        })
-                    })
-            })
-        });
+        .and_then(crate::models::quota::QuotaSummaryGroup::parse);
+    quota_data.quota_summary_stale = quota_data.quota_summary_groups.is_none();
     if !quota_data.quota_summary_stale {
         quota_data.quota_summary_updated_at = Some(quota_data.last_updated);
     }
@@ -1308,11 +1311,181 @@ fn build_quota_data_from_response(
     quota_data
 }
 
+#[derive(Debug, Clone, serde::Deserialize)]
+pub(crate) struct AntigravityQuotaWindowSpec {
+    pub id: String,
+    pub model: String,
+    pub weekly: bool,
+    pub aliases: Vec<String>,
+}
+
+#[derive(Debug, Clone)]
+pub(crate) struct ResolvedAntigravityWindow {
+    pub canonical_id: String,
+    pub raw_id: String,
+    pub label: String,
+    pub percentage: i32,
+    pub reset_time: String,
+    pub sort_rank: usize,
+    pub aliases: Vec<String>,
+}
+
+pub(crate) fn antigravity_quota_windows() -> &'static [AntigravityQuotaWindowSpec] {
+    static WINDOWS: std::sync::OnceLock<Vec<AntigravityQuotaWindowSpec>> =
+        std::sync::OnceLock::new();
+    WINDOWS.get_or_init(|| {
+        serde_json::from_str(include_str!("../../../src/utils/antigravityQuotaWindows.json"))
+            .expect("valid Antigravity quota windows")
+    })
+}
+
+pub(crate) fn translate_quota_label_or(lang: &str, key: &str, fallback: &str) -> String {
+    let translated = crate::modules::i18n::translate(lang, key, &[]);
+    if translated != key {
+        translated
+    } else {
+        fallback.to_string()
+    }
+}
+
+pub(crate) fn format_antigravity_window_label(lang: &str, title: &str, period: &str) -> String {
+    let period = period.trim();
+    if period.is_empty() {
+        return title.to_string();
+    }
+    let localized = if period.eq_ignore_ascii_case("weekly") {
+        translate_quota_label_or(lang, "common.quota.weeklyWindow", "Weekly")
+    } else {
+        period.to_string()
+    };
+    format!("{title} ({localized})")
+}
+
+impl AntigravityQuotaWindowSpec {
+    pub(crate) fn find<'a>(&self, quota: &'a QuotaData) -> Option<&'a crate::models::quota::ModelQuota> {
+        self.aliases.iter().find_map(|alias| {
+            quota
+                .models
+                .iter()
+                .find(|model| model.name.eq_ignore_ascii_case(alias))
+        })
+    }
+
+    pub(crate) fn matches_metric(&self, metric: &str) -> bool {
+        self.id.eq_ignore_ascii_case(metric)
+            || self
+                .aliases
+                .iter()
+                .any(|alias| alias.eq_ignore_ascii_case(metric))
+    }
+
+    pub(crate) fn label(&self, lang: &str) -> String {
+        format_antigravity_window_label(lang, &self.model, if self.weekly { "weekly" } else { "5h" })
+    }
+}
+
+fn find_known_antigravity_window(
+    canonical_id: &str,
+    raw_id: &str,
+) -> Option<(usize, &'static AntigravityQuotaWindowSpec)> {
+    antigravity_quota_windows()
+        .iter()
+        .enumerate()
+        .find(|(_, window)| {
+            window.id.eq_ignore_ascii_case(canonical_id)
+                || window
+                    .aliases
+                    .iter()
+                    .any(|alias| alias.eq_ignore_ascii_case(raw_id))
+        })
+}
+
+pub(crate) fn resolve_antigravity_summary_windows(
+    lang: &str,
+    quota: &QuotaData,
+) -> Vec<ResolvedAntigravityWindow> {
+    let windows = antigravity_quota_windows();
+    if let Some(groups) = quota.quota_summary_groups.as_ref() {
+        let mut resolved = Vec::new();
+        let mut seen_ids = std::collections::HashSet::new();
+        for group in crate::models::quota::QuotaSummaryGroup::without_retired_argon(groups.clone())
+        {
+            for window in group.windows {
+                let canonical = window.canonical_id();
+                let known = find_known_antigravity_window(&canonical, &window.id);
+                let dedup_id = known
+                    .map(|(_, entry)| entry.id.clone())
+                    .unwrap_or_else(|| canonical.clone());
+                if !seen_ids.insert(dedup_id.to_ascii_lowercase()) {
+                    continue;
+                }
+                let (label, sort_rank, aliases) = if let Some((rank, entry)) = known {
+                    (entry.label(lang), rank, entry.aliases.clone())
+                } else {
+                    (
+                        format_antigravity_window_label(lang, &group.name, &window.period),
+                        usize::MAX,
+                        vec![window.id.clone()],
+                    )
+                };
+                let reset_time = if !window.reset_time.is_empty() {
+                    window.reset_time
+                } else {
+                    quota
+                        .models
+                        .iter()
+                        .find(|model| model.name.eq_ignore_ascii_case(&window.id))
+                        .map(|model| model.reset_time.clone())
+                        .unwrap_or_default()
+                };
+                resolved.push(ResolvedAntigravityWindow {
+                    canonical_id: dedup_id,
+                    raw_id: window.id,
+                    label,
+                    percentage: window.percentage.clamp(0, 100),
+                    reset_time,
+                    sort_rank,
+                    aliases,
+                });
+            }
+        }
+        resolved.sort_by_key(|item| item.sort_rank);
+        return resolved;
+    }
+
+    windows
+        .iter()
+        .enumerate()
+        .filter_map(|(rank, window)| {
+            let model = window.find(quota)?;
+            Some(ResolvedAntigravityWindow {
+                canonical_id: window.id.clone(),
+                raw_id: model.name.clone(),
+                label: window.label(lang),
+                percentage: model.percentage.clamp(0, 100),
+                reset_time: model.reset_time.clone(),
+                sort_rank: rank,
+                aliases: window.aliases.clone(),
+            })
+        })
+        .collect()
+}
+
+impl ResolvedAntigravityWindow {
+    pub(crate) fn matches_metric(&self, metric: &str) -> bool {
+        self.canonical_id.eq_ignore_ascii_case(metric)
+            || self.raw_id.eq_ignore_ascii_case(metric)
+            || self
+                .aliases
+                .iter()
+                .any(|alias| alias.eq_ignore_ascii_case(metric))
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub(super) enum SummaryBucketFamily {
     Claude,
     Gemini,
-    Argon,
     Carbon,
 }
 
@@ -1321,10 +1494,6 @@ pub(super) fn summary_bucket_family(name: &str) -> Option<SummaryBucketFamily> {
     match name {
         "3p-5h" | "claude:5h" | "3p-weekly" | "claude:weekly" => Some(Claude),
         "gemini-5h" | "gemini:5h" | "gemini-weekly" | "gemini:weekly" => Some(Gemini),
-        "argon:weekly" | "argon:5h" => Some(Argon),
-        "carbon:weekly" | "gemini-carbon-wtu-weekly" => Some(Carbon),
-        name if name.starts_with("gemini-argon-")
-            && (name.ends_with("-weekly") || name.ends_with("-5h")) => Some(Argon),
         "carbon:weekly" | "gemini-carbon-wtu-weekly" => Some(Carbon),
         _ => None,
     }
@@ -1345,10 +1514,25 @@ pub(crate) fn preserve_failed_quota_summary(quota: &mut QuotaData, previous: Opt
     {
         return;
     }
+    let previous_groups = previous
+        .quota_summary_groups
+        .clone()
+        .map(crate::models::quota::QuotaSummaryGroup::without_retired_argon)
+        .filter(|groups| !groups.is_empty());
+    let summary_window_ids: std::collections::HashSet<String> = previous_groups
+        .iter()
+        .flatten()
+        .flat_map(|group| group.windows.iter().map(|window| window.id.clone()))
+        .collect();
+    let is_summary_window = |name: &str| {
+        !crate::models::quota::QuotaSummaryWindow::is_retired_argon(name)
+            && (summary_bucket_family(name).is_some() || summary_window_ids.contains(name))
+    };
+
     for model in previous
         .models
         .iter()
-        .filter(|model| summary_bucket_family(&model.name).is_some())
+        .filter(|model| is_summary_window(&model.name))
     {
         if !quota
             .models
@@ -1358,10 +1542,14 @@ pub(crate) fn preserve_failed_quota_summary(quota: &mut QuotaData, previous: Opt
             quota.models.push(model.clone());
         }
     }
+    if quota.quota_summary_groups.is_none() {
+        quota.quota_summary_groups = previous_groups;
+    }
     if quota
-        .models
-        .iter()
-        .any(|model| summary_bucket_family(&model.name).is_some())
+        .quota_summary_groups
+        .as_ref()
+        .is_some_and(|groups| !groups.is_empty())
+        || quota.models.iter().any(|model| is_summary_window(&model.name))
     {
         quota.quota_summary_updated_at = previous
             .quota_summary_updated_at
@@ -1507,7 +1695,7 @@ async fn fetch_quota_with_project_metadata(
                         return Ok(QuotaFetchResult { quota, error: Some(error) });
                     }
                     crate::modules::logger::log_warn(
-                        "[Quota] fetchAvailableModels 返回 403，继续检查配额摘要",
+                        "[Quota] fetchAvailableModels returned 403, continuing to check quota summary",
                     );
                     models_error = Some(error);
                     json!({"models": {}})
@@ -1530,7 +1718,7 @@ async fn fetch_quota_with_project_metadata(
                 let mut quota_summary_error: Option<QuotaFetchError> = None;
                 let summary_url = format!("{}/v1internal:retrieveUserQuotaSummary", base_url);
                 crate::modules::logger::log_info(&format!(
-                    "[Quota] 发送 retrieveUserQuotaSummary, url: {}",
+                    "[Quota] Sending retrieveUserQuotaSummary, url: {}",
                     summary_url
                 ));
                 match client
@@ -1545,13 +1733,13 @@ async fn fetch_quota_with_project_metadata(
                     Ok(res) => {
                         let status = res.status();
                         crate::modules::logger::log_info(&format!(
-                            "[Quota] retrieveUserQuotaSummary 返回状态码: {}",
+                            "[Quota] retrieveUserQuotaSummary status code: {}",
                             status
                         ));
                         if status.is_success() {
                             if let Ok(summary_body) = res.text().await {
                                 crate::modules::logger::log_info(&format!(
-                                    "[Quota] retrieveUserQuotaSummary 响应长度: {}",
+                                    "[Quota] retrieveUserQuotaSummary response length: {}",
                                     summary_body.len()
                                 ));
                                 if let Ok(val) =
@@ -1562,23 +1750,23 @@ async fn fetch_quota_with_project_metadata(
                                     if let Some(obj) = payload_value.as_object_mut() {
                                         obj.insert("quota_summary".to_string(), val);
                                         crate::modules::logger::log_info(
-                                            "[Quota] 成功将 quota_summary 合并到 payload_value",
+                                            "[Quota] Successfully merged quota_summary into payload_value",
                                         );
                                     }
                                 } else {
                                     crate::modules::logger::log_error(
-                                        "[Quota] retrieveUserQuotaSummary JSON 解析失败",
+                                        "[Quota] Failed to parse retrieveUserQuotaSummary JSON",
                                     );
                                 }
                             } else {
                                 crate::modules::logger::log_error(
-                                    "[Quota] retrieveUserQuotaSummary 读取 body 失败",
+                                    "[Quota] Failed to read retrieveUserQuotaSummary response body",
                                 );
                             }
                         } else {
                             let err_text = res.text().await.unwrap_or_default();
                             crate::modules::logger::log_warn(&format!(
-                                "[Quota] retrieveUserQuotaSummary 请求未成功: {}, body: {}",
+                                "[Quota] retrieveUserQuotaSummary request failed: {}, body: {}",
                                 status, err_text
                             ));
                             let parsed = parse_google_api_error_with_email(
@@ -1603,7 +1791,7 @@ async fn fetch_quota_with_project_metadata(
                     }
                     Err(e) => {
                         crate::modules::logger::log_warn(&format!(
-                            "[Quota] retrieveUserQuotaSummary 发送失败: {}",
+                            "[Quota] Failed to send retrieveUserQuotaSummary: {}",
                             e
                         ));
                     }
@@ -1635,6 +1823,7 @@ async fn fetch_quota_with_project_metadata(
                     if quota_data.models.is_empty() {
                         quota_data.quota_summary_stale = true;
                         quota_data.quota_summary_updated_at = None;
+                        quota_data.quota_summary_groups = None;
                     }
                 }
                 return Ok(QuotaFetchResult {

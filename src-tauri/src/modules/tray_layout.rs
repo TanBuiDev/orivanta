@@ -488,18 +488,18 @@ pub fn load_tray_layout() -> TrayLayoutConfig {
         Err(error) => {
             match crate::modules::atomic_write::quarantine_file(&path, "invalid-json") {
                 Ok(Some(backup_path)) => crate::modules::logger::log_warn(&format!(
-                    "托盘布局配置解析失败，已隔离并使用默认布局: path={}, backup={}, error={}",
+                    "Tray layout config parse failed, quarantined and using default layout: path={}, backup={}, error={}",
                     path.display(),
                     backup_path.display(),
                     error
                 )),
                 Ok(None) => crate::modules::logger::log_warn(&format!(
-                    "托盘布局配置解析失败，文件已不存在，使用默认布局: path={}, error={}",
+                    "Tray layout config parse failed, file no longer exists, using default layout: path={}, error={}",
                     path.display(),
                     error
                 )),
                 Err(backup_error) => crate::modules::logger::log_warn(&format!(
-                    "托盘布局配置解析失败，隔离失败，使用默认布局: path={}, parse_error={}, backup_error={}",
+                    "Tray layout config parse failed, quarantine failed, using default layout: path={}, parse_error={}, backup_error={}",
                     path.display(),
                     error,
                     backup_error

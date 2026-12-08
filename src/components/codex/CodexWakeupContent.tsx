@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react';
 import { createPortal } from 'react-dom';
+import { ActionToast } from '../ActionToast';
 import { useDurableUiSetting } from '../../hooks/useDurableUiSetting';
 import { previewDurableUiSetting } from '../../utils/durableUiSettings';
 import { useTranslation } from 'react-i18next';
@@ -2645,14 +2646,10 @@ export function CodexWakeupContent({
     <div
       className={`wakeup-page codex-wakeup-content${modalOnly ? ' codex-wakeup-modal-only' : ''}`}
     >
-      {notice && (
-        <div className={`action-message ${notice.tone}`}>
-          <span className="action-message-text">{notice.text}</span>
-          <button className="action-message-close" onClick={() => setNotice(null)} aria-label={t('common.close')}>
-            <X size={14} />
-          </button>
-        </div>
-      )}
+      <ActionToast
+        message={notice}
+        onClose={() => setNotice(null)}
+      />
 
       <div className="toolbar wakeup-toolbar">
         <div className="toolbar-left">

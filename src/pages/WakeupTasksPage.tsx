@@ -6,6 +6,7 @@ import { openUrl } from '@tauri-apps/plugin-opener';
 import { Plus, Pencil, Trash2, Power, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { SingleSelectDropdown } from '../components/SingleSelectDropdown';
+import { ActionToast } from '../components/ActionToast';
 import { getAntigravityTierBadge } from '../utils/account';
 import { useAccountStore } from '../stores/useAccountStore';
 import { Page } from '../types/navigation';
@@ -2228,14 +2229,10 @@ export function WakeupTasksPage({ onNavigate }: WakeupPageProps) {
         </div>
       </div>
 
-      {notice && (
-        <div className={`action-message${notice.tone ? ` ${notice.tone}` : ''}`}>
-          <span className="action-message-text">{notice.text}</span>
-          <button className="action-message-close" onClick={() => setNotice(null)} aria-label={t('common.close')}>
-            <X size={14} />
-          </button>
-        </div>
-      )}
+      <ActionToast
+        message={notice}
+        onClose={() => setNotice(null)}
+      />
 
       {rulesLoading && tasks.length === 0 ? (
         <p className="wakeup-hint" role="status">{t('common.loading')}</p>
@@ -2627,42 +2624,31 @@ export function WakeupTasksPage({ onNavigate }: WakeupPageProps) {
               </button>
             </div>
             <div className="modal-body">
-              {renderWakeupTransport(formTransportMode, (mode) => {
-                clearFormError();
-                setFormTransportMode(mode);
-              }, savingTask)}
-              <div className="wakeup-form-group">
-                <label>{t('wakeup.form.taskName')}</label>
-                <input
-                  className="wakeup-input"
-                  value={formName}
-                  onChange={(event) => setFormName(event.target.value)}
-                />
-              </div>
-
-              <div className="wakeup-form-group">
-                <label>{t('wakeup.form.taskStatus')}</label>
-                <div className="wakeup-toggle-group">
-                  <button
-                    className={`btn btn-secondary ${formEnabled ? 'is-active' : ''}`}
-                    onClick={() => setFormEnabled(true)}
-                  >
-                    {t('common.enable')}
-                  </button>
-                  <button
-                    className={`btn btn-secondary ${!formEnabled ? 'is-active' : ''}`}
-                    onClick={() => setFormEnabled(false)}
-                  >
-                    {t('common.disable')}
-                  </button>
+              <div className="wakeup-form-head-row">
+                <div className="wakeup-form-group wakeup-form-name-group">
+                  <label>{t('wakeup.form.taskName')}</label>
+                  <input
+                    className="wakeup-input"
+                    value={formName}
+                    onChange={(event) => setFormName(event.target.value)}
+                  />
+                </div>
+                <div className="wakeup-form-group wakeup-form-status-group">
+                  <label htmlFor="wakeup-task-enabled-switch">{t('wakeup.form.taskStatus')}</label>
+                  <label className="wakeup-switch">
+                    <input
+                      id="wakeup-task-enabled-switch"
+                      type="checkbox"
+                      checked={formEnabled}
+                      onChange={(event) => setFormEnabled(event.target.checked)}
+                    />
+                    <span className="wakeup-slider" />
+                  </label>
                 </div>
               </div>
 
               <div className="wakeup-form-group">
                 <label>{t('wakeup.form.triggerMode')}</label>
-                <p className="wakeup-hint">
-                  {t('wakeup.form.triggerModeHint')}
-                </p>
                 <div className="wakeup-segmented">
                   <button
                     type="button"
@@ -2693,163 +2679,6 @@ export function WakeupTasksPage({ onNavigate }: WakeupPageProps) {
                     {t('wakeup.triggerSource.startup')}
                   </button>
                 </div>
-              </div>
-
-              <div className="wakeup-form-group">
-                <label>{t('wakeup.form.modelSelect')}</label>
-                <p className="wakeup-hint">{t('wakeup.form.modelHint')}</p>
-                <div className="wakeup-chip-list">
-                  {modelsLoading && <span className="wakeup-hint">{t('common.loading')}</span>}
-                  {!modelsLoading && filteredModels.length === 0 && (
-                    <span className="wakeup-hint">{t('wakeup.form.modelsEmpty')}</span>
-                  )}
-                  {!modelsLoading &&
-                    filteredModels.map((model) => (
-                      <button
-                        key={model.id}
-                        type="button"
-                        className={`wakeup-chip ${formSelectedModels.includes(model.id) ? 'selected' : ''}`}
-                        onClick={() =>
-                          setFormSelectedModels((prev) => toggleListValue(prev, model.id, { allowEmpty: true }))
-                        }
-                      >
-                        {model.displayName}
-                      </button>
-                    ))}
-                </div>
-              </div>
-              <div className="wakeup-form-group">
-                <label>{t('wakeup.form.accountSelect')}</label>
-                <p className="wakeup-hint">{t('wakeup.form.accountHint')}</p>
-                <div className="wakeup-account-selector">
-                  <div className="verification-account-select-all wakeup-account-select-toolbar">
-                    <label className="verification-checkbox-row verification-checkbox-row-head">
-                      <input
-                        ref={formAccountSelectAllRef}
-                        type="checkbox"
-                        className="verification-checkbox-input"
-                        checked={allVisibleFormAccountsSelected}
-                        disabled={filteredFormAccountEmails.length === 0}
-                        onChange={toggleAllFormAccountsSelection}
-                      />
-                      <span className="verification-checkbox-ui" aria-hidden="true" />
-                      <span className="verification-checkbox-label">{t('wakeup.verification.actions.selectAllAccounts')}</span>
-                    </label>
-                    <div className="verification-account-search-wrap wakeup-account-search-wrap">
-                      <input
-                        type="text"
-                        className="verification-account-search"
-                        placeholder={t('accounts.search')}
-                        value={formAccountSearchQuery}
-                        onChange={(event) => setFormAccountSearchQuery(event.target.value)}
-                      />
-                    </div>
-                    <div className="verification-account-filters wakeup-account-filter-row">
-                      <MultiSelectFilterDropdown
-                        options={typeFilterOptions}
-                        selectedValues={formTypeFilter}
-                        allLabel={t('wakeup.verification.filters.typeShort')}
-                        filterLabel={t('wakeup.verification.filters.typeShort')}
-                        clearLabel={t('accounts.clearFilter')}
-                        emptyLabel={t('common.none')}
-                        ariaLabel={t('wakeup.verification.filters.typeShort')}
-                        onToggleValue={toggleFormTypeFilterValue}
-                        onClear={clearFormTypeFilter}
-                      />
-                      <MultiSelectFilterDropdown
-                        options={availableFilterTagOptions}
-                        selectedValues={formTagFilter}
-                        allLabel={t('wakeup.verification.filters.tagsShort')}
-                        filterLabel={t('wakeup.verification.filters.tagsShort')}
-                        clearLabel={t('accounts.clearFilter')}
-                        emptyLabel={t('accounts.noAvailableTags')}
-                        ariaLabel={t('wakeup.verification.filters.tagsShort')}
-                        onToggleValue={toggleFormTagFilterValue}
-                        onClear={clearFormTagFilter}
-                      />
-                      <MultiSelectFilterDropdown
-                        options={groupFilterOptions}
-                        selectedValues={formGroupFilter}
-                        allLabel={t('wakeup.verification.filters.groupsShort')}
-                        filterLabel={t('wakeup.verification.filters.groupsShort')}
-                        clearLabel={t('accounts.clearFilter')}
-                        emptyLabel={t('accounts.groups.noGroups')}
-                        ariaLabel={t('wakeup.verification.filters.groupsShort')}
-                        onToggleValue={toggleFormGroupFilterValue}
-                        onClear={clearFormGroupFilter}
-                      />
-                    </div>
-                    <span className="verification-account-select-count wakeup-account-select-count">
-                      {formSelectedVisibleAccountsCount}/{filteredFormAccountEmails.length}
-                      {filteredFormAccountEmails.length !== accountEmails.length
-                        ? ` · ${formSelectedAccounts.length}/${accountEmails.length}`
-                        : ''}
-                    </span>
-                  </div>
-                  <div className="verification-account-list wakeup-account-list">
-                    {accountEmails.length === 0 ? (
-                      <span className="wakeup-hint wakeup-account-empty">{t('wakeup.form.accountsEmpty')}</span>
-                    ) : filteredFormAccounts.length === 0 ? (
-                      <span className="wakeup-hint wakeup-account-empty">{t('accounts.noMatch.title')}</span>
-                    ) : (
-                      filteredFormAccounts.map((account) => {
-                        const maskedEmail = maskAccountText(account.email);
-                        const isSelected = formSelectedAccountSet.has(account.email);
-                        const planBadge = getAntigravityTierBadge(account.quota);
-                        return (
-                          <label
-                            key={account.id}
-                            className={`verification-account-item ${isSelected ? 'selected' : ''}`}
-                          >
-                            <input
-                              type="checkbox"
-                              className="verification-checkbox-input"
-                              checked={isSelected}
-                              onChange={() =>
-                                setFormSelectedAccounts((prev) =>
-                                  toggleListValue(prev, account.email, { allowEmpty: true }),
-                                )
-                              }
-                            />
-                            <span className="verification-checkbox-ui" aria-hidden="true" />
-                            <span className="verification-account-item-email" title={maskedEmail}>
-                              {maskedEmail}
-                            </span>
-                            {planBadge && (
-                              <span className={`tier-badge ${planBadge.className}`}>
-                                {planBadge.label}
-                              </span>
-                            )}
-                          </label>
-                        );
-                      })
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              <div className="wakeup-form-group">
-                <label>{t('wakeup.form.customPrompt')}</label>
-                <input
-                  className="wakeup-input"
-                  value={formCustomPrompt}
-                  onChange={(event) => setFormCustomPrompt(event.target.value)}
-                  placeholder={t('wakeup.form.promptPlaceholder', { word: DEFAULT_PROMPT })}
-                  maxLength={100}
-                />
-                <p className="wakeup-hint">{t('wakeup.form.promptHint', { word: DEFAULT_PROMPT })}</p>
-              </div>
-
-              <div className="wakeup-form-group">
-                <label>{t('wakeup.form.maxTokens')}</label>
-                <input
-                  className="wakeup-input wakeup-input-small"
-                  type="number"
-                  min={0}
-                  value={formMaxOutputTokens}
-                  onChange={(event) => setFormMaxOutputTokens(Number(event.target.value))}
-                />
-                <p className="wakeup-hint">{t('wakeup.form.maxTokensHint')}</p>
               </div>
 
               {formTriggerMode === 'scheduled' && (
@@ -3241,38 +3070,204 @@ export function WakeupTasksPage({ onNavigate }: WakeupPageProps) {
               )}
 
               <div className="wakeup-form-group">
-                <label>{t('wakeup.form.executionMode', '执行模式')}</label>
-                <SingleSelectDropdown
-                  className="wakeup-select-dropdown"
-                  value={formExecutionMode}
-                  options={[
-                    { value: 'auto', label: t('wakeup.form.executionModeAuto', '直接执行') },
-                    { value: 'confirm', label: t('wakeup.form.executionModeConfirm', '需要确认') },
-                  ]}
-                  ariaLabel={t('wakeup.form.executionMode', '执行模式')}
-                  onChange={(value) => setFormExecutionMode(value as 'auto' | 'confirm')}
-                />
+                <label>{t('wakeup.form.modelSelect')}</label>
+                <p className="wakeup-hint">{t('wakeup.form.modelHint')}</p>
+                <div className="wakeup-chip-list">
+                  {modelsLoading && <span className="wakeup-hint">{t('common.loading')}</span>}
+                  {!modelsLoading && filteredModels.length === 0 && (
+                    <span className="wakeup-hint">{t('wakeup.form.modelsEmpty')}</span>
+                  )}
+                  {!modelsLoading &&
+                    filteredModels.map((model) => (
+                      <button
+                        key={model.id}
+                        type="button"
+                        className={`wakeup-chip ${formSelectedModels.includes(model.id) ? 'selected' : ''}`}
+                        onClick={() =>
+                          setFormSelectedModels((prev) => toggleListValue(prev, model.id, { allowEmpty: true }))
+                        }
+                      >
+                        {model.displayName}
+                      </button>
+                    ))}
+                </div>
               </div>
 
-              {formExecutionMode === 'confirm' && (
-                <div className="wakeup-form-group">
-                  <label>{t('wakeup.form.confirmTimeout', '确认超时（分钟）')}</label>
-                  <div className="wakeup-input-with-unit">
-                    <input
-                      className="wakeup-input"
-                      type="number"
-                      min={1}
-                      max={60}
-                      value={formConfirmTimeoutMinutes}
-                      onChange={(event) => {
-                        const value = Math.min(60, Math.max(1, Number(event.target.value)));
-                        setFormConfirmTimeoutMinutes(value);
-                      }}
-                    />
-                    <span>{t('settings.general.minutes')}</span>
+              <div className="wakeup-form-group">
+                <label>{t('wakeup.form.accountSelect')}</label>
+                <p className="wakeup-hint">{t('wakeup.form.accountHint')}</p>
+                <div className="wakeup-account-selector">
+                  <div className="verification-account-select-all wakeup-account-select-toolbar">
+                    <label className="verification-checkbox-row verification-checkbox-row-head">
+                      <input
+                        ref={formAccountSelectAllRef}
+                        type="checkbox"
+                        className="verification-checkbox-input"
+                        checked={allVisibleFormAccountsSelected}
+                        disabled={filteredFormAccountEmails.length === 0}
+                        onChange={toggleAllFormAccountsSelection}
+                      />
+                      <span className="verification-checkbox-ui" aria-hidden="true" />
+                      <span className="verification-checkbox-label">{t('wakeup.verification.actions.selectAllAccounts')}</span>
+                    </label>
+                    <div className="verification-account-search-wrap wakeup-account-search-wrap">
+                      <input
+                        type="text"
+                        className="verification-account-search"
+                        placeholder={t('accounts.search')}
+                        value={formAccountSearchQuery}
+                        onChange={(event) => setFormAccountSearchQuery(event.target.value)}
+                      />
+                    </div>
+                    <div className="verification-account-filters wakeup-account-filter-row">
+                      <MultiSelectFilterDropdown
+                        options={typeFilterOptions}
+                        selectedValues={formTypeFilter}
+                        allLabel={t('wakeup.verification.filters.typeShort')}
+                        filterLabel={t('wakeup.verification.filters.typeShort')}
+                        clearLabel={t('accounts.clearFilter')}
+                        emptyLabel={t('common.none')}
+                        ariaLabel={t('wakeup.verification.filters.typeShort')}
+                        onToggleValue={toggleFormTypeFilterValue}
+                        onClear={clearFormTypeFilter}
+                      />
+                      <MultiSelectFilterDropdown
+                        options={availableFilterTagOptions}
+                        selectedValues={formTagFilter}
+                        allLabel={t('wakeup.verification.filters.tagsShort')}
+                        filterLabel={t('wakeup.verification.filters.tagsShort')}
+                        clearLabel={t('accounts.clearFilter')}
+                        emptyLabel={t('accounts.noAvailableTags')}
+                        ariaLabel={t('wakeup.verification.filters.tagsShort')}
+                        onToggleValue={toggleFormTagFilterValue}
+                        onClear={clearFormTagFilter}
+                      />
+                      <MultiSelectFilterDropdown
+                        options={groupFilterOptions}
+                        selectedValues={formGroupFilter}
+                        allLabel={t('wakeup.verification.filters.groupsShort')}
+                        filterLabel={t('wakeup.verification.filters.groupsShort')}
+                        clearLabel={t('accounts.clearFilter')}
+                        emptyLabel={t('accounts.groups.noGroups')}
+                        ariaLabel={t('wakeup.verification.filters.groupsShort')}
+                        onToggleValue={toggleFormGroupFilterValue}
+                        onClear={clearFormGroupFilter}
+                      />
+                    </div>
+                    <span className="verification-account-select-count wakeup-account-select-count">
+                      {formSelectedVisibleAccountsCount}/{filteredFormAccountEmails.length}
+                      {filteredFormAccountEmails.length !== accountEmails.length
+                        ? ` · ${formSelectedAccounts.length}/${accountEmails.length}`
+                        : ''}
+                    </span>
+                  </div>
+                  <div className="verification-account-list wakeup-account-list">
+                    {accountEmails.length === 0 ? (
+                      <span className="wakeup-hint wakeup-account-empty">{t('wakeup.form.accountsEmpty')}</span>
+                    ) : filteredFormAccounts.length === 0 ? (
+                      <span className="wakeup-hint wakeup-account-empty">{t('accounts.noMatch.title')}</span>
+                    ) : (
+                      filteredFormAccounts.map((account) => {
+                        const maskedEmail = maskAccountText(account.email);
+                        const isSelected = formSelectedAccountSet.has(account.email);
+                        const planBadge = getAntigravityTierBadge(account.quota);
+                        return (
+                          <label
+                            key={account.id}
+                            className={`verification-account-item ${isSelected ? 'selected' : ''}`}
+                          >
+                            <input
+                              type="checkbox"
+                              className="verification-checkbox-input"
+                              checked={isSelected}
+                              onChange={() =>
+                                setFormSelectedAccounts((prev) =>
+                                  toggleListValue(prev, account.email, { allowEmpty: true }),
+                                )
+                              }
+                            />
+                            <span className="verification-checkbox-ui" aria-hidden="true" />
+                            <span className="verification-account-item-email" title={maskedEmail}>
+                              {maskedEmail}
+                            </span>
+                            {planBadge && (
+                              <span className={`tier-badge ${planBadge.className}`}>
+                                {planBadge.label}
+                              </span>
+                            )}
+                          </label>
+                        );
+                      })
+                    )}
                   </div>
                 </div>
-              )}
+              </div>
+
+              <details className="wakeup-advanced-details">
+                <summary>{t('wakeup.form.advancedSettings', 'Cài đặt nâng cao')}</summary>
+                {renderWakeupTransport(formTransportMode, (mode) => {
+                  clearFormError();
+                  setFormTransportMode(mode);
+                }, savingTask)}
+
+                <div className="wakeup-form-group">
+                  <label>{t('wakeup.form.customPrompt')}</label>
+                  <input
+                    className="wakeup-input"
+                    value={formCustomPrompt}
+                    onChange={(event) => setFormCustomPrompt(event.target.value)}
+                    placeholder={t('wakeup.form.promptPlaceholder', { word: DEFAULT_PROMPT })}
+                    maxLength={100}
+                  />
+                  <p className="wakeup-hint">{t('wakeup.form.promptHint', { word: DEFAULT_PROMPT })}</p>
+                </div>
+
+                <div className="wakeup-form-group">
+                  <label>{t('wakeup.form.maxTokens')}</label>
+                  <input
+                    className="wakeup-input wakeup-input-small"
+                    type="number"
+                    min={0}
+                    value={formMaxOutputTokens}
+                    onChange={(event) => setFormMaxOutputTokens(Number(event.target.value))}
+                  />
+                  <p className="wakeup-hint">{t('wakeup.form.maxTokensHint')}</p>
+                </div>
+
+                <div className="wakeup-form-group">
+                  <label>{t('wakeup.form.executionMode', '执行模式')}</label>
+                  <SingleSelectDropdown
+                    className="wakeup-select-dropdown"
+                    value={formExecutionMode}
+                    options={[
+                      { value: 'auto', label: t('wakeup.form.executionModeAuto', '直接执行') },
+                      { value: 'confirm', label: t('wakeup.form.executionModeConfirm', '需要确认') },
+                    ]}
+                    ariaLabel={t('wakeup.form.executionMode', '执行模式')}
+                    onChange={(value) => setFormExecutionMode(value as 'auto' | 'confirm')}
+                  />
+                </div>
+
+                {formExecutionMode === 'confirm' && (
+                  <div className="wakeup-form-group">
+                    <label>{t('wakeup.form.confirmTimeout', '确认超时（分钟）')}</label>
+                    <div className="wakeup-input-with-unit">
+                      <input
+                        className="wakeup-input"
+                        type="number"
+                        min={1}
+                        max={60}
+                        value={formConfirmTimeoutMinutes}
+                        onChange={(event) => {
+                          const value = Math.min(60, Math.max(1, Number(event.target.value)));
+                          setFormConfirmTimeoutMinutes(value);
+                        }}
+                      />
+                      <span>{t('settings.general.minutes')}</span>
+                    </div>
+                  </div>
+                )}
+              </details>
 
               <ModalErrorMessage
                 message={formError}

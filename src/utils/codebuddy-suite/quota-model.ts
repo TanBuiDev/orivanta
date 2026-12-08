@@ -4,6 +4,7 @@
  * 用于计算和展示配额信息的统一函数
  */
 
+import i18n from '../../i18n';
 import {
   PACKAGE_CODE,
   ENTERPRISE_ACCOUNT_TYPES,
@@ -276,16 +277,16 @@ export function getOfficialQuotaModel(account: CodebuddySuiteAccountBase): Offic
  */
 function resolvePackageName(resource: OfficialQuotaResource): string {
   if (resource.packageName) return resource.packageName;
-  if (resource.packageCode === PACKAGE_CODE.enterprise) return '企业版';
-  if (resource.packageCode === PACKAGE_CODE.extra) return '加量包';
-  if (resource.packageCode === PACKAGE_CODE.activity) return '活动赠送包';
+  if (resource.packageCode === PACKAGE_CODE.enterprise) return i18n.t('codebuddy.packages.enterprise', 'Enterprise');
+  if (resource.packageCode === PACKAGE_CODE.extra) return i18n.t('codebuddy.packages.extra', 'Extra Pack');
+  if (resource.packageCode === PACKAGE_CODE.activity) return i18n.t('codebuddy.packages.activity', 'Promo Bonus Pack');
   if (resource.packageCode === PACKAGE_CODE.free || resource.packageCode === PACKAGE_CODE.gift || resource.packageCode === PACKAGE_CODE.freeMon || resource.packageCode === PACKAGE_CODE.freeMonIntl) {
-    return '基础体验包';
+    return i18n.t('codebuddy.packages.trial', 'Starter Trial Pack');
   }
   if (resource.packageCode === PACKAGE_CODE.proMon || resource.packageCode === PACKAGE_CODE.proMonPlus || resource.packageCode === PACKAGE_CODE.proYear) {
-    return '专业版订阅';
+    return i18n.t('codebuddy.packages.pro', 'Pro Subscription');
   }
-  return '基础包';
+  return i18n.t('codebuddy.packages.basic', 'Base Pack');
 }
 
 /**
@@ -321,7 +322,7 @@ export function getQuotaDisplayItems(account: CodebuddySuiteAccountBase): QuotaD
 
     items.push({
       key: 'extra',
-      label: '加量包',
+      label: i18n.t('codebuddy.packages.extra', 'Extra Pack'),
       used: model.extra.used,
       total: model.extra.total,
       remain: model.extra.remain,

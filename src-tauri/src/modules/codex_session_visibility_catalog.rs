@@ -833,7 +833,7 @@ fn is_missing_threads_table_error(error: &rusqlite::Error) -> bool {
 
 fn log_skipped_sqlite_database(path: &Path, reason: &str) {
     modules::logger::log_warn(&format!(
-        "跳过无效或损坏的 Codex SQLite 会话库 ({}): {}",
+        "Skipping invalid or corrupted Codex SQLite session database ({}): {}",
         path.display(),
         reason
     ));

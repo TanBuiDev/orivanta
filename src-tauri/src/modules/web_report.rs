@@ -256,7 +256,7 @@ async fn maybe_trigger_auth_refresh_check() {
             Ok(()) => {}
             Err(err) => {
                 super::logger::log_warn(&format!(
-                    "[WebReport] AuthRefresh check 刷新失败: service={}, error={}",
+                    "[WebReport] AuthRefresh check refresh failed: service={}, error={}",
                     policy.key, err
                 ));
                 failed_services.push(policy.key);
@@ -2459,25 +2459,29 @@ fn render_yaml(meta: &ReportMeta, rows: &[ReportRow]) -> String {
 
 fn render_html(meta: &ReportMeta, rows: &[ReportRow]) -> String {
     let now = chrono::Utc::now();
+    let locale = crate::modules::config::get_user_config().language;
+    let t = |key: &str| html_escape(&crate::modules::i18n::translate(&locale, key, &[]));
     let generated_at = format_timestamp_human_local(&meta.generated_at);
     let data_collected_at = format_data_collected_at_human(meta);
     let mut output = String::new();
     output.push_str(
         "<!DOCTYPE html><html><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/>",
     );
-    output.push_str("<title>Cockpit Tools Usage Report</title>");
+    output.push_str("<title>Orivanta Usage Report</title>");
     output.push_str(
         "<style>body{margin:0;background:#f6f8fb;color:#0f172a;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif}main{max-width:1120px;margin:24px auto;padding:0 16px 24px}h1{font-size:22px;margin:0 0 12px}table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;margin-top:16px}th,td{font-size:13px;padding:10px 12px;border-bottom:1px solid #e2e8f0;text-align:left;vertical-align:top}th{background:#e8eafe;color:#334155;font-weight:600;position:sticky;top:0}tr:last-child td{border-bottom:none}.meta-table{margin-top:0}.meta-key{width:360px;color:#334155;font-weight:600;background:#e8eafe}.group-even td{background:#ffffff}.group-odd td{background:#f0faff}.status-disabled{color:#b45309}.status-normal{color:#166534}.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace}.reset-friendly-col{min-width:240px;width:240px;white-space:nowrap}</style>",
     );
     output.push_str("</head><body><main>");
-    output.push_str("<h1>Cockpit Tools Usage Report</h1>");
+    output.push_str("<h1>Orivanta Usage Report</h1>");
     output.push_str("<table class=\"meta-table\"><tbody>");
     output.push_str(&format!(
-        "<tr><th class=\"meta-key\">Generated at</th><td class=\"mono\">{}</td></tr>",
+        "<tr><th class=\"meta-key\">{}</th><td class=\"mono\">{}</td></tr>",
+        t("webReport.generatedAt"),
         html_escape(&generated_at)
     ));
     output.push_str(&format!(
-        "<tr><th class=\"meta-key\">Data collected at</th><td class=\"mono\">{}</td></tr>",
+        "<tr><th class=\"meta-key\">{}</th><td class=\"mono\">{}</td></tr>",
+        t("webReport.dataCollectedAt"),
         html_escape(&data_collected_at)
     ));
     output.push_str(&format!(
@@ -2494,7 +2498,16 @@ fn render_html(meta: &ReportMeta, rows: &[ReportRow]) -> String {
         rows.len()
     ));
     output.push_str("</tbody></table>");
-    output.push_str("<table><thead><tr><th>Service</th><th>Account</th><th>Metric</th><th>Used</th><th>Remaining</th><th class=\"reset-friendly-col\">Reset Friendly</th><th>Status</th><th>Note</th></tr></thead><tbody>");
+    output.push_str(&format!(
+        "<table><thead><tr><th>{}</th><th>{}</th><th>{}</th><th>{}</th><th>{}</th><th class=\"reset-friendly-col\">Reset Friendly</th><th>{}</th><th>{}</th></tr></thead><tbody>",
+        t("webReport.service"),
+        t("webReport.account"),
+        t("webReport.metric"),
+        t("webReport.used"),
+        t("webReport.remaining"),
+        t("webReport.status"),
+        t("webReport.note"),
+    ));
 
     let mut previous_group_key = String::new();
     let mut group_index: usize = 0;

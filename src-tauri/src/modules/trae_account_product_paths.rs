@@ -201,7 +201,7 @@ fn windows_cmd_output_utf16(args: &[&str]) -> Option<std::process::Output> {
         Ok(output) => Some(output),
         Err(err) => {
             logger::log_warn(&format!(
-                "[Trae] Windows cmd 执行失败或超时({:?}): args={:?}, error={}",
+                "[Trae] Windows cmd failed or timed out ({:?}): args={:?}, error={}",
                 WINDOWS_CMD_TIMEOUT, args, err
             ));
             None

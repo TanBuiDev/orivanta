@@ -108,7 +108,7 @@ pub async fn import_minimax_code_from_local(app: tauri::AppHandle) -> Result<Vec
             }
             Err(err) => {
                 logger::log_warn(&format!(
-                    "[MiniMax Code Import] 本机导入时探测账号身份失败，沿用本地记录:{}",
+                    "[MiniMax Code Import] Failed to probe account identity during local import, keeping local record: {}",
                     err
                 ));
             }
@@ -134,7 +134,7 @@ pub async fn inject_minimax_code_to_client(
     account_id: String,
 ) -> Result<String, String> {
     logger::log_info(&format!(
-        "[MiniMax Code Switch] 开始切换账号: account_id={}",
+        "[MiniMax Code Switch] Starting account switch: account_id={}",
         account_id
     ));
     let account = minimax_code_account::load_account(&account_id)
@@ -151,7 +151,7 @@ pub async fn inject_minimax_code_to_client(
     }
     let _ = crate::modules::tray::update_tray_menu(&app);
     logger::log_info(&format!(
-        "[MiniMax Code Switch] 切换完成: account_id={}, email={}", account_id, email
+        "[MiniMax Code Switch] Switch completed: account_id={}, email={}", account_id, email
     ));
     Ok(format!("切换完成: {}", email))
 }
@@ -161,7 +161,7 @@ pub async fn minimax_code_oauth_login_start(
     region: Option<String>,
 ) -> Result<MinimaxCodeOAuthStartResponse, String> {
     let region = region.unwrap_or_else(|| crate::modules::config::get_user_config().minimax_code_region);
-    logger::log_info("MiniMax Code OAuth start 命令触发");
+    logger::log_info("MiniMax Code OAuth start command triggered");
     minimax_code_oauth::start_login(&region).await
 }
 
@@ -175,7 +175,7 @@ pub async fn minimax_code_oauth_login_complete(
     app: tauri::AppHandle,
     login_id: String,
 ) -> Result<MinimaxCodeAccount, String> {
-    logger::log_info(&format!("MiniMax Code OAuth complete 命令触发：login_id={login_id}"));
+    logger::log_info(&format!("MiniMax Code OAuth complete command triggered: login_id={login_id}"));
     let payload = minimax_code_oauth::complete_login(&login_id).await?;
     let mut account = minimax_code_account::upsert_account(payload)?;
     if let Ok(refreshed) = minimax_code_account::refresh_account_token(&account.id).await {

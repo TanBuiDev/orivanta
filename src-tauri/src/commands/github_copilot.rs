@@ -13,7 +13,7 @@ async fn refresh_github_copilot_account_after_login(
         Ok(refreshed) => refreshed,
         Err(e) => {
             logger::log_warn(&format!(
-                "[GitHub Copilot OAuth] 登录后自动刷新失败: account_id={}, error={}",
+                "[GitHub Copilot OAuth] Auto-refresh after login failed: account_id={}, error={}",
                 account_id, e
             ));
             account
@@ -76,7 +76,7 @@ pub async fn refresh_github_copilot_token(
     let result = github_copilot_account::refresh_account_token(&account_id).await;
     if result.is_ok() {
         if let Err(e) = github_copilot_account::run_quota_alert_if_needed() {
-            logger::log_warn(&format!("[QuotaAlert][GitHubCopilot] 预警检查失败: {}", e));
+            logger::log_warn(&format!("[QuotaAlert][GitHubCopilot] Alert check failed: {}", e));
         }
         let _ = crate::modules::tray::update_tray_menu(&app);
     }
@@ -91,7 +91,7 @@ pub async fn refresh_all_github_copilot_tokens(app: AppHandle) -> Result<i32, St
     if success_count > 0 {
         if let Err(e) = github_copilot_account::run_quota_alert_if_needed() {
             logger::log_warn(&format!(
-                "[QuotaAlert][GitHubCopilot] 全量刷新后预警检查失败: {}",
+                "[QuotaAlert][GitHubCopilot] Alert check failed after full refresh: {}",
                 e
             ));
         }
@@ -103,10 +103,10 @@ pub async fn refresh_all_github_copilot_tokens(app: AppHandle) -> Result<i32, St
 /// OAuth（VS Code GitHub Authentication）：开始登录（返回授权 URL）
 #[tauri::command]
 pub async fn github_copilot_oauth_login_start() -> Result<GitHubCopilotOAuthStartResponse, String> {
-    logger::log_info("GitHub Copilot OAuth start 命令触发");
+    logger::log_info("GitHub Copilot OAuth start command triggered");
     let response = github_copilot_oauth::start_login().await?;
     logger::log_info(&format!(
-        "GitHub Copilot OAuth start 命令成功: login_id={}",
+        "GitHub Copilot OAuth start command succeeded: login_id={}",
         response.login_id
     ));
     Ok(response)
@@ -119,14 +119,14 @@ pub async fn github_copilot_oauth_login_complete(
     login_id: String,
 ) -> Result<GitHubCopilotAccount, String> {
     logger::log_info(&format!(
-        "GitHub Copilot OAuth complete 命令触发: login_id={}",
+        "GitHub Copilot OAuth complete command triggered: login_id={}",
         login_id
     ));
     let payload = github_copilot_oauth::complete_login(&login_id).await?;
     let account = github_copilot_account::upsert_account(payload)?;
     let account = refresh_github_copilot_account_after_login(account).await;
     logger::log_info(&format!(
-        "GitHub Copilot OAuth complete 成功: account_id={}, login={}",
+        "GitHub Copilot OAuth complete succeeded: account_id={}, login={}",
         account.id, account.github_login
     ));
     let _ = crate::modules::tray::update_tray_menu(&app);
@@ -137,7 +137,7 @@ pub async fn github_copilot_oauth_login_complete(
 #[tauri::command]
 pub fn github_copilot_oauth_login_cancel(login_id: Option<String>) -> Result<(), String> {
     logger::log_info(&format!(
-        "GitHub Copilot OAuth cancel 命令触发: login_id={}",
+        "GitHub Copilot OAuth cancel command triggered: login_id={}",
         login_id.as_deref().unwrap_or("<none>")
     ));
     github_copilot_oauth::cancel_login(login_id.as_deref())
@@ -177,11 +177,11 @@ pub async fn inject_github_copilot_to_vscode(
     app: AppHandle,
     account_id: String,
 ) -> Result<String, String> {
-    logger::log_info(&format!("开始切换 GitHub Copilot 账号: {}", account_id));
+    logger::log_info(&format!("Starting GitHub Copilot account switch: {}", account_id));
     let account = github_copilot_account::load_account(&account_id)
         .ok_or_else(|| format!("GitHub Copilot account not found: {}", account_id))?;
     logger::log_info(&format!(
-        "正在切换到 GitHub Copilot 账号: {} (ID: {})",
+        "Switching to GitHub Copilot account: {} (ID: {})",
         account.github_login, account.id
     ));
 
@@ -191,10 +191,10 @@ pub async fn inject_github_copilot_to_vscode(
         None,
         Some(false),
     ) {
-        logger::log_warn(&format!("更新 GitHub Copilot 默认实例绑定账号失败: {}", e));
+        logger::log_warn(&format!("Failed to update GitHub Copilot default instance bound account: {}", e));
     } else {
         logger::log_info(&format!(
-            "已同步更新 GitHub Copilot 默认实例绑定账号: {}",
+            "Synced GitHub Copilot default instance bound account: {}",
             account_id
         ));
     }
@@ -211,30 +211,30 @@ pub async fn inject_github_copilot_to_vscode(
                 opencode_updated = true;
             }
             Err(e) => {
-                logger::log_warn(&format!("OpenCode auth.json 更新跳过: {}", e));
+                logger::log_warn(&format!("OpenCode auth.json update skipped: {}", e));
             }
         }
     } else {
-        logger::log_info("已关闭切换 GitHub Copilot 时覆盖 OpenCode 登录信息");
+        logger::log_info("Overwrite OpenCode login info on GitHub Copilot switch is disabled");
     }
 
     if user_config.ghcp_opencode_sync_on_switch {
         if user_config.ghcp_opencode_auth_overwrite_on_switch && opencode_updated {
             if process::is_opencode_running() {
                 if let Err(e) = process::close_opencode(20) {
-                    logger::log_warn(&format!("OpenCode 关闭失败: {}", e));
+                    logger::log_warn(&format!("Failed to close OpenCode: {}", e));
                 }
             } else {
-                logger::log_info("OpenCode 未在运行，准备启动");
+                logger::log_info("OpenCode is not running, preparing to launch");
             }
             opencode_auth::launch_after_account_sync(&user_config.opencode_app_path);
         } else if !user_config.ghcp_opencode_auth_overwrite_on_switch {
-            logger::log_info("OpenCode 登录覆盖已关闭，跳过自动重启");
+            logger::log_info("OpenCode login overwrite is disabled, skipping auto-restart");
         } else {
-            logger::log_info("OpenCode 未更新 auth.json，跳过启动/重启");
+            logger::log_info("OpenCode auth.json was not updated, skipping launch/restart");
         }
     } else {
-        logger::log_info("已关闭 OpenCode 自动重启");
+        logger::log_info("OpenCode auto-restart is disabled");
     }
 
     let launch_warning = if user_config.ghcp_launch_on_switch {
@@ -246,7 +246,7 @@ pub async fn inject_github_copilot_to_vscode(
             Ok(_) => None,
             Err(e) => {
                 if e.starts_with("APP_PATH_NOT_FOUND:") || e.contains("启动 VS Code 失败") {
-                    logger::log_warn(&format!("GitHub Copilot 默认实例启动失败: {}", e));
+                    logger::log_warn(&format!("GitHub Copilot default instance launch failed: {}", e));
                     if e.starts_with("APP_PATH_NOT_FOUND:") || e.contains("APP_PATH_NOT_FOUND:") {
                         let _ = app.emit(
                             "app:path_missing",
@@ -260,12 +260,12 @@ pub async fn inject_github_copilot_to_vscode(
             }
         }
     } else {
-        logger::log_info("已关闭切换 GitHub Copilot 时自动启动 GitHub Copilot");
+        logger::log_info("Auto-launch GitHub Copilot on switch is disabled");
         None
     };
 
     logger::log_info(&format!(
-        "GitHub Copilot 账号切换完成: {}",
+        "GitHub Copilot account switch completed: {}",
         account.github_login
     ));
     if opencode_updated {

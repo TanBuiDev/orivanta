@@ -184,7 +184,7 @@ fn write_string_atomic_with_replace_filter(
                     write_string_atomic_internal(&backup_path, &existing_content, false)
                 {
                     crate::modules::logger::log_warn(&format!(
-                        "写入备份文件失败，继续写入主文件: path={}, backup={}, error={}",
+                        "Failed to write backup file, continuing with primary file: path={}, backup={}, error={}",
                         path.display(),
                         backup_path.display(),
                         err
@@ -203,7 +203,7 @@ fn write_string_atomic_with_replace_filter(
         let _ = fs::remove_file(&temp_path);
         if defer_replace(&err) {
             crate::modules::logger::log_warn(&format!(
-                "已保留暂无法替换的配置文件: path={}, error={}", path.display(), err
+                "Kept config file that could not be replaced yet: path={}, error={}", path.display(), err
             ));
             return Ok(false);
         }

@@ -2023,6 +2023,7 @@ struct NativeAccountWaitGuard<'a>(&'a AtomicU64);
 impl Drop for NativeAccountWaitGuard<'_> {
     fn drop(&mut self) { self.0.fetch_sub(1, Ordering::AcqRel); }
 }
+#[allow(deprecated)]
 fn native_account_wait_slot(host: &NativeHostBridge) -> Result<NativeAccountWaitGuard<'_>, native_contract::ServiceError> {
     host.account_waiters.fetch_update(Ordering::AcqRel, Ordering::Acquire, |count| {
         (count < NATIVE_ACCOUNT_MAX_WAITING).then_some(count + 1)

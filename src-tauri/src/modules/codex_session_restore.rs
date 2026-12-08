@@ -97,7 +97,7 @@ fn restore_trashed_session_entry_with_metadata_rebuild(
         ) {
             metadata_rebuild_failed = true;
             modules::logger::log_warn(&format!(
-                "会话已恢复，但官方 Codex 重建会话索引失败 ({}): {}",
+                "Session restored, but official Codex failed to rebuild session index ({}): {}",
                 entry.manifest.instance_name, error
             ));
         }
@@ -105,7 +105,7 @@ fn restore_trashed_session_entry_with_metadata_rebuild(
 
     if let Err(error) = fs::remove_dir_all(&entry.entry_dir) {
         modules::logger::log_warn(&format!(
-            "会话已恢复，但清理废纸篓条目失败 ({}): {}",
+            "Session restored, but failed to clean up trash entry ({}): {}",
             entry.entry_dir.display(),
             error
         ));

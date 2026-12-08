@@ -77,15 +77,28 @@ function elementText(node: any): string {
 function findCheckboxes(tree: any) {
   const checkboxes: { element: any; labelText: string; inBulkHeader: boolean }[] = [];
   walkTree(tree, (element, ancestors) => {
-    if (element.type !== 'input' || element.props.type !== 'checkbox') return;
-    const label = ancestors[ancestors.length - 1];
+    const isCheckboxInput = element.type === 'input' && element.props.type === 'checkbox';
+    const isMenuCheckbox = element.type === 'button' && element.props.role === 'menuitemcheckbox';
+    if (!isCheckboxInput && !isMenuCheckbox) return;
+    const label = isCheckboxInput ? ancestors[ancestors.length - 1] : element;
     const inBulkHeader = ancestors.some(
       (ancestor) =>
         typeof ancestor.props?.className === 'string'
         && ancestor.props.className.includes('platform-layout-bulk-header'),
     );
+    const normalizedElement = isMenuCheckbox
+      ? {
+          ...element,
+          props: {
+            ...element.props,
+            checked: Boolean(element.props['aria-checked']),
+            onChange: (event?: { target?: { checked?: boolean } }) =>
+              element.props.onClick?.(event),
+          },
+        }
+      : element;
     checkboxes.push({
-      element,
+      element: normalizedElement,
       labelText: label ? elementText(label.props.children) : '',
       inBulkHeader,
     });
@@ -153,6 +166,9 @@ function renderLayoutModal(mode: SideNavLayoutMode, sidebarEntryIds: string[]) {
       SortableLayoutItem: ({ children }: any) => children({}),
     },
     './SingleSelectDropdown': { SingleSelectDropdown: () => null },
+    './ActionMenu': {
+      ActionMenu: ({ children }: any) => (typeof children === 'function' ? children(() => {}) : children),
+    },
     'lucide-react': {
       Check: () => null,
       ChevronDown: () => null,
@@ -160,6 +176,7 @@ function renderLayoutModal(mode: SideNavLayoutMode, sidebarEntryIds: string[]) {
       ChevronsDownUp: () => null,
       ChevronsUpDown: () => null,
       GripVertical: () => null,
+      MoreHorizontal: () => null,
       Pencil: () => null,
       Plus: () => null,
       Trash2: () => null,

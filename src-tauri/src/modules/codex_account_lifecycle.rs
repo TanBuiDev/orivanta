@@ -314,7 +314,7 @@ pub fn upsert_api_key_account(
     save_account_index(&index)?;
 
     logger::log_info(&format!(
-        "Codex API Key 账号已保存: account_id={}, email={}, has_base_url={}",
+        "Codex API Key account saved: account_id={}, email={}, has_base_url={}",
         account.id,
         account.email,
         normalize_optional_ref(account.api_base_url.as_deref()).is_some()
@@ -353,26 +353,54 @@ fn upsert_account_with_import_hints(
     )
 }
 
+/// Reauthorization identity verification prefers the target's still-parseable
+/// saved tokens: cached identity fields can go stale after legacy imports,
+/// while the saved id/access tokens keep the authoritative claims.
+fn verified_oauth_identity_fields(
+    target: &CodexAccount,
+) -> (Option<String>, Option<String>, Option<String>) {
+    if let Ok((_, user_id, _, _, id_token_account_id, id_token_org_id)) =
+        extract_user_info(&target.tokens.id_token)
+    {
+        let account_id = normalize_optional_value(
+            extract_chatgpt_account_id_from_access_token(&target.tokens.access_token)
+                .or(id_token_account_id),
+        );
+        let organization_id = normalize_optional_value(
+            extract_chatgpt_organization_id_from_access_token(&target.tokens.access_token)
+                .or(id_token_org_id),
+        );
+        return (normalize_optional_value(user_id), account_id, organization_id);
+    }
+    (
+        normalize_optional_value(target.user_id.clone()),
+        normalize_optional_value(target.account_id.clone()),
+        normalize_optional_value(target.organization_id.clone()),
+    )
+}
+
 fn oauth_reauth_matches_user_and_workspace(
     target: &CodexAccount,
     user_id: Option<&str>,
     account_id: Option<&str>,
     organization_id: Option<&str>,
 ) -> bool {
+    let (verified_user_id, verified_account_id, verified_organization_id) =
+        verified_oauth_identity_fields(target);
     let matches_id = |stored: Option<&str>, received: Option<&str>| {
         let stored = normalize_optional_ref(stored);
         stored.is_some() && stored == normalize_optional_ref(received)
     };
     let organization_matches = match (
-        normalize_optional_ref(target.organization_id.as_deref()),
+        normalize_optional_ref(verified_organization_id.as_deref()),
         normalize_optional_ref(organization_id),
     ) {
         (Some(stored), Some(received)) => stored == received,
         _ => true,
     };
     !target.is_web_session_auth()
-        && matches_id(target.user_id.as_deref(), user_id)
-        && matches_id(target.account_id.as_deref(), account_id)
+        && matches_id(verified_user_id.as_deref(), user_id)
+        && matches_id(verified_account_id.as_deref(), account_id)
         && organization_matches
 }
 
@@ -383,6 +411,7 @@ fn resolve_reauth_target_account_id(
     account_id: Option<&str>,
     organization_id: Option<&str>,
     generated_id: &str,
+    index_accounts: &[CodexAccountSummary],
 ) -> Result<Option<String>, String> {
     let Some(target_id) = normalize_optional_ref(target_account_id) else {
         return Ok(None);
@@ -399,6 +428,22 @@ fn resolve_reauth_target_account_id(
             return Err(format!(
                 "CODEX_OAUTH_RESTART_REQUIRED: 重新授权账号邮箱不匹配: 目标账号为 {}，本次授权为 {}",
                 target.email, email
+            ));
+        }
+        // 换邮箱后，新地址若已归属其他记录，重新授权绝不接管该记录：
+        // 目标账号原地更新，冲突记录保持原样，由用户显式处理。
+        if index_accounts.iter().any(|item| {
+            item.id != target_id
+                && item.id != target.id
+                && item.email.trim().eq_ignore_ascii_case(email.trim())
+        }) {
+            return Err(format!(
+                "CODEX_OAUTH_RESTART_REQUIRED: {}",
+                crate::modules::i18n::translate(
+                    &crate::modules::config::get_user_config().language,
+                    "codex.authError.reauthEmailInUse",
+                    &[("email", email)],
+                )
             ));
         }
         // 重新授权会清理衍生 ID 下的重复记录，换邮箱时先确认该记录的身份。
@@ -485,6 +530,7 @@ fn upsert_account_with_hints_and_reauth_target(
         account_id.as_deref(),
         organization_id.as_deref(),
         &generated_id,
+        &index.accounts,
     )?;
     let has_reauth_target = reauth_target.is_some();
 
@@ -589,12 +635,12 @@ fn upsert_account_with_hints_and_reauth_target(
             }
             if let Err(err) = delete_account_file_unlocked(&generated_id) {
                 logger::log_warn(&format!(
-                    "清理 Codex 重新授权重复账号详情失败: duplicate_id={}, target_id={}, error={}",
+                    "Failed to clean up duplicate Codex re-auth account details: duplicate_id={}, target_id={}, error={}",
                     generated_id, account.id, err
                 ));
             } else {
                 logger::log_info(&format!(
-                    "已清理 Codex 重新授权重复账号: duplicate_id={}, target_id={}",
+                    "Cleaned up duplicate Codex re-auth account: duplicate_id={}, target_id={}",
                     generated_id, account.id
                 ));
             }
@@ -621,7 +667,7 @@ fn upsert_account_with_hints_and_reauth_target(
     save_account_index(&index)?;
 
     logger::log_info(&format!(
-        "Codex 账号已保存: email={}, account_id={:?}, organization_id={:?}",
+        "Codex account saved: email={}, account_id={:?}, organization_id={:?}",
         email, account_id, organization_id
     ));
 
@@ -718,7 +764,7 @@ pub fn remove_accounts(account_ids: &[String]) -> Result<(), String> {
     });
     if !missing_detail_ids.is_empty() {
         logger::log_warn(&format!(
-            "[Codex Account] 删除账号时清理缺失详情文件的孤儿索引: {}",
+            "[Codex Account] Cleaning up orphan index missing detail file during account deletion: {}",
             missing_detail_ids
                 .iter()
                 .cloned()
@@ -753,7 +799,7 @@ pub fn remove_accounts(account_ids: &[String]) -> Result<(), String> {
     ) {
         Ok(affected) if !affected.is_empty() => {
             logger::log_info(&format!(
-                "[Codex Account] 已自动关闭引用被删除账号的混合模型路由: instances={}",
+                "[Codex Account] Automatically disabled mixed model routing referencing deleted account: instances={}",
                 affected.join(", ")
             ));
             tauri::async_runtime::spawn(async move {
@@ -770,7 +816,7 @@ pub fn remove_accounts(account_ids: &[String]) -> Result<(), String> {
                         .await
                     {
                         logger::log_warn(&format!(
-                            "[Codex Account] 关闭混合模型路由后释放实例网关失败: instance={}, error={}",
+                            "[Codex Account] Failed to release instance gateway after disabling mixed model routing: instance={}, error={}",
                             instance_id, error
                         ));
                     }
@@ -779,7 +825,7 @@ pub fn remove_accounts(account_ids: &[String]) -> Result<(), String> {
         }
         Ok(_) => {}
         Err(error) => logger::log_warn(&format!(
-            "[Codex Account] 关闭引用被删除账号的混合模型路由失败: error={}",
+            "[Codex Account] Failed to disable mixed model routing referencing deleted account: error={}",
             error
         )),
     }

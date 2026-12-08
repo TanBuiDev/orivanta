@@ -47,18 +47,18 @@ pub async fn import_qoder_from_local(app: AppHandle) -> Result<Vec<QoderAccount>
 #[tauri::command]
 pub async fn qoder_oauth_login_start() -> Result<QoderOAuthStartResponse, String> {
     let started_at = Instant::now();
-    logger::log_info("[Qoder OAuth] start 命令触发");
+    logger::log_info("[Qoder OAuth] start command triggered");
     let result = qoder_oauth::start_login().await;
     match &result {
         Ok(response) => logger::log_info(&format!(
-            "[Qoder OAuth] start 命令完成: login_id={}, verification_uri_len={}, callback_url={}, elapsed={}ms",
+            "[Qoder OAuth] start command completed: login_id={}, verification_uri_len={}, callback_url={}, elapsed={}ms",
             response.login_id,
             response.verification_uri.len(),
             response.callback_url.as_deref().unwrap_or("<none>"),
             started_at.elapsed().as_millis()
         )),
         Err(err) => logger::log_warn(&format!(
-            "[Qoder OAuth] start 命令失败: elapsed={}ms, error={}",
+            "[Qoder OAuth] start command failed: elapsed={}ms, error={}",
             started_at.elapsed().as_millis(),
             err
         )),
@@ -71,12 +71,12 @@ pub fn qoder_oauth_login_peek() -> Option<QoderOAuthStartResponse> {
     let pending = qoder_oauth::peek_pending_login();
     if let Some(state) = pending.as_ref() {
         logger::log_info(&format!(
-            "[Qoder OAuth] peek 命令命中会话: login_id={}, verification_uri_len={}",
+            "[Qoder OAuth] peek command hit session: login_id={}, verification_uri_len={}",
             state.login_id,
             state.verification_uri.len()
         ));
     } else {
-        logger::log_info("[Qoder OAuth] peek 命令未命中会话");
+        logger::log_info("[Qoder OAuth] peek command missed session");
     }
     pending
 }
@@ -88,14 +88,14 @@ pub async fn qoder_oauth_login_complete(
 ) -> Result<QoderAccount, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Qoder OAuth] complete 命令触发: login_id={}",
+        "[Qoder OAuth] complete command triggered: login_id={}",
         login_id
     ));
     let account = match qoder_oauth::complete_login(&login_id).await {
         Ok(account) => account,
         Err(err) => {
             logger::log_warn(&format!(
-                "[Qoder OAuth] complete 命令失败: login_id={}, elapsed={}ms, error={}",
+                "[Qoder OAuth] complete command failed: login_id={}, elapsed={}ms, error={}",
                 login_id,
                 started_at.elapsed().as_millis(),
                 err
@@ -105,7 +105,7 @@ pub async fn qoder_oauth_login_complete(
     };
     let _ = crate::modules::tray::update_tray_menu(&app);
     logger::log_info(&format!(
-        "[Qoder OAuth] complete 命令完成: login_id={}, account_id={}, elapsed={}ms",
+        "[Qoder OAuth] complete command completed: login_id={}, account_id={}, elapsed={}ms",
         login_id,
         account.id,
         started_at.elapsed().as_millis()
@@ -116,7 +116,7 @@ pub async fn qoder_oauth_login_complete(
 #[tauri::command]
 pub fn qoder_oauth_login_cancel(login_id: Option<String>) -> Result<(), String> {
     logger::log_info(&format!(
-        "[Qoder OAuth] cancel 命令触发: login_id={}",
+        "[Qoder OAuth] cancel command triggered: login_id={}",
         login_id.as_deref().unwrap_or("<none>")
     ));
     qoder_oauth::cancel_login(login_id.as_deref())
@@ -134,14 +134,14 @@ pub async fn refresh_qoder_token(
 ) -> Result<QoderAccount, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Qoder Command] 手动刷新账号开始: account_id={}",
+        "[Qoder Command] Manual account refresh started: account_id={}",
         account_id
     ));
     match qoder_oauth::refresh_account_from_openapi(&account_id).await {
         Ok(account) => {
             let _ = crate::modules::tray::update_tray_menu(&app);
             logger::log_info(&format!(
-                "[Qoder Command] 刷新完成: account_id={}, email={}, elapsed={}ms",
+                "[Qoder Command] Refresh completed: account_id={}, email={}, elapsed={}ms",
                 account.id,
                 account.email,
                 started_at.elapsed().as_millis()
@@ -153,7 +153,7 @@ pub async fn refresh_qoder_token(
         }
         Err(err) => {
             logger::log_warn(&format!(
-                "[Qoder Command] 刷新失败: account_id={}, elapsed={}ms, error={}",
+                "[Qoder Command] Refresh failed: account_id={}, elapsed={}ms, error={}",
                 account_id,
                 started_at.elapsed().as_millis(),
                 err
@@ -166,11 +166,11 @@ pub async fn refresh_qoder_token(
 #[tauri::command]
 pub async fn refresh_all_qoder_tokens(app: AppHandle) -> Result<i32, String> {
     let started_at = Instant::now();
-    logger::log_info("[Qoder Command] 批量刷新开始");
+    logger::log_info("[Qoder Command] Batch refresh started");
     let refreshed = qoder_oauth::refresh_all_accounts_from_openapi().await?;
     let _ = crate::modules::tray::update_tray_menu(&app);
     logger::log_info(&format!(
-        "[Qoder Command] 批量刷新完成: refreshed={}, elapsed={}ms",
+        "[Qoder Command] Batch refresh completed: refreshed={}, elapsed={}ms",
         refreshed,
         started_at.elapsed().as_millis()
     ));

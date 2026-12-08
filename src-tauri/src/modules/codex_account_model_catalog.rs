@@ -154,7 +154,7 @@ pub(crate) fn cleanup_legacy_managed_model_catalogs(base_dir: &Path) {
             Ok(()) => {}
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
             Err(error) => logger::log_warn(&format!(
-                "[Codex模型目录] 清理旧受管目录失败: path={}, error={}",
+                "[CodexModelCatalog] Failed to clean up old managed catalog: path={}, error={}",
                 path.display(),
                 error
             )),
@@ -537,7 +537,7 @@ fn migrate_builtin_model_display_names(base_dir: &Path, doc: &Document) -> Resul
             crate::modules::codex_local_access::invalidate_codex_model_cache(base_dir)
         {
             logger::log_warn(&format!(
-                "[Codex实验模型] 清理模型目录缓存失败，继续完成显示名称迁移: {}",
+                "[CodexExperimentalModel] Failed to clean up model catalog cache, continuing display name migration: {}",
                 error
             ));
         }
@@ -1278,7 +1278,7 @@ pub(crate) fn read_experimental_model_definitions(
         }
         Err(error) => {
             logger::log_warn(&format!(
-                "[Codex实验模型] 模型配置无效，使用默认值: path={}, error={}",
+                "[CodexExperimentalModel] Invalid model config, using defaults: path={}, error={}",
                 path.display(),
                 error
             ));
@@ -1578,14 +1578,14 @@ fn merge_existing_catalog_into_experimental_catalog(
     let source_path = resolve_catalog_reference(configured_catalog, base_dir);
     let Ok(source_content) = fs::read_to_string(&source_path) else {
         logger::log_warn(&format!(
-            "[Codex实验模型] 原模型目录不存在，继续生成受管目录: path={}",
+            "[CodexExperimentalModel] Original model catalog does not exist, continuing to generate managed catalog: path={}",
             source_path.display()
         ));
         return Ok(generated_content.to_string());
     };
     let Ok(source_catalog) = serde_json::from_str::<serde_json::Value>(&source_content) else {
         logger::log_warn(&format!(
-            "[Codex实验模型] 原模型目录不是合法 JSON，继续生成受管目录: path={}",
+            "[CodexExperimentalModel] Original model catalog is not valid JSON, continuing to generate managed catalog: path={}",
             source_path.display()
         ));
         return Ok(generated_content.to_string());
@@ -1989,7 +1989,7 @@ const CODEX_MODEL_MANAGEMENT_DEFAULT_OFF_MARKER_FILE: &str =
 /// 只在首次执行时生效（成功后写入标记文件），用户之后自己再开启模型管理不再被干预；
 /// 已保存的模型清单文件会保留，用户重新开启时仍能看到自己的清单。
 pub fn migrate_model_management_default_off_once(base_dir: &Path) -> Result<bool, String> {
-    if base_dir.as_os_str().is_empty() {
+    if base_dir.as_os_str().is_empty() || !base_dir.is_dir() {
         return Ok(false);
     }
     migrate_retired_chatgpt_default_for_dir(base_dir)?;
@@ -2111,7 +2111,7 @@ pub fn migrate_model_management_default_off_for_all_profiles() -> usize {
             Ok(true) => migrated += 1,
             Ok(false) => {}
             Err(error) => logger::log_warn(&format!(
-                "[Codex模型目录] 关闭历史模型管理失败: profile={}, error={}",
+                "[CodexModelCatalog] Failed to disable legacy model management: profile={}, error={}",
                 profile_dir.display(),
                 error
             )),
@@ -2132,7 +2132,7 @@ pub fn read_quick_config_from_config_toml(base_dir: &Path) -> Result<CodexQuickC
     };
     if let Err(error) = migrate_builtin_model_display_names(base_dir, &doc) {
         logger::log_warn(&format!(
-            "[Codex实验模型] 迁移 GPT-6 Astra 显示名称失败，继续读取现有配置: {}",
+            "[CodexExperimentalModel] Failed to migrate GPT-6 Astra display name, continuing to read existing config: {}",
             error
         ));
     }
@@ -2695,7 +2695,7 @@ fn record_provider_override_snapshot(doc: &Document, base_dir: &Path, provider_i
     };
     if let Err(error) = crate::modules::atomic_write::write_string_atomic(&path, &content) {
         logger::log_warn(&format!(
-            "[Codex切号] 记录 provider 引用快照失败: path={}, error={}",
+            "[CodexSwitch] Failed to record provider reference snapshot: path={}, error={}",
             path.display(),
             error
         ));
@@ -3136,7 +3136,7 @@ fn sync_provider_catalog_to_dir(
         )
     {
         logger::log_warn(&format!(
-            "[Codex模型目录] 写入版本戳失败: path={}, error={}",
+            "[CodexModelCatalog] Failed to write version stamp: path={}, error={}",
             catalog_path.display(),
             err
         ));
@@ -3150,7 +3150,7 @@ fn sync_provider_catalog_to_dir(
     // 模型目录变更后同步生图 header：无 gpt-image-2 时清掉残留 actor，避免客户端误开生图卡住。
     if let Err(err) = refresh_api_key_provider_projection_in_dir(base_dir, account) {
         logger::log_warn(&format!(
-            "[Codex切号] 同步模型目录后刷新 provider 生图配置失败: path={}, error={}",
+            "[CodexSwitch] Failed to refresh provider image generation config after syncing model catalog: path={}, error={}",
             base_dir.display(),
             err
         ));
@@ -3193,7 +3193,7 @@ fn sync_or_cleanup_account_model_catalog_for_dir(
         // 未同步受管目录时仍按账号 catalog 收敛 header（无 image 则清）。
         if let Err(err) = refresh_api_key_provider_projection_in_dir(base_dir, account) {
             logger::log_warn(&format!(
-                "[Codex切号] 清理模型目录后刷新 provider 生图配置失败: path={}, error={}",
+                "[CodexSwitch] Failed to refresh provider image generation config after cleaning model catalog: path={}, error={}",
                 base_dir.display(),
                 err
             ));
@@ -3284,13 +3284,13 @@ pub(crate) fn rebuild_stale_managed_model_catalogs() -> usize {
             Ok(true) => {
                 rebuilt += 1;
                 logger::log_info(&format!(
-                    "[Codex模型目录] 已按当前版本重建模型目录: path={}",
+                    "[CodexModelCatalog] Rebuilt model catalog for current version: path={}",
                     catalog_path.display()
                 ));
             }
             Ok(false) => {}
             Err(err) => logger::log_warn(&format!(
-                "[Codex模型目录] 重建模型目录失败: path={}, error={}",
+                "[CodexModelCatalog] Failed to rebuild model catalog: path={}, error={}",
                 catalog_path.display(),
                 err
             )),
@@ -3813,7 +3813,7 @@ fn write_deepseek_official_responses_runtime_to_dir(
     let _catalog_path = write_deepseek_official_model_catalog_file(base_dir, account)?;
     if let Err(error) = crate::modules::codex_local_access::invalidate_codex_model_cache(base_dir) {
         logger::log_warn(&format!(
-            "[Codex切号] 清理 Codex 模型缓存失败: path={}, error={}",
+            "[CodexSwitch] Failed to clean up Codex model cache: path={}, error={}",
             base_dir.display(),
             error
         ));
@@ -3867,7 +3867,7 @@ fn write_deepseek_official_responses_runtime_to_dir(
     crate::modules::codex_config_format::write_codex_config_toml_atomic(&config_path, &content)
         .map_err(|e| format!("写入 config.toml 失败: {}", e))?;
     logger::log_info(&format!(
-        "[Codex切号] 已写入 DeepSeek 官方 Responses 直连配置: model={}, target_dir={}",
+        "[CodexSwitch] Wrote DeepSeek official Responses direct config: model={}, target_dir={}",
         selected_model,
         base_dir.display()
     ));
@@ -3884,7 +3884,7 @@ fn write_deepseek_cdp_responses_runtime_to_dir(
     // CDP only injects those official slugs into the native picker.
     sync_deepseek_official_model_catalog_to_dir(base_dir, account)?;
     logger::log_info(&format!(
-        "[Codex切号] 已写入 DeepSeek CDP 官方列表配置: startup_model={}, target_dir={}",
+        "[CodexSwitch] Wrote DeepSeek CDP official list config: startup_model={}, target_dir={}",
         resolve_deepseek_startup_model(account),
         base_dir.display()
     ));

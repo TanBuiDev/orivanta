@@ -102,7 +102,7 @@ pub fn replace_openai_codex_entry_from_codex(account: &CodexAccount) -> Result<(
     atomic_write::write_string_atomic(&path, &serialized)
         .map_err(|e| format!("写入 Hermes auth.json 失败: {}", e))?;
     logger::log_info(&format!(
-        "[Hermes] 已同步 Codex OAuth 到 {}: email={}",
+        "[Hermes] Synced Codex OAuth to {}: email={}",
         path.display(),
         account.email
     ));

@@ -10,6 +10,7 @@ import {
 import { arrayMove } from '@dnd-kit/sortable';
 import { SortableLayoutItem, SortableLayoutList } from './SortableLayoutList';
 import { SingleSelectDropdown } from './SingleSelectDropdown';
+import { ActionMenu } from './ActionMenu';
 import { useTranslation } from 'react-i18next';
 import {
   Check,
@@ -18,6 +19,7 @@ import {
   ChevronsDownUp,
   ChevronsUpDown,
   GripVertical,
+  MoreHorizontal,
   Pencil,
   Plus,
   Trash2,
@@ -1114,7 +1116,7 @@ export function PlatformLayoutModal({
 
   return (
     <div className="modal-overlay">
-      <div className="modal modal-lg" onClick={(event) => event.stopPropagation()}>
+      <div className="modal modal-lg platform-layout-modal-wide" onClick={(event) => event.stopPropagation()}>
         <div className="modal-header">
           <h2>{t('platformLayout.title', '平台布局')}</h2>
           <button className="modal-close" onClick={onClose} aria-label={t('common.close', '关闭')}>
@@ -1146,10 +1148,6 @@ export function PlatformLayoutModal({
             </div>
           </div>
 
-          <div className="platform-layout-tip">
-            {t('platformLayout.tipWithGroups', { max: sidebarEntryLimit })}
-          </div>
-
           {customIconStorageFailed && (
             <div className="platform-layout-group-error" role="alert">
               {t('platformLayout.customIconStorageFailed')}
@@ -1168,62 +1166,120 @@ export function PlatformLayoutModal({
               </button>
             </div>
             <div className="platform-layout-bulk-header-right">
-              {/* 与行内控制区列顺序保持一致：启用 → 侧边栏 → 仪表盘 → 菜单栏 */}
-              <div className="platform-layout-bulk-cell">
-                <label className="platform-layout-bulk-toggle" title={t('platformLayout.disabledHint', '禁用后该平台的所有自动活动将停止')}>
-                  <input
-                    type="checkbox"
-                    checked={allEnabled}
-                    onChange={() => handleBulkEnable(!allEnabled)}
-                  />
-                  <span>{t('platformLayout.enabledToggle', '启用')}</span>
-                </label>
-              </div>
-              <div className="platform-layout-bulk-cell">
-                <label className="platform-layout-bulk-toggle">
-                  <input
-                    type="checkbox"
-                    checked={sidebarBulkEnabled}
-                    onChange={() => handleBulkSidebar(!sidebarBulkEnabled)}
-                  />
-                  <span>{t('platformLayout.sidebarToggle', '侧边栏')}</span>
-                </label>
-              </div>
-              <div className="platform-layout-bulk-cell">
-                <label className="platform-layout-bulk-toggle">
-                  <input
-                    type="checkbox"
-                    checked={dashboardBulkEnabled}
-                    onChange={() => handleBulkDashboard(!dashboardBulkEnabled)}
-                  />
-                  <span>{t('platformLayout.dashboardToggle', '仪表盘')}</span>
-                </label>
-              </div>
-              <div className="platform-layout-bulk-cell">
-                <label className="platform-layout-bulk-toggle">
-                  <input
-                    type="checkbox"
-                    checked={trayBulkEnabled}
-                    onChange={() => handleBulkTray(!trayBulkEnabled)}
-                  />
-                  <span>{t('platformLayout.trayToggle', '菜单栏显示')}</span>
-                </label>
-              </div>
-              <div className="platform-layout-bulk-cell is-edit-column" />
+              <ActionMenu
+                portal
+                preferredPlacement="bottom"
+                triggerClassName="btn btn-secondary platform-layout-bulk-menu-btn"
+                triggerTitle={t('meridian.accounts.moreTools', 'More Tools')}
+                trigger={(
+                  <>
+                    <MoreHorizontal size={15} />
+                    <span>{t('meridian.accounts.moreTools', 'More Tools')}</span>
+                  </>
+                )}
+              >
+                {(close) => (
+                  <>
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={allEnabled}
+                      className="meridian-dropdown-item"
+                      onClick={() => {
+                        handleBulkEnable(!allEnabled);
+                        close();
+                      }}
+                    >
+                      <span>{t('platformLayout.enabledToggle', '启用')}</span>
+                      {allEnabled && (
+                        <span className="meridian-dropdown-item-check">
+                          <Check size={14} />
+                        </span>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={sidebarBulkEnabled}
+                      className="meridian-dropdown-item"
+                      onClick={() => {
+                        handleBulkSidebar(!sidebarBulkEnabled);
+                        close();
+                      }}
+                    >
+                      <span>{t('platformLayout.sidebarToggle', '侧边栏')}</span>
+                      {sidebarBulkEnabled && (
+                        <span className="meridian-dropdown-item-check">
+                          <Check size={14} />
+                        </span>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={dashboardBulkEnabled}
+                      className="meridian-dropdown-item"
+                      onClick={() => {
+                        handleBulkDashboard(!dashboardBulkEnabled);
+                        close();
+                      }}
+                    >
+                      <span>{t('platformLayout.dashboardToggle', '仪表盘')}</span>
+                      {dashboardBulkEnabled && (
+                        <span className="meridian-dropdown-item-check">
+                          <Check size={14} />
+                        </span>
+                      )}
+                    </button>
+                    <button
+                      type="button"
+                      role="menuitemcheckbox"
+                      aria-checked={trayBulkEnabled}
+                      className="meridian-dropdown-item"
+                      onClick={() => {
+                        handleBulkTray(!trayBulkEnabled);
+                        close();
+                      }}
+                    >
+                      <span>{t('platformLayout.trayToggle', '菜单栏显示')}</span>
+                      {trayBulkEnabled && (
+                        <span className="meridian-dropdown-item-check">
+                          <Check size={14} />
+                        </span>
+                      )}
+                    </button>
+                  </>
+                )}
+              </ActionMenu>
             </div>
           </div>
 
-          <SortableLayoutList
-            items={entries.map(({ id }) => id)}
-            className="platform-layout-list"
-            onSortingChange={setSorting}
-            onReorder={(activeId, overId) => {
-              const from = layoutEntryOrderIds.findIndex((id) => id === activeId);
-              const to = layoutEntryOrderIds.findIndex((id) => id === overId);
-              if (from >= 0 && to >= 0) commitLayoutEntryOrder(arrayMove(layoutEntryOrderIds, from, to));
-            }}
-          >
-            {entries.map((entry) => {
+          {(() => {
+            const isEntryEnabled = (entry: LayoutEntryItem) => {
+              if (entry.type === 'api-relay') return true;
+              if (entry.type === 'group' && entry.group) {
+                return entry.platformIds.some(
+                  (platformId) => !disabledSet.has(makePlatformEntryId(platformId)),
+                );
+              }
+              return !disabledSet.has(entry.id);
+            };
+            const orderedEntriesForDisplay = [
+              ...entries.filter(isEntryEnabled),
+              ...entries.filter((entry) => !isEntryEnabled(entry)),
+            ];
+            return (
+              <SortableLayoutList
+                items={orderedEntriesForDisplay.map(({ id }) => id)}
+                className="platform-layout-list"
+                onSortingChange={setSorting}
+                onReorder={(activeId, overId) => {
+                  const from = layoutEntryOrderIds.findIndex((id) => id === activeId);
+                  const to = layoutEntryOrderIds.findIndex((id) => id === overId);
+                  if (from >= 0 && to >= 0) commitLayoutEntryOrder(arrayMove(layoutEntryOrderIds, from, to));
+                }}
+              >
+                {orderedEntriesForDisplay.map((entry) => {
               const isApiRelayEntry = entry.type === 'api-relay';
               const selected = isSidebarEntrySelected(entry.id);
               const sidebarDisabled = sidebarFull && !selected;
@@ -1244,10 +1300,17 @@ export function PlatformLayoutModal({
                   (platformId) => !disabledSet.has(makePlatformEntryId(platformId)),
                 );
 
+              const isEntryDisabled = isApiRelayEntry
+                ? false
+                : isGroup
+                  ? !groupAllEnabled
+                  : disabledSet.has(entry.id);
+
               const rowClass = [
                 'platform-layout-row',
                 isApiRelayEntry ? 'is-api-relay-entry' : '',
                 entry.hidden ? 'is-hidden' : '',
+                isEntryDisabled ? 'is-row-disabled' : 'is-row-active',
               ]
                 .join(' ')
                 .trim();
@@ -1256,7 +1319,7 @@ export function PlatformLayoutModal({
                 <SortableLayoutItem
                   key={entry.id}
                   id={entry.id}
-                  className={`platform-layout-entry ${entry.type === 'group' ? 'is-group-entry' : ''}`}
+                  className={`platform-layout-entry ${entry.type === 'group' ? 'is-group-entry' : ''}${groupExpanded ? ' is-expanded' : ''}`}
                 >
                   {(handle) => <>
                   <div
@@ -1335,124 +1398,144 @@ export function PlatformLayoutModal({
 
                     </div>
 
-                    <div className="platform-layout-controls-grid" onClick={(event) => event.stopPropagation()}>
-                      {/* 启用排在最前：它是影响面最大的动作（会停止一切后台活动） */}
-                      {isApiRelayEntry && (
-                        <span className="platform-layout-toggle platform-layout-enable-placeholder" aria-hidden="true">
-                          <span className="platform-layout-checkbox-placeholder" />
-                          <span>{t('platformLayout.enabledToggle', '启用')}</span>
-                        </span>
-                      )}
-                      {entry.type === 'platform' && (
-                        <label
-                          className={`platform-layout-toggle ${disabledSet.has(entry.id) ? 'is-disabled' : ''}`}
-                          title={t('platformLayout.disabledHint', '禁用后该平台的所有自动活动将停止，且其在应用设置中的配置项一并隐藏')}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={!disabledSet.has(entry.id)}
-                            onChange={(event) => {
-                              const platformId = parsePlatformEntryId(entry.id);
-                              if (!platformId) {
-                                return;
-                              }
-                              setDisabledPlatform(platformId, !event.target.checked);
-                            }}
-                          />
-                          <span>{t('platformLayout.enabledToggle', '启用')}</span>
-                        </label>
-                      )}
-
-                      {isGroup && (
-                        <label
-                          className={`platform-layout-toggle ${groupAllEnabled ? '' : 'is-disabled'}`}
-                          title={t('platformLayout.groupEnabledHint', '批量启用/禁用该分组内的所有平台')}
-                        >
-                          <input
-                            type="checkbox"
-                            checked={groupAllEnabled}
-                            onChange={() =>
-                              entry.platformIds.forEach((platformId) =>
-                                setDisabledPlatform(platformId, groupAllEnabled),
-                              )
-                            }
-                          />
-                          <span>{t('platformLayout.enabledToggle', '启用')}</span>
-                        </label>
-                      )}
-
-                      <label className={`platform-layout-toggle${sidebarDisabled ? ' is-disabled' : ''}`}>
-                        <input
-                          type="checkbox"
-                          checked={selected}
-                          disabled={sidebarDisabled}
-                          onChange={(event) => setSidebarSelection(entry, event.target.checked)}
-                        />
-                        <span>{t('platformLayout.sidebarToggle', '侧边栏显示')}</span>
-                      </label>
-
-                      <label className="platform-layout-toggle">
-                        <input
-                          type="checkbox"
-                          checked={isApiRelayEntry ? apiRelayDashboardVisible : !entry.hidden}
-                          onChange={(event) => {
-                            if (isApiRelayEntry) {
-                              setApiRelayDashboardVisible(event.target.checked);
-                              return;
-                            }
-                            setHiddenEntry(entry.id as PlatformLayoutEntryId, !event.target.checked);
-                          }}
-                        />
-                        <span>{t('platformLayout.dashboardToggle', '仪表盘显示')}</span>
-                      </label>
-
-                      <label
-                        className={`platform-layout-toggle ${isApiRelayEntry ? 'is-disabled' : ''}`}
-                        title={
-                          isApiRelayEntry
-                            ? t('platformLayout.apiRelayTrayDisabled', '中转站暂不支持菜单栏显示')
-                            : undefined
-                        }
+                    <div className="platform-layout-controls-grid is-compact-controls" onClick={(event) => event.stopPropagation()}>
+                      <ActionMenu
+                        portal
+                        preferredPlacement="bottom"
+                        trigger={<MoreHorizontal size={16} />}
+                        triggerClassName="meridian-card-more-trigger"
+                        triggerTitle={t('meridian.accounts.moreTools', 'More Tools')}
                       >
-                        <input
-                          type="checkbox"
-                          checked={groupTrayEnabled}
-                          disabled={isApiRelayEntry}
-                          readOnly={isApiRelayEntry}
-                          onChange={() => {
-                            if (isApiRelayEntry) {
-                              return;
-                            }
-                            const target = !groupTrayEnabled;
-                            entry.platformIds.forEach((platformId) => setTrayPlatform(platformId, target));
-                          }}
-                        />
-                        <span>{t('platformLayout.trayToggle', '菜单栏显示')}</span>
-                      </label>
-
-                      {entry.group ? (
-                        <button
-                          type="button"
-                          className="action-btn"
-                          onClick={() => openEditGroupEditor(entry.group!)}
-                          title={t('platformLayout.editGroup', '编辑')}
-                          aria-label={t('platformLayout.editGroup', '编辑')}
-                        >
-                          <Pencil size={13} />
-                        </button>
-                      ) : isApiRelayEntry ? (
-                        <button
-                          type="button"
-                          className="action-btn"
-                          disabled
-                          title={t('platformLayout.editGroup', '编辑')}
-                          aria-label={t('platformLayout.editGroup', '编辑')}
-                        >
-                          <Pencil size={13} />
-                        </button>
-                      ) : (
-                        <span className="platform-layout-empty-edit-slot" />
-                      )}
+                        {(close) => (
+                          <>
+                            {entry.type === 'platform' && (
+                              <button
+                                type="button"
+                                role="menuitemcheckbox"
+                                aria-checked={!disabledSet.has(entry.id)}
+                                className="meridian-dropdown-item"
+                                title={t('platformLayout.disabledHint', '禁用后该平台的所有自动活动将停止，且其在应用设置中的配置项一并隐藏')}
+                                onClick={() => {
+                                  const platformId = parsePlatformEntryId(entry.id);
+                                  if (!platformId) {
+                                    return;
+                                  }
+                                  setDisabledPlatform(platformId, !disabledSet.has(entry.id));
+                                }}
+                              >
+                                <span>{t('platformLayout.enabledToggle', '启用')}</span>
+                                {!disabledSet.has(entry.id) && (
+                                  <span className="meridian-dropdown-item-check">
+                                    <Check size={14} />
+                                  </span>
+                                )}
+                              </button>
+                            )}
+                            {isGroup && (
+                              <button
+                                type="button"
+                                role="menuitemcheckbox"
+                                aria-checked={groupAllEnabled}
+                                className="meridian-dropdown-item"
+                                title={t('platformLayout.groupEnabledHint', '批量启用/禁用该分组内的所有平台')}
+                                onClick={() =>
+                                  entry.platformIds.forEach((platformId) =>
+                                    setDisabledPlatform(platformId, groupAllEnabled),
+                                  )
+                                }
+                              >
+                                <span>{t('platformLayout.enabledToggle', '启用')}</span>
+                                {groupAllEnabled && (
+                                  <span className="meridian-dropdown-item-check">
+                                    <Check size={14} />
+                                  </span>
+                                )}
+                              </button>
+                            )}
+                            {!isApiRelayEntry && (
+                              <div className="meridian-dropdown-divider" role="separator" />
+                            )}
+                            <button
+                              type="button"
+                              role="menuitemcheckbox"
+                              aria-checked={selected}
+                              className="meridian-dropdown-item"
+                              disabled={sidebarDisabled}
+                              onClick={() => setSidebarSelection(entry, !selected)}
+                            >
+                              <span>{t('platformLayout.sidebarToggle', '侧边栏显示')}</span>
+                              {selected && (
+                                <span className="meridian-dropdown-item-check">
+                                  <Check size={14} />
+                                </span>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              role="menuitemcheckbox"
+                              aria-checked={isApiRelayEntry ? apiRelayDashboardVisible : !entry.hidden}
+                              className="meridian-dropdown-item"
+                              onClick={() => {
+                                if (isApiRelayEntry) {
+                                  setApiRelayDashboardVisible(!apiRelayDashboardVisible);
+                                  return;
+                                }
+                                setHiddenEntry(entry.id as PlatformLayoutEntryId, !entry.hidden);
+                              }}
+                            >
+                              <span>{t('platformLayout.dashboardToggle', '仪表盘显示')}</span>
+                              {(isApiRelayEntry ? apiRelayDashboardVisible : !entry.hidden) && (
+                                <span className="meridian-dropdown-item-check">
+                                  <Check size={14} />
+                                </span>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              role="menuitemcheckbox"
+                              aria-checked={groupTrayEnabled}
+                              className="meridian-dropdown-item"
+                              disabled={isApiRelayEntry}
+                              title={
+                                isApiRelayEntry
+                                  ? t('platformLayout.apiRelayTrayDisabled', '中转站暂不支持菜单栏显示')
+                                  : undefined
+                              }
+                              onClick={() => {
+                                if (isApiRelayEntry) {
+                                  return;
+                                }
+                                const target = !groupTrayEnabled;
+                                entry.platformIds.forEach((platformId) => setTrayPlatform(platformId, target));
+                              }}
+                            >
+                              <span>{t('platformLayout.trayToggle', '菜单栏显示')}</span>
+                              {groupTrayEnabled && (
+                                <span className="meridian-dropdown-item-check">
+                                  <Check size={14} />
+                                </span>
+                              )}
+                            </button>
+                            {entry.group && (
+                              <>
+                                <div className="meridian-dropdown-divider" role="separator" />
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  className="meridian-dropdown-item"
+                                  onClick={() => {
+                                    close();
+                                    openEditGroupEditor(entry.group!);
+                                  }}
+                                >
+                                  <Pencil size={14} />
+                                  <span>{t('platformLayout.editGroup', '编辑')}</span>
+                                </button>
+                              </>
+                            )}
+                          </>
+                        )}
+                      </ActionMenu>
                     </div>
                   </div>
 
@@ -1655,6 +1738,8 @@ export function PlatformLayoutModal({
               );
             })}
           </SortableLayoutList>
+            );
+          })()}
         </div>
 
         {groupEditorOpen && (

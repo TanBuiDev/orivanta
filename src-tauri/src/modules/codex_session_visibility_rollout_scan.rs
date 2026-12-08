@@ -223,7 +223,7 @@ fn read_rollout_summary(path: &Path) -> Result<Option<RolloutVisibilityScan>, St
         Ok(scan) => Ok(Some(scan)),
         Err(error) if error.kind() == std::io::ErrorKind::InvalidData => {
             modules::logger::log_warn(&format!(
-                "跳过非 UTF-8 Codex rollout 文件 ({}): {}",
+                "Skipping non-UTF-8 Codex rollout file ({}): {}",
                 path.display(),
                 error
             ));

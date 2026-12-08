@@ -165,7 +165,7 @@ fn record_result(item: &WakeupVerificationStateItem) -> Result<(), String> {
             if let Ok(mut account) = modules::load_account(&item.account_id) {
                 if account.disabled {
                     modules::logger::log_info(&format!(
-                        "[WakeupVerification] 验证成功，自动解除禁用状态: {}",
+                        "[WakeupVerification] Verification succeeded, automatically clearing disabled status: {}",
                         account.email
                     ));
                     account.clear_disabled();
@@ -397,7 +397,7 @@ pub async fn run_batch(
             .and_then(|result| result);
         if let Err(error) = result {
             modules::logger::log_warn(&format!(
-                "[WakeupVerification] 保存账号验证结果失败: {error}"
+                "[WakeupVerification] Failed to save account verification result: {error}"
             ));
             storage_error.get_or_insert(error);
         }
@@ -455,7 +455,7 @@ pub async fn run_batch(
     .map_err(|error| error.to_string())
     .and_then(|result| result);
     if let Err(error) = result {
-        modules::logger::log_warn(&format!("[WakeupVerification] 保存验证历史失败: {error}"));
+        modules::logger::log_warn(&format!("[WakeupVerification] Failed to save verification history: {error}"));
         storage_error.get_or_insert(error);
     }
 

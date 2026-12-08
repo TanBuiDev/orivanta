@@ -130,7 +130,7 @@ pub fn inject_zcode_account(app: AppHandle, account_id: String) -> Result<String
     if let Err(error) =
         zcode_instance::update_default_settings(Some(Some(account_id)), None, Some(false))
     {
-        logger::log_warn(&format!("更新 ZCode 默认实例绑定账号失败: {}", error));
+        logger::log_warn(&format!("Failed to update ZCode default instance bound account: {}", error));
     }
     let args = process::parse_extra_args(&settings.extra_args);
     match zcode_instance::start_default(&args) {

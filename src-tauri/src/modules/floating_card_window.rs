@@ -193,7 +193,7 @@ fn ensure_floating_card_window_with_label<R: Runtime>(
         .map_err(|err| err.to_string())?;
 
     apply_native_floating_card_window_shape(&window)?;
-    logger::log_info(&format!("[FloatingCard] 悬浮卡片窗口已创建: {}", label));
+    logger::log_info(&format!("[FloatingCard] Floating card window created: {}", label));
     Ok((window, true))
 }
 
@@ -554,7 +554,7 @@ fn ensure_main_window<R: Runtime>(app: &AppHandle<R>) -> Result<(WebviewWindow<R
 
     let destroyed_to_tray = main_window_tray_state().destroyed_to_tray;
     logger::log_info(&format!(
-        "[Window] 开始重建主窗口 WebView (destroyed_to_tray={})",
+        "[Window] Rebuilding main window WebView (destroyed_to_tray={})",
         destroyed_to_tray
     ));
     let window_config = clone_main_window_config(app)?;
@@ -571,7 +571,7 @@ fn ensure_main_window<R: Runtime>(app: &AppHandle<R>) -> Result<(WebviewWindow<R
     // Builder already got size from config; re-apply for maximized / DPI edge cases.
     main_window_state::restore_to_window(&window);
 
-    logger::log_info("[Window] WebView 主窗口已重新创建");
+    logger::log_info("[Window] WebView main window recreated");
     Ok((window, true))
 }
 
@@ -604,7 +604,7 @@ pub fn resume_requested_main_window_restore<R: Runtime>(app: &AppHandle<R>) {
     let restore_requested = main_window_tray_state().take_restore_request();
     if restore_requested && !APP_EXIT_REQUESTED.load(Ordering::SeqCst) {
         if let Err(err) = show_main_window(app) {
-            logger::log_warn(&format!("[Window] 托盘销毁后恢复主窗口失败: {}", err));
+            logger::log_warn(&format!("[Window] Failed to restore main window after tray destruction: {}", err));
         }
     }
 }
@@ -624,7 +624,7 @@ pub fn destroy_main_window_to_tray<R: Runtime>(window: &Window<R>) -> Result<(),
         std::thread::sleep(std::time::Duration::from_millis(300));
         process_memory::trim_idle_process_memory();
     });
-    logger::log_info("[Window] 主窗口 WebView 已销毁并保留托盘进程");
+    logger::log_info("[Window] Main window WebView destroyed while keeping tray process");
     Ok(())
 }
 
@@ -638,7 +638,7 @@ pub fn show_main_window_and_navigate<R: Runtime>(
     let should_defer_navigation = must_recreate_main_window(window_present, destroyed_to_tray);
     if should_defer_navigation {
         set_pending_main_window_navigation(page)?;
-        logger::log_info(&format!("[Window] 主窗口将重建，延迟导航到: {}", page));
+        logger::log_info(&format!("[Window] Main window will rebuild, deferring navigation to: {}", page));
     }
     if let Err(err) = show_main_window(app) {
         if should_defer_navigation {
@@ -679,7 +679,7 @@ pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
     }
     let (window, created) = ensure_main_window(app)?;
 
-    logger::log_info(&format!("[Window] 尝试恢复主窗口 (recreated={})", created));
+    logger::log_info(&format!("[Window] Attempting to restore main window (recreated={})", created));
     #[cfg(target_os = "macos")]
     show_macos_application(app);
 
@@ -689,7 +689,7 @@ pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
     // The window event loop focuses only a visible window. A separate deferred
     // restore could bring the main window back after the user closes it again.
     if let Err(err) = window.set_focus() {
-        logger::log_warn(&format!("[Window] WebView 主窗口聚焦失败: {}", err));
+        logger::log_warn(&format!("[Window] Failed to focus WebView main window: {}", err));
     }
 
     #[cfg(target_os = "macos")]
@@ -697,7 +697,7 @@ pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
 
     if created {
         *main_window_tray_state() = MainWindowTrayState::default();
-        logger::log_info("[Window] 主窗口恢复完成，前端将重新加载");
+        logger::log_info("[Window] Main window restored, frontend will reload");
     }
 
     Ok(())
@@ -706,7 +706,7 @@ pub fn show_main_window<R: Runtime>(app: &AppHandle<R>) -> Result<(), String> {
 #[cfg(target_os = "macos")]
 fn show_macos_application<R: Runtime>(app: &AppHandle<R>) {
     if let Err(err) = app.show() {
-        logger::log_warn(&format!("[Window] macOS 应用取消隐藏失败: {}", err));
+        logger::log_warn(&format!("[Window] Failed to unhide macOS app: {}", err));
     }
 }
 
@@ -723,7 +723,7 @@ fn activate_macos_application<R: Runtime>(app: &AppHandle<R>) {
         #[allow(deprecated)]
         ns_app.activateIgnoringOtherApps(true);
     }) {
-        logger::log_warn(&format!("[Window] macOS 应用激活失败: {}", err));
+        logger::log_warn(&format!("[Window] Failed to activate macOS app: {}", err));
     }
 }
 
@@ -736,7 +736,7 @@ fn send_hidden_notification<R: Runtime>(app: &AppHandle<R>) {
     let body = i18n::translate(&locale, "floatingCard.hiddenNotification.body", &[]);
 
     if let Err(err) = app.notification().builder().title(&title).body(body).show() {
-        logger::log_warn(&format!("[FloatingCard] 发送关闭引导通知失败: {}", err));
+        logger::log_warn(&format!("[FloatingCard] Failed to send close-guide notification: {}", err));
     }
 }
 
@@ -756,11 +756,11 @@ fn send_hidden_notification<R: Runtime>(app: &AppHandle<R>) {
             .asynchronous(true);
 
         if let Err(err) = mac_notification_sys::set_application(&bundle_identifier) {
-            logger::log_warn(&format!("[FloatingCard] 设置通知应用标识失败: {}", err));
+            logger::log_warn(&format!("[FloatingCard] Failed to set notification app ID: {}", err));
         }
 
         if let Err(err) = notification.send() {
-            logger::log_warn(&format!("[FloatingCard] 发送关闭引导通知失败: {}", err));
+            logger::log_warn(&format!("[FloatingCard] Failed to send close-guide notification: {}", err));
         }
     });
 }

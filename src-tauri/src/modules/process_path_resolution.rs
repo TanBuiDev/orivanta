@@ -2286,13 +2286,13 @@ $pkgs |
         powershell_output_with_timeout(&["-Command", script], WINDOWS_PROCESS_PROBE_TIMEOUT)
     else {
         crate::modules::logger::log_warn(
-            "[Path Detect] 读取商店包注册信息失败（PowerShell 调用失败）",
+            "[Path Detect] Failed to read Store package registration info (PowerShell call failed)",
         );
         return packages;
     };
     if !output.status.success() {
         crate::modules::logger::log_warn(&format!(
-            "[Path Detect] 读取商店包注册信息失败: status={}, stderr={}",
+            "[Path Detect] Failed to read Store package registration info: status={}, stderr={}",
             output.status,
             String::from_utf8_lossy(&output.stderr).trim()
         ));
@@ -2337,7 +2337,7 @@ fn detect_codex_store_gui_exe() -> Option<std::path::PathBuf> {
             return Some(exe);
         }
         crate::modules::logger::log_warn(&format!(
-            "[Path Detect] 商店包 {} 的安装目录里没有可用的 ChatGPT.exe: {}",
+            "[Path Detect] No usable ChatGPT.exe found in Store package {} install directory: {}",
             package.family_name,
             package.install_location.to_string_lossy()
         ));
@@ -2610,6 +2610,47 @@ fn detect_opencode_exec_path() -> Option<std::path::PathBuf> {
     }
 
     None
+}
+
+#[derive(serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+pub(crate) struct DesktopLaunchPath {
+    pub configured_path: Option<String>,
+    pub resolved_path: Option<std::path::PathBuf>,
+    pub uses_configured_path: bool,
+}
+
+pub(crate) fn detect_preview_desktop_path(app: &str) -> Option<std::path::PathBuf> {
+    match app {
+        "antigravity" | "antigravity_ide" => detect_antigravity_exec_path(),
+        "antigravity_legacy" => detect_antigravity_legacy_exec_path(),
+        "codebuddy" => detect_codebuddy_exec_path(),
+        "codebuddy_cn" => detect_codebuddy_cn_exec_path(),
+        _ => None,
+    }
+}
+
+pub(crate) fn inspect_preview_desktop_path(app: &str) -> Option<DesktopLaunchPath> {
+    let current = config::get_user_config();
+    let configured_path = normalize_custom_path(Some(match app {
+        "antigravity" | "antigravity_ide" => &current.antigravity_app_path,
+        "antigravity_legacy" => &current.antigravity_legacy_app_path,
+        "codebuddy" => &current.codebuddy_app_path,
+        "codebuddy_cn" => &current.codebuddy_cn_app_path,
+        _ => return None,
+    }));
+    let configured_executable = configured_path.as_deref().and_then(|path| match app {
+        "codebuddy" => resolve_codebuddy_macos_exec_path(path),
+        "codebuddy_cn" => resolve_codebuddy_cn_macos_exec_path(path),
+        _ => resolve_antigravity_configured_path(path, app == "antigravity_legacy"),
+    });
+    let uses_configured_path = configured_executable.is_some();
+    let resolved_path = configured_executable.or_else(|| detect_preview_desktop_path(app));
+    Some(DesktopLaunchPath {
+        configured_path,
+        resolved_path,
+        uses_configured_path,
+    })
 }
 
 #[derive(serde::Serialize)]
@@ -3042,7 +3083,7 @@ fn resolve_codex_launch_path() -> Result<std::path::PathBuf, String> {
             return Ok(path.to_path_buf());
         }
         crate::modules::logger::log_warn(&format!(
-            "[Codex Start] 配置路径已失效或不是桌面主程序，准备重新探测: {}",
+            "[Codex Start] Configured path is invalid or not the desktop main executable, re-detecting: {}",
             path.to_string_lossy()
         ));
     }
@@ -3050,7 +3091,7 @@ fn resolve_codex_launch_path() -> Result<std::path::PathBuf, String> {
     if let Some(detected) = detect_codex_store_gui_exe() {
         update_app_path_in_config("codex", &detected, &configured);
         crate::modules::logger::log_info(&format!(
-            "[Codex Start] 已自动探测并写回 Codex 启动路径: {}",
+            "[Codex Start] Auto-detected and saved Codex launch path: {}",
             detected.to_string_lossy()
         ));
         return Ok(detected);

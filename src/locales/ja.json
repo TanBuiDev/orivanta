@@ -37,7 +37,8 @@
     "cliAuth": "agy は自身の認証設定に従います。API キーや Google Cloud の認証情報を設定している場合は、そちらが優先されます。",
     "cliMissing": "agy が見つかりません。公式の Antigravity CLI をインストールして再試行してください。",
     "terminalFailed": "ターミナルを準備できませんでした。{{error}}",
-    "switchedTerminalFailed": "アカウントは切り替わりましたが、ターミナルを開けませんでした。{{error}}"
+    "switchedTerminalFailed": "アカウントは切り替わりましたが、ターミナルを開けませんでした。{{error}}",
+    "ideSharedAccountHint": "Antigravity IDE 2.6 以降では、すべてのインスタンスが Google のログイン状態を共有します。ここでアカウントを切り替えると、開いている他のインスタンスにも影響します。"
   },
   "pelican": {
     "caseKinds": {
@@ -198,6 +199,7 @@
     "providerClear": "選択を解除"
   },
   "common": {
+    "previewTruncated": "プレビューには内容の一部だけが表示されます。コピーやダウンロードには JSON 全体が含まれます。",
     "collapseAll": "すべて折りたたむ",
     "expandAll": "すべて展開",
     "syncing": "同期中…",
@@ -472,7 +474,16 @@
         "clearLogs": "クリア",
         "historyLoadFailed": "自動チェックイン履歴の読み込みに失敗しました：{{message}}",
         "historyLoading": "自動チェックイン履歴を読み込んでいます...",
-        "noHistory": "直近 30 日間の自動チェックイン記録はありません"
+        "noHistory": "直近 30 日間の自動チェックイン記録はありません",
+        "durationMs": "{{value}} ミリ秒",
+        "durationSec": "{{value}} 秒",
+        "durationTitle": "累計チェックイン時間",
+        "statusSuccessCount": "成功 ({{done}}/{{total}})",
+        "statusPartialCount": "一部成功 ({{done}}/{{total}})",
+        "statusIncomplete": "未完了",
+        "detailSuccess": "チェックイン済み",
+        "detailAlreadyChecked": "本日受取済み",
+        "detailFailed": "チェックイン失敗"
       },
       "addAccount": "アカウントを追加",
       "columns": {
@@ -925,7 +936,8 @@
       "stopped": "停止",
       "restarting": "再起動中",
       "starting": "起動",
-      "ready": "準備完了"
+      "ready": "準備完了",
+      "firstLaunchInitializing": "初回起動を準備しています…"
     },
     "labels": {
       "path": "ディレクトリ",
@@ -1304,7 +1316,7 @@
       "trayIconStyleDesc": "システムの単色アイコンまたは元のカラーアプリアイコンを選択します",
       "trayIconStyleTemplate": "単色アイコン",
       "trayIconStyleColor": "カラーアイコン",
-      "menuBarLeftClick": "メニューバーアイコンの左クリック操作",
+      "menuBarLeftClick": "メニューバーの左クリック",
       "menuBarLeftClickMenu": "使用枠メニューを開く",
       "menuBarLeftClickWindow": "メインウインドウを開く",
       "floatingCardStartup": "起動時にフローティングカードを表示",
@@ -1565,7 +1577,6 @@
       "webdavAllowedDomainsDesc": "カンマ区切り。空なら制限なし",
       "claudeQuotaDisplayRemaining": "Claude 残量%表示",
       "claudeQuotaDisplayRemainingDesc": "既定は使用済み%。オンで残量%。自動切替と警告は使用率基準のままです。",
-      "menuBarLeftClick": "メニューバーの左クリック",
       "menuBarLeftClickDesc": "右クリックでは常に利用枠メニューを開きます。",
       "menuBarLeftClickQuotaMenu": "利用枠メニュー",
       "menuBarLeftClickMainWindow": "メインウィンドウ",
@@ -1604,11 +1615,7 @@
         "nativePredictionsDesc": "既定ではオンです。候補の生成には現在の会話の API プロバイダーとモデルが使用され、API 使用量が増えます。設定を変更したら、対象の Codex インスタンスを再起動し、Cockpit Tools は起動したままにしてください。"
       },
       "timeDisplayMode": "時刻表示",
-      "timeDisplayModeDesc": "アカウントカードと一覧に表示する時刻。既定は切替時刻です",
-      "menuBarLeftClick": "メニューバーの左クリック",
-      "menuBarLeftClickDesc": "右クリックでは常に利用枠メニューを開きます。",
-      "menuBarLeftClickQuotaMenu": "利用枠メニュー",
-      "menuBarLeftClickMainWindow": "メインウィンドウ"
+      "timeDisplayModeDesc": "アカウントカードと一覧に表示する時刻。既定は切替時刻です"
     },
     "network": {
       "apiTitle": "反重力コックピット API",
@@ -1839,6 +1846,9 @@
         "codexTopLayoutImportFailed": "他の設定はインポートされましたが、タブ配置を保存できませんでした。インポートを再試行してください。",
         "platformLayoutImportFailed": "一部の設定は取り込まれている場合があります。プラットフォームのレイアウトを保存できませんでした。もう一度取り込んでください。",
         "unsupportedVersion": "このアプリのバージョンではそのパッケージ版をサポートしていません"
+      },
+      "webdav": {
+        "ancestorsHint": "ヒント: 親ディレクトリが存在しません。WebDAV のリモートディレクトリが既存のフォルダを指しているか確認してください。"
       }
     },
     "webdav": {
@@ -1974,7 +1984,14 @@
       "windowsApp": "Microsoft Store アプリ",
       "defaultOnly": "既定のデスクトップ用のみ。複数インスタンスには実際の Claude.exe を選択してください。",
       "claudeScanEmpty": "Claude Desktop ターゲットが見つかりません。Claude.exe を手動で選ぶか、スキャン範囲を調整してください。",
-      "claudeTargetPlaceholder": "Claude.exe のパスまたは shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Claude.exe のパスまたは shell:AppsFolder\\...",
+      "autoDetect": "自動検出",
+      "installationGuide": "公式インストールガイド",
+      "noInstallation": "{{app}} が見つかりません。",
+      "checkFailed": "パスの確認に失敗しました",
+      "configured": "設定済み",
+      "detected": "自動検出",
+      "copyInstallCommand": "インストールコマンドをコピー"
     },
     "modal": {
       "desc": "{{app}} のアプリパスが見つかりません。続行するには今すぐ設定してください。"
@@ -2081,7 +2098,8 @@
         "empty": "タグを入力してください",
         "tooLong": "タグは{{max}}文字以内で入力してください",
         "duplicate": "タグは既に存在します",
-        "tooMany": "タグは最大{{max}}件まで追加できます"
+        "tooMany": "タグは最大{{max}}件まで追加できます",
+        "globalRenameFailed": "グローバルタグの名前変更に失敗しました"
       },
       "notesLabel": "メモ",
       "notesPlaceholder": "メモを入力。空欄でクリア",
@@ -2626,7 +2644,8 @@
       "executionMode": "実行モード",
       "executionModeAuto": "直接実行",
       "executionModeConfirm": "確認が必要",
-      "confirmTimeout": "確認タイムアウト"
+      "confirmTimeout": "確認タイムアウト",
+      "advancedSettings": "詳細設定"
     },
     "test": {
       "modelsLabel": "起動するモデル",
@@ -3073,6 +3092,7 @@
     "switched": "{{email}} に切り替えました",
     "switchFailed": "切り替え失敗: {{error}}",
     "authError": {
+      "reauthEmailInUse": "メールアドレス {{email}} は別の Codex アカウントで既に使用されています。",
       "refreshFailed": "Tokenの更新に失敗しました：{{error}}",
       "badge": "認証エラー",
       "refreshTokenReused": "Codex の認証が無効です。refresh_token は別のクライアントまたはインスタンスで既に使用されています。再ログインし、公式 Codex、他のインスタンス、外部ツールで同じアカウントを同時に更新しないでください。",
@@ -6651,6 +6671,10 @@
       "legacyReasonQuota": "残量低下",
       "legacyReasonManual": "手動リセット",
       "legacyReasonCheck": "バックグラウンド確認"
+    },
+    "modelRouting": {
+      "providerModelsCount": "{{name}} · {{count}} モデル",
+      "providerModelsUnfetched": "{{name}} · 未取得"
     }
   },
   "githubCopilot": {
@@ -7642,6 +7666,14 @@
     },
     "quota": {
       "usedOfTotal": "{{used}} / {{total}}​"
+    },
+    "packages": {
+      "enterprise": "エンタープライズ版",
+      "extra": "追加パック",
+      "activity": "キャンペーン特典",
+      "trial": "トライアルパック",
+      "pro": "Pro サブスクリプション",
+      "basic": "基本パック"
     }
   },
   "qoder": {
@@ -7701,6 +7733,9 @@
     },
     "empty": {
       "desc": "「アカウントを追加」をクリックすると、認証ログイン、ローカルインポート、または JSON インポートを利用できます。"
+    },
+    "clientTarget": {
+      "desktop": "Qoder デスクトップ"
     }
   },
   "trae": {
@@ -8075,7 +8110,8 @@
       "until": "{{model}} の前回確認は制限中、解除 {{time}}",
       "unavailable": "{{model}} の前回確認は制限中",
       "failed": "{{model}} の前回確認に失敗"
-    }
+    },
+    "growthCenterWindowTitle": "WorkBuddy 成長センター - {{email}}"
   },
   "minimaxCode": {
     "credentialRefresh": {
@@ -9554,7 +9590,14 @@
       "sessions": "セッション",
       "turns": "ターン",
       "total": "合計",
-      "updatedAt": "更新日時"
+      "updatedAt": "更新日時",
+      "input": "入力",
+      "thinking": "思考",
+      "output": "出力",
+      "cache": "キャッシュ",
+      "clearFilters": "フィルター解除",
+      "sourceDetails": "データソースとスキャン詳細",
+      "activeFilters": "適用中のフィルター"
     },
     "pagination": {
       "info": "{{page}} / {{totalPages}} ページ（全 {{totalItems}} セッション）"
@@ -9573,6 +9616,83 @@
     "errors": {
       "loadFailed": "トークン使用量の読み込みに失敗しました：{{error}}",
       "syncFailed": "トークン使用量のスキャンに失敗しました：{{error}}"
+    }
+  },
+  "oauthCallback": {
+    "successTitle": "認証に成功しました！",
+    "successHint": "このウィンドウを閉じて Orivanta に戻ることができます。",
+    "failTitle": "認証に失敗しました",
+    "pendingTitle": "処理中",
+    "pendingHeading": "認証結果を処理しています",
+    "pendingHint": "コールバックが完了するまでお待ちください。",
+    "missingParamsHint": "認証パラメータが見つかりません。再度サインインしてください。",
+    "traeCallbackDone": "Trae サインインコールバック完了",
+    "traeCallbackFailed": "Trae サインインコールバック失敗",
+    "errReadRequest": "コールバックリクエストの読み取りに失敗しました。Orivanta に戻って再試行してください。",
+    "errInvalidRequest": "無効なコールバックリクエスト形式です。Orivanta に戻って再試行してください。",
+    "errInvalidUrl": "コールバック URL の解析に失敗しました。Orivanta に戻って再試行してください。",
+    "errMissingCode": "認証コードが見つかりません。Orivanta に戻って再試行してください。",
+    "errMissingState": "認証ステートが見つかりません。Orivanta に戻って再試行してください。",
+    "errStateMismatch": "認証ステートの検証に失敗しました。Orivanta に戻って再試行してください。",
+    "errTimeout": "OAuth コールバックがタイムアウトしました。もう一度お試しください。",
+    "errMissingRefreshToken": "Refresh Token が返されませんでした。\n\n原因: 以前にこのアプリを承認している可能性があります。\n\n対処方法:\n1. https://myaccount.google.com/permissions を開く\n2. Orivanta / Antigravity Tools のアクセス権を削除\n3. 再度アカウントを追加する"
+  },
+  "notifications": {
+    "wakeupConfirm": {
+      "title": "ウェイクアップタスク確認",
+      "body": "タスク: {{task}}\nアカウント: {{account}}\nモデル: {{model}}\nクリックして実行を確認"
+    },
+    "codexGatewayDown": {
+      "title": "Codex ローカルゲートウェイ利用不可",
+      "body": "ローカルゲートウェイの復旧に連続失敗したため公式設定に戻しました。Orivanta を開いて確認してください。({{error}})"
+    }
+  },
+  "webReport": {
+    "generatedAt": "生成日時",
+    "dataCollectedAt": "データ収集日時",
+    "service": "サービス",
+    "account": "アカウント",
+    "metric": "指標",
+    "used": "使用済み",
+    "remaining": "残り",
+    "status": "ステータス",
+    "note": "メモ"
+  },
+  "meridian": {
+    "overview": {
+      "nearestReset": "直近のリセット",
+      "activeSpotlight": "使用中のアカウント枠",
+      "readyStandby": "待機中の利用可能アカウント",
+      "allHealthy": "すべてのアカウントが正常です",
+      "tabHealth": "クォータと状態",
+      "tabTokens": "トークン統計",
+      "systemSummary": "システム概要",
+      "switchNow": "今すぐ切替"
+    },
+    "accounts": {
+      "compactList": "簡易リスト",
+      "fullManager": "詳細管理",
+      "moreTools": "その他のツール",
+      "switchAccount": "切り替え",
+      "showTokenStrip": "ローカルトークンを表示",
+      "hideTokenStrip": "ローカルトークンを非表示"
+    },
+    "tools": {
+      "title": "ツール",
+      "subtitle": "2FA、自動化、システムユーティリティ"
+    },
+    "settings": {
+      "searchPlaceholder": "設定を検索…",
+      "hiddenPlatforms": "非表示のプラットフォーム",
+      "noMatches": "一致する設定が見つかりません"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "設定のグローバルプロキシを使用します。無効な場合は既定のネットワークを使用します。",
+      "independentHint": "このアカウントのみに適用され、グローバルプロキシより優先されます。",
+      "restartHint": "初回の紐付け、解除、アカウント切り替え後は Antigravity を再起動してください。プロキシ障害時に直接接続へ切り替わることはありません。",
+      "hostHint": "Cockpit を起動したままにしてください。Cockpit の再起動後は、Cockpit からクライアントを再起動してプロキシ入口を復元してください。"
     }
   }
 }

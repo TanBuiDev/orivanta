@@ -37,7 +37,8 @@
     "cliAuth": "agy использует собственные настройки входа. Настроенный ключ API или данные Google Cloud имеют приоритет.",
     "cliMissing": "agy не найден. Установите официальный Antigravity CLI и повторите попытку.",
     "terminalFailed": "Не удалось подготовить терминал. {{error}}",
-    "switchedTerminalFailed": "Аккаунт сменён, но открыть терминал не удалось. {{error}}"
+    "switchedTerminalFailed": "Аккаунт сменён, но открыть терминал не удалось. {{error}}",
+    "ideSharedAccountHint": "Начиная с Antigravity IDE 2.6 все экземпляры используют общий сеанс Google. Смена аккаунта здесь также влияет на другие открытые экземпляры."
   },
   "pelican": {
     "caseKinds": {
@@ -198,6 +199,7 @@
     "providerClear": "Снять выделение"
   },
   "common": {
+    "previewTruncated": "В предпросмотре показана только часть содержимого. При копировании или скачивании включается весь JSON.",
     "collapseAll": "Свернуть всё",
     "expandAll": "Развернуть всё",
     "syncing": "Синхронизация…",
@@ -472,7 +474,16 @@
         "clearLogs": "Очистить",
         "historyLoadFailed": "Не удалось загрузить записи автоматического check-in: {{message}}",
         "historyLoading": "Загрузка записей автоматического check-in...",
-        "noHistory": "Нет записей авто-отметки за последние 30 дней"
+        "noHistory": "Нет записей авто-отметки за последние 30 дней",
+        "durationMs": "{{value}} мс",
+        "durationSec": "{{value}} с",
+        "durationTitle": "Общее время",
+        "statusSuccessCount": "Успешно ({{done}}/{{total}})",
+        "statusPartialCount": "Частично ({{done}}/{{total}})",
+        "statusIncomplete": "Не завершено",
+        "detailSuccess": "Отмечено",
+        "detailAlreadyChecked": "Получено сегодня",
+        "detailFailed": "Ошибка"
       },
       "addAccount": "Добавить аккаунт",
       "columns": {
@@ -925,7 +936,8 @@
       "stopped": "Остановлен",
       "restarting": "Перезапуск",
       "starting": "Начало",
-      "ready": "Готово"
+      "ready": "Готово",
+      "firstLaunchInitializing": "Подготовка к первому запуску…"
     },
     "labels": {
       "path": "Директория",
@@ -1304,7 +1316,7 @@
       "trayIconStyleDesc": "Выберите системный монохромный значок или исходный цветной значок приложения",
       "trayIconStyleTemplate": "Монохромный значок",
       "trayIconStyleColor": "Цветной значок",
-      "menuBarLeftClick": "Действие левого щелчка по значку в строке меню",
+      "menuBarLeftClick": "Левый клик в строке меню",
       "menuBarLeftClickMenu": "Открыть меню квот",
       "menuBarLeftClickWindow": "Открыть главное окно",
       "floatingCardStartup": "Показывать плавающую карточку при запуске",
@@ -1565,7 +1577,6 @@
       "webdavAllowedDomainsDesc": "Через запятую; пусто = без ограничений",
       "claudeQuotaDisplayRemaining": "Квота Claude как % остатка",
       "claudeQuotaDisplayRemainingDesc": "По умолчанию % использования. Вкл. = остаток. Авто-смена и алерты по использованию.",
-      "menuBarLeftClick": "Левый клик в строке меню",
       "menuBarLeftClickDesc": "Правый клик всегда открывает меню лимитов.",
       "menuBarLeftClickQuotaMenu": "Меню лимитов",
       "menuBarLeftClickMainWindow": "Главное окно",
@@ -1604,11 +1615,7 @@
         "nativePredictionsDesc": "По умолчанию включено. Подсказки используют поставщика API и модель текущего диалога, увеличивая расход API. После изменения настройки перезапустите соответствующие экземпляры Codex и оставьте Cockpit Tools запущенным."
       },
       "timeDisplayMode": "Показ времени",
-      "timeDisplayModeDesc": "Время в карточках и списках аккаунтов. По умолчанию — время переключения",
-      "menuBarLeftClick": "Левый клик в строке меню",
-      "menuBarLeftClickDesc": "Правый клик всегда открывает меню лимитов.",
-      "menuBarLeftClickQuotaMenu": "Меню лимитов",
-      "menuBarLeftClickMainWindow": "Главное окно"
+      "timeDisplayModeDesc": "Время в карточках и списках аккаунтов. По умолчанию — время переключения"
     },
     "network": {
       "apiTitle": "API антигравитационной кабины",
@@ -1839,6 +1846,9 @@
         "codexTopLayoutImportFailed": "Другие настройки импортированы, но порядок вкладок не удалось сохранить. Повторите импорт.",
         "platformLayoutImportFailed": "Некоторые настройки могли быть импортированы. Не удалось сохранить расположение платформ. Повторите импорт.",
         "unsupportedVersion": "Эта версия приложения не поддерживает такую версию пакета"
+      },
+      "webdav": {
+        "ancestorsHint": "Подсказка: родительский каталог не существует. Проверьте путь WebDAV."
       }
     },
     "webdav": {
@@ -1974,7 +1984,14 @@
       "windowsApp": "Приложение Microsoft Store",
       "defaultOnly": "Только для стандартного рабочего стола; для нескольких экземпляров выберите реальный Claude.exe.",
       "claudeScanEmpty": "Цель Claude Desktop не найдена. Выберите Claude.exe вручную или измените области сканирования.",
-      "claudeTargetPlaceholder": "Путь Claude.exe или shell:AppsFolder\\..."
+      "claudeTargetPlaceholder": "Путь Claude.exe или shell:AppsFolder\\...",
+      "autoDetect": "Найти автоматически",
+      "installationGuide": "Официальное руководство по установке",
+      "noInstallation": "{{app}} не обнаружен.",
+      "checkFailed": "Не удалось проверить путь",
+      "configured": "Настроено",
+      "detected": "Обнаружено автоматически",
+      "copyInstallCommand": "Копировать команду установки"
     },
     "modal": {
       "desc": "Путь приложения {{app}} не найден. Настройте его сейчас для продолжения."
@@ -2081,7 +2098,8 @@
         "empty": "Тег не может быть пустым",
         "tooLong": "Тег не может быть длиннее {{max}} символов",
         "duplicate": "Тег уже существует",
-        "tooMany": "Можно добавить не более {{max}} тегов"
+        "tooMany": "Можно добавить не более {{max}} тегов",
+        "globalRenameFailed": "Ошибка переименования"
       },
       "notesLabel": "Заметка",
       "notesPlaceholder": "Введите заметку. Оставьте пустым, чтобы очистить",
@@ -2626,7 +2644,8 @@
       "executionMode": "Режим выполнения",
       "executionModeAuto": "Выполнить сразу",
       "executionModeConfirm": "Требовать подтверждение",
-      "confirmTimeout": "Тайм-аут подтверждения"
+      "confirmTimeout": "Тайм-аут подтверждения",
+      "advancedSettings": "Расширенные настройки"
     },
     "test": {
       "modelsLabel": "Модели для запуска",
@@ -3073,6 +3092,7 @@
     "switched": "Переключено на {{email}}",
     "switchFailed": "Ошибка переключения: {{error}}",
     "authError": {
+      "reauthEmailInUse": "Адрес {{email}} уже принадлежит другой учётной записи Codex.",
       "refreshFailed": "Не удалось обновить Token: {{error}}",
       "badge": "Проблема авторизации",
       "refreshTokenReused": "Авторизация Codex недействительна: refresh_token уже был использован другим клиентом или экземпляром. Войдите снова и не обновляйте один и тот же аккаунт одновременно из официального Codex, других экземпляров или внешних инструментов.",
@@ -6651,6 +6671,10 @@
       "legacyReasonQuota": "Низкая квота",
       "legacyReasonManual": "Ручной сброс",
       "legacyReasonCheck": "Фоновая проверка"
+    },
+    "modelRouting": {
+      "providerModelsCount": "{{name}} · {{count}} мод.",
+      "providerModelsUnfetched": "{{name}} · Не получено"
     }
   },
   "githubCopilot": {
@@ -7642,6 +7666,14 @@
     },
     "quota": {
       "usedOfTotal": "{{used}} / {{total}}​"
+    },
+    "packages": {
+      "enterprise": "Корпоративный",
+      "extra": "Доп. пакет",
+      "activity": "Промо-пакет",
+      "trial": "Пробный пакет",
+      "pro": "Подписка Pro",
+      "basic": "Базовый пакет"
     }
   },
   "qoder": {
@@ -7701,6 +7733,9 @@
     },
     "empty": {
       "desc": "Нажмите «Добавить аккаунт», чтобы использовать вход, локальный импорт или импорт JSON."
+    },
+    "clientTarget": {
+      "desktop": "Qoder для ПК"
     }
   },
   "trae": {
@@ -8075,7 +8110,8 @@
       "until": "{{model}} ограничена при последней проверке, сброс {{time}}",
       "unavailable": "{{model}} ограничена при последней проверке",
       "failed": "Последняя проверка {{model}} не удалась"
-    }
+    },
+    "growthCenterWindowTitle": "Центр развития WorkBuddy - {{email}}"
   },
   "minimaxCode": {
     "credentialRefresh": {
@@ -9554,7 +9590,14 @@
       "sessions": "Сессии",
       "turns": "Ходы",
       "total": "Всего",
-      "updatedAt": "Обновлено"
+      "updatedAt": "Обновлено",
+      "input": "Вход",
+      "thinking": "Размышления",
+      "output": "Выход",
+      "cache": "Кэш",
+      "clearFilters": "Сбросить фильтры",
+      "sourceDetails": "Источник и детали сканирования",
+      "activeFilters": "Активные фильтры"
     },
     "pagination": {
       "info": "Страница {{page}} / {{totalPages}} (всего {{totalItems}} сессий)"
@@ -9573,6 +9616,83 @@
     "errors": {
       "loadFailed": "Не удалось загрузить статистику токенов: {{error}}",
       "syncFailed": "Ошибка сканирования токенов: {{error}}"
+    }
+  },
+  "oauthCallback": {
+    "successTitle": "Авторизация успешна!",
+    "successHint": "Вы можете закрыть это окно и вернуться в Orivanta.",
+    "failTitle": "Ошибка авторизации",
+    "pendingTitle": "Обработка",
+    "pendingHeading": "Обработка результата",
+    "pendingHint": "Пожалуйста, подождите.",
+    "missingParamsHint": "Отсутствуют параметры. Войдите снова.",
+    "traeCallbackDone": "Вход Trae завершён",
+    "traeCallbackFailed": "Ошибка входа Trae",
+    "errReadRequest": "Ошибка чтения запроса. Вернитесь в Orivanta.",
+    "errInvalidRequest": "Неверный формат запроса.",
+    "errInvalidUrl": "Ошибка разбора URL.",
+    "errMissingCode": "Отсутствует код авторизации.",
+    "errMissingState": "Отсутствует state.",
+    "errStateMismatch": "Ошибка проверки state.",
+    "errTimeout": "Время ожидания OAuth истекло.",
+    "errMissingRefreshToken": "Refresh Token не получен. Отзовите доступ на https://myaccount.google.com/permissions и повторите."
+  },
+  "notifications": {
+    "wakeupConfirm": {
+      "title": "Подтверждение пробуждения",
+      "body": "Задача: {{task}}\nАккаунт: {{account}}\nМодель: {{model}}\nНажмите для подтверждения"
+    },
+    "codexGatewayDown": {
+      "title": "Локальный шлюз Codex недоступен",
+      "body": "Не удалось восстановить локальный шлюз. Откройте Orivanta. ({{error}})"
+    }
+  },
+  "webReport": {
+    "generatedAt": "Создано",
+    "dataCollectedAt": "Собрано",
+    "service": "Сервис",
+    "account": "Аккаунт",
+    "metric": "Метрика",
+    "used": "Использовано",
+    "remaining": "Осталось",
+    "status": "Статус",
+    "note": "Примечание"
+  },
+  "meridian": {
+    "overview": {
+      "nearestReset": "Ближайший сброс",
+      "activeSpotlight": "Квота активного аккаунта",
+      "readyStandby": "Готовые резервные аккаунты",
+      "allHealthy": "Все аккаунты в норме",
+      "tabHealth": "Квоты и состояние",
+      "tabTokens": "Аналитика токенов",
+      "systemSummary": "Сводка системы",
+      "switchNow": "Переключить"
+    },
+    "accounts": {
+      "compactList": "Компактный список",
+      "fullManager": "Полное управление",
+      "moreTools": "Ещё инструменты",
+      "switchAccount": "Переключить",
+      "showTokenStrip": "Показать локальные токены",
+      "hideTokenStrip": "Скрыть локальные токены"
+    },
+    "tools": {
+      "title": "Инструменты",
+      "subtitle": "2FA, автоматизация и утилиты"
+    },
+    "settings": {
+      "searchPlaceholder": "Поиск настроек…",
+      "hiddenPlatforms": "Скрытые платформы",
+      "noMatches": "Настройки не найдены"
+    }
+  },
+  "antigravity": {
+    "proxy": {
+      "followHint": "Используется глобальный прокси из настроек; если он отключён — сеть по умолчанию.",
+      "independentHint": "Применяется только к этому аккаунту и имеет приоритет над глобальным прокси.",
+      "restartHint": "Перезапустите Antigravity после первой привязки, её удаления или смены аккаунта. При ошибке прокси прямое подключение не используется.",
+      "hostHint": "Не закрывайте Cockpit. После его перезапуска снова запустите клиент через Cockpit, чтобы восстановить вход прокси."
     }
   }
 }

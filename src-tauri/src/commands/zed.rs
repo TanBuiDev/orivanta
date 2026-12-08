@@ -49,16 +49,16 @@ pub fn export_zed_accounts(account_ids: Vec<String>) -> Result<String, String> {
 pub async fn refresh_zed_token(app: AppHandle, account_id: String) -> Result<ZedAccount, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Zed Command] 手动刷新账号开始: account_id={}",
+        "[Zed Command] Manual account refresh started: account_id={}",
         account_id
     ));
     let account = zed_account::refresh_account(&account_id).await?;
     if let Err(err) = zed_account::run_quota_alert_if_needed() {
-        logger::log_warn(&format!("[QuotaAlert][Zed] 刷新后预警检查失败: {}", err));
+        logger::log_warn(&format!("[QuotaAlert][Zed] Alert check failed after refresh: {}", err));
     }
     let _ = crate::modules::tray::update_tray_menu(&app);
     logger::log_info(&format!(
-        "[Zed Command] 手动刷新账号完成: account_id={}, elapsed={}ms",
+        "[Zed Command] Manual account refresh completed: account_id={}, elapsed={}ms",
         account.id,
         started_at.elapsed().as_millis()
     ));
@@ -68,19 +68,19 @@ pub async fn refresh_zed_token(app: AppHandle, account_id: String) -> Result<Zed
 #[tauri::command]
 pub async fn refresh_all_zed_tokens(app: AppHandle) -> Result<i32, String> {
     let started_at = Instant::now();
-    logger::log_info("[Zed Command] 批量刷新开始");
+    logger::log_info("[Zed Command] Batch refresh started");
     let refreshed = zed_account::refresh_all_accounts().await?;
     if !refreshed.is_empty() {
         if let Err(err) = zed_account::run_quota_alert_if_needed() {
             logger::log_warn(&format!(
-                "[QuotaAlert][Zed] 全量刷新后预警检查失败: {}",
+                "[QuotaAlert][Zed] Alert check failed after full refresh: {}",
                 err
             ));
         }
     }
     let _ = crate::modules::tray::update_tray_menu(&app);
     logger::log_info(&format!(
-        "[Zed Command] 批量刷新完成: refreshed={}, elapsed={}ms",
+        "[Zed Command] Batch refresh completed: refreshed={}, elapsed={}ms",
         refreshed.len(),
         started_at.elapsed().as_millis()
     ));
@@ -98,16 +98,16 @@ pub fn update_zed_account_tags(
 #[tauri::command]
 pub async fn zed_oauth_login_start() -> Result<ZedOAuthStartResponse, String> {
     let started_at = Instant::now();
-    logger::log_info("[Zed OAuth] start 命令触发");
+    logger::log_info("[Zed OAuth] start command triggered");
     let result = zed_oauth::start_login().await;
     match &result {
         Ok(response) => logger::log_info(&format!(
-            "[Zed OAuth] start 命令完成: login_id={}, elapsed={}ms",
+            "[Zed OAuth] start command completed: login_id={}, elapsed={}ms",
             response.login_id,
             started_at.elapsed().as_millis()
         )),
         Err(err) => logger::log_warn(&format!(
-            "[Zed OAuth] start 命令失败: elapsed={}ms, error={}",
+            "[Zed OAuth] start command failed: elapsed={}ms, error={}",
             started_at.elapsed().as_millis(),
             err
         )),
@@ -127,13 +127,13 @@ pub async fn zed_oauth_login_complete(
 ) -> Result<ZedAccount, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Zed OAuth] complete 命令触发: login_id={}",
+        "[Zed OAuth] complete command triggered: login_id={}",
         login_id
     ));
     let account = zed_oauth::complete_login(&login_id).await?;
     let _ = crate::modules::tray::update_tray_menu(&app);
     logger::log_info(&format!(
-        "[Zed OAuth] complete 命令完成: account_id={}, elapsed={}ms",
+        "[Zed OAuth] complete command completed: account_id={}, elapsed={}ms",
         account.id,
         started_at.elapsed().as_millis()
     ));
@@ -154,7 +154,7 @@ pub fn zed_oauth_submit_callback_url(login_id: String, callback_url: String) -> 
 pub async fn inject_zed_account(app: AppHandle, account_id: String) -> Result<String, String> {
     let started_at = Instant::now();
     logger::log_info(&format!(
-        "[Zed Switch] 开始切换账号: account_id={}",
+        "[Zed Switch] Starting account switch: account_id={}",
         account_id
     ));
 
@@ -166,7 +166,7 @@ pub async fn inject_zed_account(app: AppHandle, account_id: String) -> Result<St
     match restart_result {
         Ok(_) => {
             logger::log_info(&format!(
-                "[Zed Switch] 切号成功: account_id={}, github_login={}, elapsed={}ms",
+                "[Zed Switch] Account switch succeeded: account_id={}, github_login={}, elapsed={}ms",
                 account.id,
                 account.github_login,
                 started_at.elapsed().as_millis()
@@ -183,7 +183,7 @@ pub async fn inject_zed_account(app: AppHandle, account_id: String) -> Result<St
                     }),
                 );
                 logger::log_warn(&format!(
-                    "[Zed Switch] 切号完成但重启失败: account_id={}, err={}",
+                    "[Zed Switch] Account switch completed but restart failed: account_id={}, err={}",
                     account.id, err
                 ));
                 return Ok(format!("切换完成，但 Zed 重启失败: {}", err));

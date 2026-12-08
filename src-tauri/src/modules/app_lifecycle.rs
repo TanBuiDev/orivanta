@@ -51,7 +51,7 @@ pub fn install_system_shutdown_listener() -> Result<(), String> {
         .spawn(move || {
             if shutdown_rx.recv().is_ok() {
                 crate::modules::logger::log_info(
-                    "[Lifecycle] Windows 正在关闭，停止后台注入并禁止创建新子进程",
+                    "[Lifecycle] Windows is shutting down, stopping background injection and blocking new child processes",
                 );
                 crate::modules::codex_app_injection::stop_all();
                 crate::modules::codex_proxy_engine::shutdown_all();
@@ -64,7 +64,7 @@ pub fn install_system_shutdown_listener() -> Result<(), String> {
         .spawn(move || {
             if let Err(error) = run_windows_shutdown_message_loop(shutdown_tx) {
                 crate::modules::logger::log_warn(&format!(
-                    "[Lifecycle] Windows 关机监听退出: {}",
+                    "[Lifecycle] Windows shutdown listener exited: {}",
                     error
                 ));
             }

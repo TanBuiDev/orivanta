@@ -2,6 +2,11 @@ use crate::modules;
 use tauri::AppHandle;
 
 #[tauri::command]
+pub fn wakeup_get_default_transport_mode() -> modules::wakeup::WakeupTransportMode {
+    modules::wakeup::resolve_wakeup_transport_mode(None)
+}
+
+#[tauri::command]
 pub async fn wakeup_ensure_runtime_ready(
     transport_mode: Option<modules::wakeup::WakeupTransportMode>,
 ) -> Result<Option<String>, String> {
@@ -56,7 +61,7 @@ pub async fn wakeup_initialize_state(
         let legacy_state = legacy_state.and_then(|snapshot| match serde_json::from_value(snapshot) {
             Ok(state) => Some(state),
             Err(error) => {
-                modules::logger::log_warn(&format!("[WakeupTasks] 旧 WebView 任务格式无效: {error}"));
+                modules::logger::log_warn(&format!("[WakeupTasks] Invalid legacy WebView task format: {error}"));
                 None
             }
         });

@@ -633,7 +633,7 @@ fn resolve_expected_cursor_launch_path_for_match() -> Option<String> {
         Ok(path) => path,
         Err(err) => {
             modules::logger::log_warn(&format!(
-                "[Cursor Resolve] 启动路径未配置或无效，跳过 PID 匹配: {}",
+                "[Cursor Resolve] Launch path not configured or invalid, skipping PID match: {}",
                 err
             ));
             return None;
@@ -641,7 +641,7 @@ fn resolve_expected_cursor_launch_path_for_match() -> Option<String> {
     };
     let normalized = normalize_path_for_compare(launch_path.to_string_lossy().as_ref());
     if normalized.is_empty() {
-        modules::logger::log_warn("[Cursor Resolve] 启动路径为空，跳过 PID 匹配");
+        modules::logger::log_warn("[Cursor Resolve] Launch path is empty, skipping PID match");
         return None;
     }
     Some(normalized)
@@ -670,7 +670,7 @@ fn filter_cursor_entries_by_launch_path(
     }
     if result.is_empty() {
         modules::logger::log_warn(&format!(
-            "[Cursor Resolve] 启动路径硬匹配未命中：expected={}, path_mismatch={}, missing_exe={}",
+            "[Cursor Resolve] Launch path strict match missed: expected={}, path_mismatch={}, missing_exe={}",
             expected, path_mismatch, missing_exe
         ));
     }
@@ -824,7 +824,7 @@ pub fn resolve_cursor_pid_from_entries(
         }
         if modules::process::is_pid_running(pid) {
             modules::logger::log_warn(&format!(
-                "[Cursor Resolve] 忽略不匹配的 last_pid={}，target={}，matched_pids={}",
+                "[Cursor Resolve] Ignoring mismatched last_pid={}, target={}, matched_pids={}",
                 pid,
                 modules::process::summarize_text_for_process_log(&target, 96),
                 modules::process::summarize_pid_list_for_log(&matches)
@@ -1168,7 +1168,7 @@ pub fn detect_and_save_cursor_launch_path(force: bool) -> Option<String> {
             }
             Ok(())
         }) {
-            modules::logger::log_warn(&format!("保存 Cursor 启动路径失败（已忽略）: {}", err));
+            modules::logger::log_warn(&format!("Failed to save Cursor launch path (ignored): {}", err));
         }
     }
     Some(normalized)
@@ -1187,7 +1187,7 @@ fn resolve_cursor_launch_path() -> Result<PathBuf, String> {
                 return Ok(exec);
             }
             modules::logger::log_warn(&format!(
-                "忽略非 Cursor 启动路径配置: {}",
+                "Ignoring non-Cursor launch path config: {}",
                 exec.to_string_lossy()
             ));
         }
@@ -1269,7 +1269,7 @@ fn spawn_cursor_macos_open(
 
     let pid =
         spawn_command_with_trace(&mut cmd).map_err(|e| format!("启动 Cursor 失败: {}", e))?;
-    modules::logger::log_info("Cursor 启动命令已发送（open -n -a）");
+    modules::logger::log_info("Cursor launch command sent (open -n -a)");
     let probe_started = std::time::Instant::now();
     let timeout = std::time::Duration::from_secs(6);
     while probe_started.elapsed() < timeout {
@@ -1279,7 +1279,7 @@ fn spawn_cursor_macos_open(
         std::thread::sleep(std::time::Duration::from_millis(200));
     }
     modules::logger::log_warn(&format!(
-        "[Cursor Start] 启动后 6s 内未匹配到实例 PID，回退 open pid={}",
+        "[Cursor Start] Failed to match instance PID within 6s after launch, falling back to open pid={}",
         pid
     ));
     Ok(pid)
@@ -1463,7 +1463,7 @@ pub fn inject_account_to_profile(profile_dir: &Path, account_id: &str) -> Result
     let db_path = ensure_state_db_for_injection(profile_dir)?;
     cursor_account::inject_to_cursor_at_path(&db_path, account_id)?;
     modules::logger::log_info(&format!(
-        "Cursor 账号注入完成: email={}, db={}",
+        "Cursor account injection complete: email={}, db={}",
         account.email,
         db_path.to_string_lossy()
     ));

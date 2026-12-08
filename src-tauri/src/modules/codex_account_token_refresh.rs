@@ -401,7 +401,7 @@ pub(crate) async fn prepare_account_for_quota_query_with_runtime_snapshot(
     };
     if let Err(error) = sync_result {
         logger::log_warn(&format!(
-            "Codex 额度查询前同步官方凭据失败，继续使用当前 access_token: account_id={}, error={}",
+            "Failed to sync official credentials before Codex quota query, continuing with current access_token: account_id={}, error={}",
             account.id, error
         ));
     }
@@ -457,7 +457,7 @@ pub(crate) async fn prepare_account_for_quota_query_with_runtime_snapshot(
     };
     if let Err(error) = sync_result {
         logger::log_warn(&format!(
-            "Codex 额度查询进入 RT 临界区后同步官方凭据失败: account_id={}, error={}",
+            "Failed to sync official credentials after Codex quota query entered RT critical section: account_id={}, error={}",
             account.id, error
         ));
     }
@@ -593,7 +593,7 @@ fn running_codex_oauth_account_ids_from_entries(
         || (store.default_settings.last_pid.is_some() && !process_entries.is_empty());
     if !default_pid_matches && default_running {
         logger::log_warn(
-            "[Codex运行态] 默认实例 PID 暂时未匹配，但仍检测到 Codex 进程；本轮后台 OAuth 刷新将保护当前账号",
+            "[CodexRuntime] Default instance PID temporarily unmatched, but Codex process is still detected; this background OAuth refresh round will protect current account",
         );
     }
     if default_running {
@@ -931,7 +931,7 @@ where
         .ok_or_else(|| format!("账号已删除或无法读取，拒绝刷新写回: account_id={}", expected.id))?;
     if !account_matches_refresh_snapshot(&current, expected) {
         logger::log_info(&format!(
-            "Codex Token Authority 保留更新的凭据链，忽略旧刷新结果: account_id={}, expected_generation={}, current_generation={}",
+            "Codex Token Authority keeping newer credential chain, ignoring stale refresh result: account_id={}, expected_generation={}, current_generation={}",
             expected.id, expected.token_generation, current.token_generation
         ));
         return Ok((current, false));

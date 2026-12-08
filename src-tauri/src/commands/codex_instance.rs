@@ -542,7 +542,7 @@ async fn apply_launch_speed_and_catalog_after_auth(
                 &profile_dir,
                 || desktop && modules::process::codex_desktop_supports_dynamic_models(),
             ) {
-                modules::logger::log_warn(&format!("[Codex模型目录] 动态目录准备失败: {error}"));
+                modules::logger::log_warn(&format!("[Codex Model Catalog] Failed to prepare dynamic catalog: {error}"));
             }
         }
         // DeepSeek deliberately removes service_tier as an unsupported option.
@@ -2973,7 +2973,7 @@ async fn codex_start_instance_internal(
         {
             Ok(settings) => settings.enabled.then_some(settings),
             Err(error) => {
-                modules::logger::log_warn(&format!("[Codex Session Resume] 读取设置失败: {error}"));
+                modules::logger::log_warn(&format!("[Codex Session Resume] Failed to read settings: {error}"));
                 None
             }
         }
@@ -3223,7 +3223,7 @@ async fn codex_start_instance_internal(
             stop_runtime_for_start(runtime_state, || modules::process::close_codex_default(20))
                 .await?
         } else {
-            modules::logger::log_info("[Codex Start] CLI 模式无需关闭桌面运行态，继续准备实例配置");
+            modules::logger::log_info("[Codex Start] CLI mode does not require closing desktop runtime, continuing instance config preparation");
             "cli-no-desktop"
         };
         modules::codex_app_injection::record_after_desktop_stop(&instance_id, selected).await;
@@ -3275,7 +3275,7 @@ async fn codex_start_instance_internal(
         if let Some(ref account_id) = default_bind_account_id {
             if should_skip_launch_step(skip_failed_step, "prepareCredentials") {
                 modules::logger::log_warn(&format!(
-                    "[Codex Start] 用户选择跳过凭据准备步骤: instance_id={}, account_id={}",
+                    "[Codex Start] User chose to skip credential preparation step: instance_id={}, account_id={}",
                     instance_id, account_id
                 ));
                 emit_codex_instance_launch_step(
@@ -3341,7 +3341,7 @@ async fn codex_start_instance_internal(
         );
         let provider_gateway_started = Instant::now();
         if should_skip_launch_step(skip_failed_step, "writeProfile") {
-            modules::logger::log_warn("[Codex Start] 用户选择跳过 provider gateway 准备步骤");
+            modules::logger::log_warn("[Codex Start] User chose to skip provider gateway preparation step");
             emit_codex_instance_launch_step(
                 &app,
                 emit_launch_progress,
@@ -3375,7 +3375,7 @@ async fn codex_start_instance_internal(
         log_launch_credential_change("before-start-default", &launch_credential_change);
         let sanitize_started = Instant::now();
         if should_skip_launch_step(skip_failed_step, "writeProfile") {
-            modules::logger::log_warn("[Codex Start] 用户选择跳过配置清理步骤");
+            modules::logger::log_warn("[Codex Start] User chose to skip config cleanup step");
         } else {
             sanitize_codex_config_before_launch(&default_dir)?;
         }
@@ -3386,7 +3386,7 @@ async fn codex_start_instance_internal(
         ));
         let visibility_repair_started = Instant::now();
         if should_skip_launch_step(skip_failed_step, "writeProfile") {
-            modules::logger::log_warn("[Codex Start] 用户选择跳过会话可见性修复步骤");
+            modules::logger::log_warn("[Codex Start] User chose to skip session visibility repair step");
         } else {
             let (repaired, detail) = repair_session_visibility_for_selected_instance(
                 DEFAULT_INSTANCE_ID,
@@ -3613,7 +3613,7 @@ async fn codex_start_instance_internal(
     if let Some(ref account_id) = instance.bind_account_id {
         if should_skip_launch_step(skip_failed_step, "prepareCredentials") {
             modules::logger::log_warn(&format!(
-                "[Codex Start] 用户选择跳过凭据准备步骤: instance_id={}, account_id={}",
+                "[Codex Start] User chose to skip credential preparation step: instance_id={}, account_id={}",
                 instance.id, account_id
             ));
             emit_codex_instance_launch_step(
@@ -3673,7 +3673,7 @@ async fn codex_start_instance_internal(
     );
     let provider_gateway_started = Instant::now();
     if should_skip_launch_step(skip_failed_step, "writeProfile") {
-        modules::logger::log_warn("[Codex Start] 用户选择跳过 provider gateway 准备步骤");
+        modules::logger::log_warn("[Codex Start] User chose to skip provider gateway preparation step");
         emit_codex_instance_launch_step(
             &app,
             emit_launch_progress,
@@ -3709,7 +3709,7 @@ async fn codex_start_instance_internal(
     log_launch_credential_change("before-start-instance", &launch_credential_change);
     let sanitize_started = Instant::now();
     if should_skip_launch_step(skip_failed_step, "writeProfile") {
-        modules::logger::log_warn("[Codex Start] 用户选择跳过配置清理步骤");
+        modules::logger::log_warn("[Codex Start] User chose to skip config cleanup step");
     } else {
         sanitize_codex_config_before_launch(instance_dir)?;
     }
@@ -3721,7 +3721,7 @@ async fn codex_start_instance_internal(
     ));
     let visibility_repair_started = Instant::now();
     if should_skip_launch_step(skip_failed_step, "writeProfile") {
-        modules::logger::log_warn("[Codex Start] 用户选择跳过会话可见性修复步骤");
+        modules::logger::log_warn("[Codex Start] User chose to skip session visibility repair step");
     } else {
         let (repaired, detail) = repair_session_visibility_for_selected_instance(
             &instance.id, &instance.name, instance_dir, &instance.launch_mode,

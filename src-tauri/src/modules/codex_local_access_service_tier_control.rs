@@ -58,6 +58,7 @@ pub async fn sync_running_api_service_speed(speed: CodexAppSpeed) -> Result<(), 
     }
 }
 
+#[allow(deprecated)]
 async fn send_api_service_speed_to_sidecar(
     port: u16,
     speed: &CodexAppSpeed,

@@ -43,11 +43,16 @@ function getBackupBaseName(fileName: string): string {
   return fileName.replace(/\.json$|\.zip$/, '');
 }
 
-function normalizeError(error: unknown): string {
+function normalizeError(
+  error: unknown,
+  t: (key: string, defaultValue: string) => string,
+): string {
   const msg = String(error).replace(/^Error:\s*/, '');
-  // 针对坚果云等 WebDAV 服务的祖先目录不存在报错进行友好提示
   if (msg.includes('AncestorsNotFound') || msg.includes('The ancestors of this location does not found')) {
-    return `${msg}\n\n提示：检测到祖先目录不存在。如果您使用坚果云 WebDAV，坚果云限制了不能在根目录下直接创建文件夹，请确认您的“远端目录”是否填写正确。例如应填写为已存在的同步文件夹路径，如“我的坚果云/cockpit-tools”；或者先在坚果云网页端创建一个名为“cockpit-tools”的同步文件夹，然后在这里将远端目录填为“cockpit-tools”。`;
+    return `${msg}\n\n${t(
+      'settings.transfer.webdav.ancestorsHint',
+      'Hint: Ancestor directory does not exist. For WebDAV services that disallow creating folders at root, verify your Remote Directory points to an existing folder (e.g., "MyDrive/orivanta"), or create the "orivanta" folder on the web first.',
+    )}`;
   }
   return msg;
 }
@@ -173,7 +178,7 @@ export function SettingsWebdavSyncSection() {
       setFeedback({
         tone: 'error',
         text: t('settings.webdav.feedback.listFailed', {
-          error: normalizeError(error),
+          error: normalizeError(error, t),
           defaultValue: '加载远端备份失败：{{error}}',
         }),
       });
@@ -194,7 +199,7 @@ export function SettingsWebdavSyncSection() {
       setFeedback({
         tone: 'error',
         text: t('settings.webdav.feedback.loadSettingsFailed', {
-          error: normalizeError(error),
+          error: normalizeError(error, t),
           defaultValue: '加载 WebDAV 设置失败：{{error}}',
         }),
       });
@@ -275,7 +280,7 @@ export function SettingsWebdavSyncSection() {
       setFeedback({
         tone: 'error',
         text: t('settings.webdav.feedback.saveAndTestFailed', {
-          error: normalizeError(error),
+          error: normalizeError(error, t),
           defaultValue: '保存并测试连接失败：{{error}}',
         }),
       });
@@ -320,7 +325,7 @@ export function SettingsWebdavSyncSection() {
       setFeedback({
         tone: 'error',
         text: t('settings.webdav.feedback.uploadFailed', {
-          error: normalizeError(error),
+          error: normalizeError(error, t),
           defaultValue: 'WebDAV 上传失败：{{error}}',
         }),
       });
@@ -376,7 +381,7 @@ export function SettingsWebdavSyncSection() {
         setFeedback({
           tone: 'error',
           text: t('common.shared.import.failedMsg', {
-            error: normalizeError(error),
+            error: normalizeError(error, t),
             defaultValue: '导入失败：{{error}}',
           }),
         });
@@ -414,7 +419,7 @@ export function SettingsWebdavSyncSection() {
         setFeedback({
           tone: 'error',
           text: t('settings.webdav.feedback.deleteFailed', {
-            error: normalizeError(error),
+            error: normalizeError(error, t),
             defaultValue: '删除远端备份失败：{{error}}',
           }),
         });
@@ -485,7 +490,7 @@ export function SettingsWebdavSyncSection() {
       setFeedback({
         tone: 'error',
         text: t('settings.webdav.feedback.syncFailed', {
-          error: normalizeError(error),
+          error: normalizeError(error, t),
           defaultValue: '同步最新配置失败：{{error}}',
         }),
       });

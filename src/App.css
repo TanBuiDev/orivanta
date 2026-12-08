@@ -5,6 +5,7 @@
 @import './styles/settings-shared.css';
 @import './styles/pages.css';
 @import './styles/orivanta.css';
+@import './custom/meridian/styles/modals-forms.css';
 
 .quota-alert-modal-content {
   display: flex;

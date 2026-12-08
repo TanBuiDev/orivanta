@@ -138,8 +138,8 @@ test("Universal consumes this run's verified thin inputs and does not recompile"
   }
 });
 
-test("trusted main CI and release jobs share caches, with correct platform separation", () => {
-  const ci = fs.readFileSync(path.join(__dirname, "../../.github/workflows/ci.yml"), "utf8");
+test("archived CI and release templates share caches, with correct platform separation", () => {
+  const ci = fs.readFileSync(path.join(__dirname, "../../.github/workflow-templates/ci.yml"), "utf8");
   const cache = fs.readFileSync(path.join(__dirname, "../../.github/actions/host-build-cache/action.yml"), "utf8");
   assert.match(ci, /push:\s+branches:[\s\S]*?- "main"/);
   assert.match(ci, /uses: \.\/.github\/actions\/host-build-cache\s+with:\s+target: \$\{\{ matrix.cache_target \}\}/);
